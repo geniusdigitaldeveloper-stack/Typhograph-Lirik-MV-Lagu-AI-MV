@@ -17,7 +17,8 @@ setiap perkataan**, syot bertukar setiap baris, latar bergerak bersama kamera. S
 | Hierarki | `#ed-stage` (gegaran) › `#ed-punch` (punch beat) › `#ed-cam` (syot: z dolly + rotateX/Y/Z) › `#ed-rig` (handheld + bump perkataan) › `#ed-paper` (fx/fy: titik fokus) |
 | **Fokus perkataan** | pada onset setiap perkataan (−0.04 s): kamera "mendarat" — perkataan di tengah skrin (`LEAD` 200 px kanan pivot), 0.28–0.75 s `power3.out`; dolly bump +42 px (keyword chorus +85) 0.1 s lalu reda 0.45 s |
 | Syot setiap baris | dikitar ikut jenis: verse `medium → side(dive) → close → low(dive)`; pre-chorus `side → close(dive)`; chorus `close → low(dive) → side → close(dive)` |
-| Nilai syot (z, rotX/rotY/rotZ) | medium 150 (18/−14/−7) · close 470 (13/−9/−4) · side 270 (16/−25/−8.5) · low 330 (27/−17/−11) · code 60 · title 400 |
+| Nilai syot (z, rotX/rotY/rotZ) | medium 150 (18/−14/−7) · close 470 (13/−9/−4) · side 270 (16/−25/−8.5) · low 330 (27/−17/−11) · code 60 · title 400 · label 360 (15/−12/−6) |
+| Label bahagian | `// chorus`, `// bridge`, `// ~ instrumental ~`: dibingkai seperti tajuk (syot label, teks #9fb0dc + glow biru), kamera kekal dan push-in +220 hingga baris seterusnya (tiada tarik keluar jika jurang < 4 s) — elak frame kosong sebelum chorus |
 | Masuk baris | `r.act` (0.4 s sebelum vokal): 0.6 s `power3.inOut` ke syot baru (baris pertama 3.2 s dari syot pembukaan luas z −560) |
 | Dive | baris bertanda dive masuk dari z syot −540 dan menyelam ke syot sepanjang 3 perkataan pertama (`power2.inOut`) |
 | Semasa baris dinyanyi | push-in perlahan z +90…+210 dan roll +1.8° / yaw +2.5° (`sine.inOut`) |

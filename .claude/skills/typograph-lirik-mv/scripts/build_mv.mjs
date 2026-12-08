@@ -278,6 +278,7 @@ const SHOTS = {
   side: { z: 270, r: [16, -25, -8.5] },
   low: { z: 330, r: [27, -17, -11] },
   code: { z: 60, r: [20, -16, -8] },
+  label: { z: 360, r: [15, -12, -6] }, // "// chorus", "// bridge"...: framed like a section title
   title: { z: 400, r: [14, -11, -5] },
   ...(CAMCFG.shots || {}),
 };
@@ -326,7 +327,8 @@ content.forEach((r, i) => {
     const k = (secIdx[kind] = (secIdx[kind] ?? -1) + 1);
     const [name, d] = SEQ[kind][k % SEQ[kind].length];
     shot = SHOTS[name]; dive = !!d;
-  } else shot = r.title ? SHOTS.title : SHOTS.code;
+  } else shot = r.title ? SHOTS.title : r.type === "comment" ? SHOTS.label : SHOTS.code;
+  const isLabel = shot === SHOTS.label;
   const s = sOf(shot.z), [rx, ry, rz] = shot.r;
   const pts = focusPoints(r);
   const fy = r.y + S.BOX / 2;
@@ -351,7 +353,9 @@ content.forEach((r, i) => {
   // after the line: pull back to show the whole line; long gaps = slow orbit over the code
   const nextAt = next ? next.act : termAt;
   const gap = nextAt - tEnd;
-  if (gap >= 0.9) {
+  if (isLabel && gap < 4) { // hold on the section title, keep pushing in, then cut straight into the line
+    if (gap > 0.3) key(tEnd + 0.05, gap - 0.05, "sine.inOut", { z: shot.z + 220, rz: rz + 2.5, ry: ry + 3 });
+  } else if (gap >= 0.9) {
     const wz = Math.min(shot.z - 430, -170), ws = sOf(wz);
     const pd = Math.min(1.4, gap - 0.15);
     key(tEnd + 0.12, pd, "power2.inOut", { fx: r.width / 2 - 140 / ws, z: wz, rx: rx + 5, ry: ry - 6, rz: rz - 3.5 });
@@ -526,6 +530,7 @@ ${fontFace}
 .code .w.big{font-size:${KW_SCALE}em}
 .code .w.big i{text-shadow:0 0 3px rgba(255,255,255,.5),0 0 30px currentColor,0 0 60px currentColor}
 .code i.c-comment{text-shadow:none;font-weight:400}
+.row.k-gap .code i.c-comment,.row.k-inst .code i.c-comment,.row.k-outro .code i.c-comment{color:#9fb0dc;text-shadow:0 0 16px rgba(110,160,255,.55)}
 .row.title .c-orange{text-shadow:0 0 3px rgba(255,255,255,.5),0 0 30px currentColor}
 ${colorCss}
 #ed-bar{position:absolute;left:-200px;top:0;width:3000px;height:${S.BOX + 20}px;
