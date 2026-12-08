@@ -499,6 +499,46 @@ const minimapBars = (() => { // deterministic pseudo-random bars
   return html;
 })();
 
+// ---------- frame-edge lighting: start to end of the song ----------
+// A light that runs round the four edges of the frame (two comets on a rotating conic gradient,
+// masked to a sharp 4px ring + a soft band), corner light leaks, and the band pulsing on the beat.
+// 90 deg per bar in the verses, 180 deg per bar in the chorus; brighter in the chorus windows.
+const RIM = cfg.rim === false ? null : (cfg.rim ?? {});
+let rimP = null;
+if (RIM) {
+  const lvl = RIM.level ?? 0.85, spd = RIM.speed ?? 1;
+  const inCh = (t) => fx.wins.some(([, d, e]) => t >= d - 0.05 && t < e);
+  const dbs = HITS.filter((h) => h.ty === 2 && h.t > 0.5 && h.t < DUR - 0.5);
+  const gaps = dbs.slice(1).map((h, k) => h.t - dbs[k].t).sort((a, b) => a - b);
+  const BAR = gaps[gaps.length >> 1] || 1.6;
+  const spin = []; let ang = 0;
+  const seg = (t0, t1, deg) => { const a1 = r3(ang + deg); spin.push([r3(t0), r3(t1 - t0), r3(ang), a1]); ang = a1; };
+  if (dbs.length) {
+    seg(0, dbs[0].t, (90 * spd * dbs[0].t) / BAR);
+    dbs.forEach((h, k) => {
+      const nx = dbs[k + 1]?.t, t1 = nx ?? DUR;
+      seg(h.t, t1, (inCh(h.t) ? 180 : 90) * spd * (nx ? 1 : (t1 - h.t) / BAR));
+    });
+  } else seg(0, DUR, (90 * spd * DUR) / BAR);
+  const band = [];
+  for (const h of HITS) {
+    if (h.t < 1.2 || h.t > DUR - 1.2) continue;
+    const ch = inCh(h.t), st = Math.max(h.k, 0.6 * h.s, h.ty === 2 ? 0.5 : 0);
+    if (h.ty === 2 || (ch && h.ty === 1 && st >= 0.35)) band.push([h.t, r3(Math.min(1, (ch ? 0.8 : 0.7) + 0.3 * st)), ch ? 0.62 : 0.45]);
+  }
+  band.forEach((b, i) => b.push(r3(Math.min(1.1, (band[i + 1]?.[0] ?? b[0] + 2) - b[0] - 0.02))));
+  const cl = [[], [], [], []]; // TL, TR, BL, BR
+  dbs.forEach((h, k) => {
+    if (h.t < 1.2 || h.t > DUR - 1.2) return;
+    const ch = inCh(h.t), st = Math.max(h.k, 0.6 * h.s, 0.4);
+    for (const i of ch ? [0, 1, 2, 3] : k % 2 ? [0, 3] : [1, 2]) cl[i].push([h.t, r3(Math.min(1, (ch ? 0.75 : 0.5) + 0.35 * st))]);
+  });
+  const corner = [];
+  cl.forEach((l, i) => l.forEach(([t, pk], j) => corner.push([i, t, pk, r3(Math.min(1.4, (l[j + 1]?.[0] ?? t + 3) - t - 0.02))])));
+  const col = [...lyricRows.filter((r) => r.kind !== "chorus").map((r) => [r3(r.act), PAL[r.acc ?? "blue"]]), ...fx.wash].sort((a, b) => a[0] - b[0]);
+  rimP = { lvl, spin, band, corner, col };
+}
+
 const MINI_X = Math.round(Math.max(...lyricRows.map((r) => r.width)) + 160); // minimap: right of the widest line
 const P = {
   S, ADV, termAt, termY, DUR,
@@ -507,6 +547,7 @@ const P = {
   minimapWins, mmPulses, titleRow: rows.find((r) => r.title)?.n,
   titlePulses: beats.downbeats.filter((t) => t > 9.5 && t < 15).map(r3),
   fx: { wins: fx.wins, shake: fx.shake, cues: fx.cues, sweeps: fx.sweeps, wash: fx.wash },
+  rim: rimP,
 };
 
 const fontFace = `@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-display:block}
@@ -572,6 +613,17 @@ ${colorCss}
 #fx-edge{position:absolute;inset:0;opacity:0}
 #fx-edge-i{position:absolute;inset:0;--lc:${PAL.blue};opacity:.45;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 50%,var(--lc) 140%)}
 #fx-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 42% 52%,rgba(240,247,255,.96) 0%,rgba(150,195,255,.6) 40%,rgba(60,110,230,.28) 75%,rgba(0,0,0,0) 100%)}
+#fx-rim{position:absolute;inset:0;opacity:0;--rc:${PAL.blue}}
+#fx-rim .rb,#fx-rim .rl{position:absolute;inset:0;overflow:hidden}
+#fx-rim .rb{opacity:.45;-webkit-mask-image:linear-gradient(to right,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000);
+  mask-image:linear-gradient(to right,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000)}
+#fx-rim .rf{position:absolute;inset:0;background:var(--rc);opacity:.5}
+#fx-rim .rl{padding:6px;box-sizing:border-box;opacity:1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#fx-rim .rim-spin{position:absolute;left:-240px;top:-660px;width:2400px;height:2400px;
+  background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--rc) 66deg,#fff 78deg,rgba(0,0,0,0) 82deg,rgba(0,0,0,0) 180deg,${PAL.pink} 246deg,#fff 258deg,rgba(0,0,0,0) 262deg)}
+#fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 0%,var(--rc) 18%,rgba(0,0,0,0) 100%)}
 #ed-fade{position:absolute;inset:0;background:#000}
 </style>
 <div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
@@ -593,7 +645,13 @@ ${termHtml}
   <div id="fx-ring" data-layout-ignore></div>
   <div id="ed-vig" data-layout-ignore></div>
   <div id="fx-edge" data-layout-ignore><div id="fx-edge-i" data-layout-ignore></div></div>
-  <div id="fx-flash" data-layout-ignore></div>
+${rimP ? `  <div id="fx-rim" data-layout-ignore>
+    <div class="rb" id="rim-b" data-layout-ignore><div class="rf" data-layout-ignore></div><div class="rim-spin" data-layout-ignore></div></div>
+    <div class="rl" data-layout-ignore><div class="rim-spin" data-layout-ignore></div></div>
+    <div class="ck" id="rim-c0" style="left:0;top:0" data-layout-ignore></div><div class="ck" id="rim-c1" style="left:1920px;top:0" data-layout-ignore></div>
+    <div class="ck" id="rim-c2" style="left:0;top:1080px" data-layout-ignore></div><div class="ck" id="rim-c3" style="left:1920px;top:1080px" data-layout-ignore></div>
+  </div>
+` : ""}  <div id="fx-flash" data-layout-ignore></div>
   <div id="ed-fade" data-layout-ignore></div>
 </div>
 <script>
@@ -733,6 +791,20 @@ tl.fromTo("#t4", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2 + 1.0);
 const fillA = t2 + 1.0, fillB = P.DUR - 1.6, pct = q("#tpct");
 tl.fromTo("#tfill", { scaleX: 0 }, { scaleX: 1, duration: fillB - fillA, ease: "none" }, fillA);
 for (let k = 1; k <= 100; k++) tl.set(pct, { textContent: k + "%" }, fillA + (fillB - fillA) * k / 100);
+
+// frame-edge lighting, whole song: comets round the edges, band pulse on the beat, corner leaks
+const R = P.rim;
+if (R) {
+  tl.fromTo("#fx-rim", { opacity: 0 }, { opacity: R.lvl, duration: 2.2, ease: "power1.inOut", immediateRender: false }, 0.4);
+  for (const [a, drop, end] of F.wins) {
+    tl.fromTo("#fx-rim", { opacity: R.lvl }, { opacity: 1, duration: drop - a, ease: "power2.in", immediateRender: false }, a);
+    tl.fromTo("#fx-rim", { opacity: 1 }, { opacity: R.lvl, duration: 1.6, ease: "sine.inOut", immediateRender: false }, end);
+  }
+  for (const [t, d, a0, a1] of R.spin) tl.fromTo("#fx-rim .rim-spin", { rotation: a0 }, { rotation: a1, duration: d, ease: "none", immediateRender: false }, t);
+  for (const [t, pk, base, d] of R.band) tl.fromTo("#rim-b", { opacity: pk }, { opacity: base, duration: d, ease: "power2.out", immediateRender: false }, t - 0.03);
+  for (const [i, t, pk, d] of R.corner) tl.fromTo("#rim-c" + i, { opacity: pk }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, t - 0.03);
+  for (const [t, c] of R.col) tl.set("#fx-rim", { "--rc": c }, t);
+}
 
 // fades
 tl.fromTo("#ed-fade", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.15);

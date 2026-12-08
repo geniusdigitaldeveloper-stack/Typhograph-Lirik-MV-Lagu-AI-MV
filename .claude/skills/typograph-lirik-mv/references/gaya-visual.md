@@ -104,6 +104,21 @@ Lapisan: latar `#bg-shake` > glow, wash atas (`--wc`), `#bg-lights` (screen: 7 p
 `#bg-flash`. Depan (editor): `#ed-stage` (gegaran) > kilauan, flare, cincin, vignette, tepi warna
 (`--lc`), kilat drop, fade.
 
+## Lampu bingkai (sepanjang lagu)
+
+`#fx-rim` di lapisan depan editor (selepas vignette, sebelum kilat/fade; di luar `#ed-stage` jadi
+ia tidak bergegar — ia "bingkai" skrin):
+
+| Unsur | Spesifikasi |
+|---|---|
+| Garisan tepi | 6px, `mask: content-box exclude` (cincin tajam) |
+| Jalur lembut | 140px dari setiap tepi (mask 2 gradient linear); isian `--rc` 0.5 + komet |
+| Komet | `.rim-spin` 2400×2400 berpusat 960,540, `conic-gradient` 2 komet (ekor `--rc` → kepala putih; pink → putih), putar 90°/bar verse, 180°/bar chorus, ease none |
+| Denyut jalur | setiap downbeat (+ beat st ≥ 0.35 dalam chorus) pada t−0.03: 0.7–1.0 → asas 0.45 (verse) / 0.62 (chorus), ≤ 1.1 s |
+| Sinaran sudut | 4 `radial-gradient` 1300×950 berpusat di sudut; verse: pasangan pepenjuru bergilir setiap bar; chorus: semua 4; puncak 0.5–1 → 0 dalam ≤ 1.4 s |
+| Warna `--rc` | aksen baris verse; dalam chorus ikut wash setiap bar |
+| Tahap | masuk 0.4–2.6 s ke 0.85; chorus naik ke 1.0 semasa pre-roll, turun 1.6 s selepas chorus; fade keluar bersama `#ed-fade` |
+
 ## Struktur "kod"
 
 ```

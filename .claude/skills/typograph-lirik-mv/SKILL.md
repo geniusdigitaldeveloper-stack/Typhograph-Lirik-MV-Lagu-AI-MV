@@ -8,7 +8,7 @@ description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D c
 Lirik ditaip baris demi baris ke dalam **editor kod gelap yang condong dalam 3D**, ikut vokal,
 dengan warna syntax, kursor bercahaya, bar kaca + garis cahaya pada baseline, pantulan teks,
 bokeh berwarna, popup autocomplete, minimap kod dan panel TERMINAL di outro. Chorus bertukar jadi
-pentas konsert: lampu menyapu, laser, kilat dan kamera bergegar ikut dram.
+pentas konsert: lampu menyapu, laser, kilat dan kamera bergegar ikut dram; tepi frame bercahaya sepanjang lagu.
 Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `references/timing-lirik.md`.
 
 ## Peraturan tetap (pilihan pengguna — jangan langgar)
@@ -35,6 +35,12 @@ Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `referenc
    **bergegar ikut hentakan kick/snare sebenar** (`hits.json`). Verse/bridge kekal tenang — kontras ini
    yang menandakan chorus (di luar chorus lampu kekal pada tahap ambien). Teks aktif mesti kekal boleh dibaca (kilat besar hanya pada drop;
    kilat lain di *belakang* teks, ≤ 1.3 kali/s).
+7b. **Lampu bingkai dari awal hingga akhir lagu** (`#fx-rim`, depan, tidak bergegar): garisan
+   cahaya 6px + jalur lembut 140px di keempat-empat tepi frame, dua komet (warna aksen + pink, kepala
+   putih) berputar mengelilingi tepi — 90°/bar di verse, 180°/bar di chorus — jalur berdenyut pada
+   setiap downbeat (dan beat kuat dalam chorus), sinaran sudut bergilir (semua 4 sudut dalam chorus).
+   Lebih terang dalam chorus (1.0) berbanding verse (0.85). `"rim": false` untuk matikan;
+   `"rim": {"level": 0.85, "speed": 1, "band": 140}`.
 8. **Instrumental**: tiada lirik; komen `// ~ instrumental ~`, minimap, popup, bokeh, kamera orbit luas perlahan atas kod.
 9. **Timing tak pasti → tandakan SEMAK** dalam `lyrics/SEMAK-TIMING.md` dan beritahu pengguna.
 10. **Tunjuk dulu, render kemudian**: (a) jadual contoh timing, (b) preview 15–20 s bahagian verse

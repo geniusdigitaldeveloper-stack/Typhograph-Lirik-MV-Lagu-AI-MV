@@ -36,6 +36,13 @@ keluar di hujung baris, orbit luas masa instrumental dan berayun handheld sepanj
 bergerak parallax ikut kamera dan cahaya di bawah baris ikut warna perkataan semasa. Tetapan:
 `mv.config.json` → `camera` (`shots`, `sequence`, `lead`).
 
+## Lampu bingkai
+
+Dari awal hingga akhir lagu, keempat-empat tepi frame bercahaya: dua komet cahaya berputar
+mengelilingi tepi (lebih laju dalam chorus), tepi berdenyut pada setiap downbeat dan sudut-sudut
+menyala bergilir. Matikan dengan `"rim": false` dalam `mv.config.json`, atau ubah dengan
+`"rim": {"level": 0.85, "speed": 1, "band": 140}`.
+
 ## Lampu chorus
 
 Setiap rangkap chorus ("Kau milik hatiku seorang…" — Chorus 1:45–2:37 dan Final Chorus 3:32–4:07)
