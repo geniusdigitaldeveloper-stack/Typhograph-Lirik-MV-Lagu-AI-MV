@@ -23,10 +23,18 @@ Lagu **tidak** disimpan dalam repo (repo public). Letak fail asal di `assets/son
 export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 npm run build            # jana semula selepas ubah timing/config
 npm run check            # mesti ok: true
-npm run preview:chorus   # preview 20 s (verse → chorus)
+npm run preview:chorus   # preview 20 s (pre-chorus → chorus, kamera + lampu)
 npm run preview:lighting # preview 20 s lampu chorus (pre-chorus → "Kau milik hatiku seorang")
 npm run render:final     # HANYA selepas preview diluluskan (~50 min pada 4 CPU)
 ```
+
+## Kamera
+
+Kamera tidak pernah statik: ia mendarat pada setiap perkataan yang dinyanyi (perkataan di tengah
+skrin), bertukar syot setiap baris (medium, close-up, sisi, rendah, menyelam dari syot luas), tarik
+keluar di hujung baris, orbit luas masa instrumental dan berayun handheld sepanjang lagu. Bokeh latar
+bergerak parallax ikut kamera dan cahaya di bawah baris ikut warna perkataan semasa. Tetapan:
+`mv.config.json` → `camera` (`shots`, `sequence`, `lead`).
 
 ## Lampu chorus
 

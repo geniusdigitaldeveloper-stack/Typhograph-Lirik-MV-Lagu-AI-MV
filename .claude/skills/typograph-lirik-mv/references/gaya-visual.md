@@ -4,18 +4,31 @@ Diambil dari video rujukan "Typhograph lirik music" (klip TikTok menegak 576×10
 diterjemah ke 16:9. Semua nombor di bawah ialah nilai dalam `scripts/build_mv.mjs`; ubah di
 `mv.config.json` (`layout`, `palette`, `rowAccents`, `keywordScale`) dan bukannya dalam HTML.
 
-## Ruang & kamera
+## Ruang & kamera — kamera TIDAK PERNAH statik
+
+Pengguna menolak versi "hanya lirik bergerak". Rujukan: kamera menunggang kursor dan **fokus pada
+setiap perkataan**, syot bertukar setiap baris, latar bergerak bersama kamera. Semua dalam blok
+`camera director` di `build_mv.mjs` (ubah melalui `mv.config.json` → `camera`).
 
 | Perkara | Nilai |
 |---|---|
 | Kanvas | 1920×1080, 30 fps (menegak: 1080×1920, kekalkan semua lain) |
-| Perspektif | `perspective: 1700px`, origin = titik pivot |
-| Pivot (titik fokus baris aktif) | x 760, y 560 |
-| Condongan satah | rotateX 19°, rotateY −15°, rotateZ −7° — bernafas ±1.2°/±2° setiap 7.5 s (sine.inOut) |
-| Masuk intro | punch scale 0.86 → 1 dalam 6 s (power2.out) |
-| Ikut baris | kertas (paper) skrol ke baris baru 0.55 s `power3.inOut`, mula 0.4 s sebelum vokal |
-| Ikut kursor | kamera X = max(560, hujungKursor − 900): pan hanya bila baris panjang (sine.inOut) |
-| Punch chorus | pada setiap downbeat: scale 1.032 (set 30 ms awal) → 1 dalam 0.5 s |
+| Perspektif | `perspective: 1700px`, origin = titik pivot (760, 560) |
+| Hierarki | `#ed-stage` (gegaran) › `#ed-punch` (punch beat) › `#ed-cam` (syot: z dolly + rotateX/Y/Z) › `#ed-rig` (handheld + bump perkataan) › `#ed-paper` (fx/fy: titik fokus) |
+| **Fokus perkataan** | pada onset setiap perkataan (−0.04 s): kamera "mendarat" — perkataan di tengah skrin (`LEAD` 200 px kanan pivot), 0.28–0.75 s `power3.out`; dolly bump +42 px (keyword chorus +85) 0.1 s lalu reda 0.45 s |
+| Syot setiap baris | dikitar ikut jenis: verse `medium → side(dive) → close → low(dive)`; pre-chorus `side → close(dive)`; chorus `close → low(dive) → side → close(dive)` |
+| Nilai syot (z, rotX/rotY/rotZ) | medium 150 (18/−14/−7) · close 470 (13/−9/−4) · side 270 (16/−25/−8.5) · low 330 (27/−17/−11) · code 60 · title 400 |
+| Masuk baris | `r.act` (0.4 s sebelum vokal): 0.6 s `power3.inOut` ke syot baru (baris pertama 3.2 s dari syot pembukaan luas z −560) |
+| Dive | baris bertanda dive masuk dari z syot −540 dan menyelam ke syot sepanjang 3 perkataan pertama (`power2.inOut`) |
+| Semasa baris dinyanyi | push-in perlahan z +90…+210 dan roll +1.8° / yaw +2.5° (`sine.inOut`) |
+| Hujung baris | jika jurang ≥ 0.9 s: tarik keluar (z ≤ −170, tengah baris, lebih condong) supaya seluruh baris kelihatan |
+| Instrumental (jurang > 6 s) | orbit perlahan setiap 3.2 s: z −580/−330, yaw −29/−11, roll −14/−5, naik turun 0–2 baris (minimap + popup kelihatan) |
+| Handheld | `#ed-rig` berayun sentiasa: rotX ±0.9° (2.9 s), rotY ±1.3° (3.7 s), rotZ ±0.6° (4.3 s) |
+| Outro | ke panel terminal 1.4 s, kemudian push-in perlahan hingga habis |
+| Kedalaman (DOF) | baris sebelum 0.42 + blur 1.2px; lebih lama 0.1 + blur 3.5px (tekstur) |
+| Latar ikut kamera | bokeh 3 lapisan (PNG boleh-jubin) parallax: x 0.07/0.14/0.22 × pan, y 0.03/0.06/0.10 × perjalanan baris, skala dolly 0.12/0.30/0.55 |
+| Cahaya bawah perkataan | `.spill` 1240×280 di bawah baseline + kursor + garis cahaya ikut **warna perkataan yang sedang dinyanyi** (`--acc`, 0.2 s) |
+| Punch chorus | pada setiap downbeat: scale 1.032 (set 30 ms awal) → 1 dalam 0.5 s; drop 1.085 |
 
 ## Tipografi
 
@@ -52,8 +65,8 @@ Leksikon penuh ada dalam `mv.config.json` → `syntax`. Perkataan yang tiada dal
 - **Popup autocomplete**: 360 px, 5 item (`map() filter() length toString() replace()`, `then() value
   join() slice() play()`, `load() play() tempo …`), ikon ƒ ungu / v biru, pilihan bergerak ikut beat.
   Muncul pada perkataan ke-2 setiap baris ke-3, sentiasa **di bawah** baris aktif (tidak tutup lirik).
-- **Minimap**: 64 bar warna-warni di tepi kanan (opacity 0.42) semasa chorus + instrumental,
-  skrol perlahan, garis imbasan pada setiap downbeat.
+- **Minimap**: 64 bar warna-warni dalam satah kertas, di kanan baris terpanjang (opacity 0.42),
+  ikut baris aktif; kelihatan semasa chorus + instrumental, skrol perlahan, garis imbasan setiap downbeat.
 - **Bokeh**: 3 lapisan PNG (jauh/tengah/dekat) × 2 varian A/B yang bertukar (twinkle), parallax drift;
   4 glow besar (biru, cyan, pink, ungu) ikut mood: verse sejuk, chorus biru+pink+ungu, bridge ungu.
   Chorus: medan cahaya berdenyut pada downbeat.
@@ -81,6 +94,9 @@ Reaktif muzik (`lyrics/hits.json`, grid 1/8 beat, kick 35–150 Hz, snare 3–10
 | Laser berkelip | snare ≥ 0.45 | 0.45+0.55·snare → 0.1 (0.3 s) |
 | Kilat belakang teks | s ≥ 0.6, jarak ≥ 0.75 s | 0.14+0.3·s → 0 (0.4 s) |
 | Gegaran kamera | s ≥ 0.42 | kick: hentak ke bawah y 3+13·s^1.5 px; snare: sentak sisi x 3+11·s^1.5 px + condong ≤0.48°; jolt→lantun(−50%)→(+20%)→0 dalam 0.18 s; latar ×0.45 (paralaks) |
+
+Di luar chorus lampu tidak padam: tahap ambien 0.32 (`"lights": {"ambient": 0.32}`), pancaran
+menyapu setiap 4 bar, berdenyut lembut pada downbeat yang kuat, wash atas ikut warna aksen baris.
 
 Lapisan: latar `#bg-shake` > glow, wash atas (`--wc`), `#bg-lights` (screen: 7 pancaran PNG
 1200×1600 berputar pada apeks — 5 di atas, 2 di sudut bawah — + 8 laser dari atas tengah), bokeh,
@@ -111,8 +127,8 @@ Lapisan: latar `#bg-shake` > glow, wash atas (`--wc`), `#bg-lights` (screen: 7 p
 | Keadaan | Bila | Opacity |
 |---|---|---|
 | Aktif | 0.4 s sebelum vokal → baris seterusnya bermula | 1 (huruf muncul ikut vokal) |
-| Sebelum | baris seterusnya aktif | 0.42 (lirik) / 0.3 (komen) |
-| Lama | 2 baris kemudian | 0.035 + blur 4px |
+| Sebelum | baris seterusnya aktif | 0.42 (lirik) / 0.3 (komen) + blur 1.2px |
+| Lama | 2 baris kemudian | 0.1 + blur 3.5px |
 | Hilang | 5 baris kemudian | 0 (filter dibuang) |
 
 ## Taipan ikut vokal

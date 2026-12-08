@@ -143,13 +143,8 @@ for (const r of rows) {
 
 // ---------- events for the editor timeline ----------
 const caret = []; // [t, x, y]
-const cam = []; // [t, dur, x, y, ease]
 const streak = []; // [t, dur, x]
-let camX = S.CAM_X;
 for (const r of rows) {
-  const cy = r.y + S.BOX / 2;
-  cam.push([r3(r.act), 0.55, S.CAM_X, cy, "power3.inOut"]);
-  camX = S.CAM_X;
   caret.push([r3(r.act + 0.05), 0, r.y]);
   streak.push([r3(r.act), 0.5, 0]);
   if (r.type === "lyric") {
@@ -158,16 +153,12 @@ for (const r of rows) {
       const n = r.tokens.filter((t) => t.word === wi).reduce((a, t) => a + t.text.length, 0);
       const xEnd = r.charX[ci + n - 1];
       ci += n;
-      const target = Math.max(S.CAM_X, xEnd - S.CARET_MAX);
-      if (target !== camX) { cam.push([w.start, Math.max(0.35, w.end - w.start + 0.2), target, cy, "sine.inOut"]); camX = target; }
       streak.push([w.start, Math.max(0.1, w.end - w.start), xEnd]);
     });
   } else if (r.charT.length) {
     const xEnd = r.charX[r.charX.length - 1];
     const d = r.charT[r.charT.length - 1] - r.charT[0] + 0.05;
     streak.push([r.charT[0], d, xEnd]);
-    const target = Math.max(S.CAM_X, xEnd - S.CARET_MAX);
-    if (target !== S.CAM_X) cam.push([r.charT[0] + d * 0.35, d * 0.75, target, cy, "sine.inOut"]);
   }
   r.charT.forEach((t, k) => caret.push([t, r.charX[k], r.y]));
 }
@@ -268,7 +259,136 @@ if (LIGHTS) for (const [a, b] of chorusWins) {
   rowsIn.forEach((r, k) => { if (k > 0) { fx.cues.push(r3(r.line.start - 0.06)); fx.colour.push([r3(r.line.start - 0.06), k % 2]); } });
 }
 fx.beamMoves.sort((p, q) => p[0] - q[0]);
+for (const list of [fx.beam, fx.laser]) list.forEach((h, i) => h.push(r3(Math.min(0.32, (list[i + 1]?.[0] ?? h[0] + 1) - h[0] - 0.01))));
 fx.laserMoves.sort((p, q) => p[0] - q[0]);
+
+// ---------- camera director (the reference look: the camera never stops) ----------
+// The camera rides the caret and LANDS ON EVERY WORD (word centred on screen, a small dolly bump),
+// changes shot per line (medium / close-up / side / low, some diving in from a wide), slowly pushes
+// in and rolls while a line is sung, pulls back at the end of a line to show the whole line, orbits
+// wide over instrumentals, and drifts handheld all the time. Background bokeh follows with parallax.
+// Tracks: fx / fy = paper point put at the pivot, z = dolly (px toward the viewer), rx / ry / rz = tilt.
+const CAMCFG = cfg.camera ?? {};
+const PERSP = 1700;
+const sOf = (z) => PERSP / (PERSP - z);
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const SHOTS = {
+  medium: { z: 150, r: [18, -14, -7] },
+  close: { z: 470, r: [13, -9, -4] },
+  side: { z: 270, r: [16, -25, -8.5] },
+  low: { z: 330, r: [27, -17, -11] },
+  code: { z: 60, r: [20, -16, -8] },
+  title: { z: 400, r: [14, -11, -5] },
+  ...(CAMCFG.shots || {}),
+};
+const SEQ = CAMCFG.sequence ?? { // [shot, dive-in from wide?] cycled per line of each kind
+  verse: [["medium"], ["side", 1], ["close"], ["low", 1]],
+  pre: [["side"], ["close", 1]],
+  chorus: [["close"], ["low", 1], ["side"], ["close", 1]],
+};
+const LEAD = CAMCFG.lead ?? 200; // the focused word sits this many px right of the pivot (≈ frame centre)
+const TR = { fx: [], fy: [], z: [], rx: [], ry: [], rz: [], bump: [] };
+const key = (t, dur, ease, v) => { for (const k in v) TR[k].push([r3(t), r3(Math.max(0.04, dur)), ease, r3(v[k])]); };
+const wordCols = []; // [t, colour]: the light under the line takes the colour of the word being sung
+function focusPoints(r) { // words of a row with time, x range and colour
+  const pts = [];
+  if (r.type === "lyric") {
+    let ci = 0;
+    r.words.forEach((w, wi) => {
+      const toks = r.tokens.filter((t) => t.word === wi);
+      const n = toks.reduce((a, t) => a + t.text.length, 0);
+      const core = toks.find((t) => !t.tail) ?? toks[0];
+      const x0 = r.charX[ci] - advOf(core), x1 = r.charX[ci + n - 1];
+      ci += n;
+      pts.push({ t: w.start, end: w.end, x0, x1, big: w.big, col: core.cls !== "white" ? PAL[core.cls] : PAL[r.acc] });
+    });
+  } else {
+    let k = 0, x = 0, cur = null;
+    for (const tk of r.tokens) for (const ch of tk.text) {
+      const a = advOf(tk);
+      if (ch === " ") { if (cur) pts.push(cur); cur = null; x += a; continue; }
+      if (!cur) cur = { t: r.charT[k], x0: x, col: PAL[tk.cls] };
+      cur.x1 = x + a; cur.end = r.charT[k]; k++; x += a;
+    }
+    if (cur) pts.push(cur);
+  }
+  return pts;
+}
+const content = rows.filter((r) => r.type !== "blank" && r.charT.length);
+const termY = rows.length * S.LH + 40;
+const secIdx = {};
+key(0, 0, "set", { fx: 420, fy: rows[0].y + S.BOX / 2, z: -560, rx: 27, ry: -28, rz: -15 }); // opening: wide & steep
+content.forEach((r, i) => {
+  const next = content[i + 1];
+  let shot, dive = false;
+  if (r.type === "lyric") {
+    const kind = r.kind === "chorus" ? "chorus" : r.kind === "pre" ? "pre" : "verse";
+    const k = (secIdx[kind] = (secIdx[kind] ?? -1) + 1);
+    const [name, d] = SEQ[kind][k % SEQ[kind].length];
+    shot = SHOTS[name]; dive = !!d;
+  } else shot = r.title ? SHOTS.title : SHOTS.code;
+  const s = sOf(shot.z), [rx, ry, rz] = shot.r;
+  const pts = focusPoints(r);
+  const fy = r.y + S.BOX / 2;
+  const fxOf = (p) => (p.x0 + p.x1) / 2 - LEAD / s;
+  const ed = i === 0 ? 3.2 : 0.6; // first line: long push-in from the opening wide
+  key(r.act, ed, "power3.inOut", { fx: fxOf(pts[0]), fy, rx, ry, rz, z: dive ? shot.z - 540 : shot.z });
+  const t0 = pts[0].t, tEnd = Math.max(...pts.map((p) => p.end));
+  let zFrom = r.act + ed;
+  if (dive) { // start wide, dive into the line over its first words
+    const dd = Math.max(0.8, pts[Math.min(2, pts.length - 1)].t - t0 + 0.25);
+    key(t0, dd, "power2.inOut", { z: shot.z });
+    zFrom = t0 + dd;
+  }
+  pts.forEach((p, k) => { // land on every word
+    const nt = pts[k + 1]?.t ?? p.end + 0.5;
+    key(p.t - 0.04, clampN(nt - p.t, 0.28, 0.75), "power3.out", { fx: fxOf(p) });
+    if (r.type === "lyric") { TR.bump.push([r3(p.t - 0.02), p.big ? 85 : 42]); wordCols.push([r3(p.t - 0.03), p.col]); }
+  });
+  const sung = tEnd - zFrom;
+  if (sung > 0.4) key(zFrom, sung, "sine.inOut", { z: shot.z + 90 + Math.min(120, sung * 25) }); // slow push-in
+  if (tEnd - r.act - ed > 0.4) key(r.act + ed, tEnd - r.act - ed, "sine.inOut", { rz: rz + 1.8, ry: ry + 2.5 }); // and roll
+  // after the line: pull back to show the whole line; long gaps = slow orbit over the code
+  const nextAt = next ? next.act : termAt;
+  const gap = nextAt - tEnd;
+  if (gap >= 0.9) {
+    const wz = Math.min(shot.z - 430, -170), ws = sOf(wz);
+    const pd = Math.min(1.4, gap - 0.15);
+    key(tEnd + 0.12, pd, "power2.inOut", { fx: r.width / 2 - 140 / ws, z: wz, rx: rx + 5, ry: ry - 6, rz: rz - 3.5 });
+    let t = tEnd + 0.12 + pd, k = 0;
+    while (gap > 6 && nextAt - t > 2.4) {
+      const d = Math.min(3.2, nextAt - t - 0.3), odd = k % 2;
+      key(t, d, "sine.inOut", { fx: r.width * (odd ? 0.72 : 0.28), fy: fy - S.LH * (k % 3), z: odd ? -580 : -330,
+        rx: odd ? 27 : 19, ry: odd ? -29 : -11, rz: odd ? -14 : -5 });
+      t += d; k++;
+    }
+  }
+});
+// outro: the terminal, then a slow push-in until the end
+key(termAt, 1.4, "power3.inOut", { fx: S.CAM_X + 80, fy: termY + 200, z: -120, rx: 20, ry: -15, rz: -7 });
+key(termAt + 1.4, DUR - termAt - 1.4, "sine.inOut", { z: 70, ry: -11, rz: -5.5 });
+// a word bump = dolly in quickly, ease back
+TR.bz = TR.bump.flatMap(([t, a]) => [[t, 0.1, "power2.out", a], [r3(t + 0.1), 0.45, "power2.inOut", 0]]);
+delete TR.bump;
+for (const k in TR) { // no overlapping tweens on a track: a newer key cuts the older one short
+  const a = TR[k].sort((p, q) => p[0] - q[0]), out = [];
+  for (let i = 0; i < a.length; i++) {
+    const nx = a[i + 1];
+    if (nx && nx[0] - a[i][0] < 0.02) continue;
+    if (nx && a[i][0] + a[i][1] > nx[0]) a[i][1] = r3(nx[0] - a[i][0]);
+    out.push(a[i]);
+  }
+  TR[k] = out;
+}
+// background parallax from the camera: far bokeh moves least, near bokeh most; dolly scales them
+const PAR = { far: [0.07, 0.03, 0.12], mid: [0.14, 0.06, 0.3], near: [0.22, 0.1, 0.55] };
+const fyMax = Math.max(...TR.fy.map((k) => k[3]));
+const parallax = Object.fromEntries(Object.entries(PAR).map(([n, [kx, ky, kz]]) => [n, {
+  h: Math.ceil(1700 + fyMax * ky + 120),
+  bx: TR.fx.map(([t, d, e, v]) => [t, d, e, r3(-(v - 700) * kx)]),
+  by: TR.fy.map(([t, d, e, v]) => [t, d, e, r3(-v * ky)]),
+  bz: TR.z.map(([t, d, e, v]) => [t, d, e, r3(1 + Math.max(0, sOf(v) - 0.7) * kz)]),
+}]));
 
 // keyword pulses (chorus big words keep breathing on downbeats while their row is active)
 const kwPulse = [];
@@ -355,8 +475,7 @@ const popupHtml = popups.map((p, i) => {
   return `<div class="pop" id="pop${i}" data-layout-ignore style="left:${r3(p.x)}px;top:${r3(p.y + S.BOX + 6)}px"><div class="psel" id="pop${i}s"></div>${items}</div>`;
 }).join("\n");
 
-// terminal panel (outro), in the editor plane below the last row
-const termY = rows.length * S.LH + 40;
+// terminal panel (outro), in the editor plane below the last row (termY: see camera director)
 const termHtml = `<div id="term" style="top:${termY}px">
   <div class="ttabs" data-layout-ignore><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="on">TERMINAL</span><span>PORTS</span></div>
   <div class="tline" id="t1"><span class="c-green">~/lagu</span> <span class="c-white">$</span> <span id="t1cmd"></span></div>
@@ -376,10 +495,11 @@ const minimapBars = (() => { // deterministic pseudo-random bars
   return html;
 })();
 
+const MINI_X = Math.round(Math.max(...lyricRows.map((r) => r.width)) + 160); // minimap: right of the widest line
 const P = {
   S, ADV, termAt, termY, DUR,
   rows: rows.map((r) => ({ n: r.n, y: r.y, act: r3(r.act), prevAt: r3(r.prevAt), oldAt: r3(r.oldAt), goneAt: r3(r.goneAt), type: r.type, kind: r.kind, acc: PAL[r.acc ?? "blue"], charT: r.charT, mode: r.charMode ?? [] })),
-  caret, blink, cam, streak, punches, halfBeats, kwPulse, popups: popups.map((p) => ({ show: p.show, hide: p.hide, sel: p.sel })),
+  caret, blink, streak, punches, camTr: TR, wordCols, halfBeats, kwPulse, popups: popups.map((p) => ({ show: p.show, hide: p.hide, sel: p.sel })),
   minimapWins, mmPulses, titleRow: rows.find((r) => r.title)?.n,
   titlePulses: beats.downbeats.filter((t) => t > 9.5 && t < 15).map(r3),
   fx: { wins: fx.wins, shake: fx.shake, cues: fx.cues, sweeps: fx.sweeps, wash: fx.wash },
@@ -394,6 +514,7 @@ ${fontFace}
 #root{position:absolute;inset:0;overflow:hidden;font-family:"JBM",monospace;font-weight:700;font-variant-ligatures:none}
 #ed-stage{position:absolute;inset:0;perspective:1700px;perspective-origin:${S.PIVOT_X}px ${S.PIVOT_Y - 60}px}
 #ed-punch{position:absolute;left:${S.PIVOT_X}px;top:${S.PIVOT_Y}px;width:0;height:0;transform-style:preserve-3d}
+#ed-cam{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 #ed-rig{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 #ed-paper{position:absolute;left:0;top:0;width:0;height:0;--acc:${PAL.blue}}
 .row{position:absolute;left:0;height:${S.BOX}px;width:2400px;opacity:0}
@@ -414,6 +535,8 @@ ${colorCss}
 #ed-streak{position:absolute;left:0;top:0;width:0;height:0}
 #ed-streak .core{position:absolute;left:-420px;top:-4px;width:840px;height:8px;border-radius:8px;
   background:radial-gradient(ellipse at center,#ffffff 0%,var(--acc) 22%,rgba(0,0,0,0) 70%)}
+#ed-streak .spill{position:absolute;left:-620px;top:2px;width:1240px;height:280px;
+  background:radial-gradient(ellipse 50% 100% at 50% 0%,var(--acc) 0%,rgba(0,0,0,0) 100%);opacity:.4}
 #ed-streak .halo{position:absolute;left:-260px;top:-46px;width:520px;height:92px;border-radius:50%;
   background:radial-gradient(ellipse at center,var(--acc) 0%,rgba(0,0,0,0) 68%);opacity:.32}
 #ed-caret{position:absolute;left:0;top:0;width:9px;height:${S.FS * 0.98}px;background:var(--acc);border-radius:2px;
@@ -424,7 +547,7 @@ ${colorCss}
 .ico{position:absolute;left:16px;top:9px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:5px;font-size:18px;font-weight:700;color:#fff}
 .ico.fn{background:#8b5cf6}.ico.pr{background:#2f80ed}
 .psel{position:absolute;left:4px;top:8px;width:352px;height:44px;border-radius:6px;background:rgba(70,115,215,.45);border:1px solid rgba(140,180,255,.45)}
-#ed-mini{position:absolute;left:930px;top:-680px;width:300px;height:1420px;opacity:0}
+#ed-mini{position:absolute;left:${MINI_X}px;top:0;width:300px;height:1420px;opacity:0}
 #ed-minis{position:absolute;left:0;top:0;width:300px;height:1420px}
 .mb{position:absolute;height:9px;border-radius:5px;opacity:.78}
 #ed-mscan{position:absolute;left:-20px;top:0;width:340px;height:120px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(170,210,255,.22),rgba(255,255,255,0))}
@@ -448,17 +571,17 @@ ${colorCss}
 </style>
 <div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
   <div id="ed-stage">
-    <div id="ed-punch"><div id="ed-rig">
-      <div id="ed-mini"><div id="ed-minis">${minimapBars}</div><div id="ed-mscan"></div></div>
+    <div id="ed-punch"><div id="ed-cam"><div id="ed-rig">
       <div id="ed-paper">
+        <div id="ed-mini"><div id="ed-minis">${minimapBars}</div><div id="ed-mscan"></div></div>
         <div id="ed-bar"><div id="ed-barflash"></div></div>
 ${rows.map(rowHtml).join("\n")}
-        <div id="ed-streak"><div class="halo"></div><div class="core"></div></div>
+        <div id="ed-streak"><div class="spill"></div><div class="halo"></div><div class="core"></div></div>
         <div id="ed-caret"></div>
 ${popupHtml}
 ${termHtml}
       </div>
-    </div></div>
+    </div></div></div>
   </div>
   <div id="fx-sweep" data-layout-ignore><i></i></div>
   <div id="fx-flare" data-layout-ignore></div>
@@ -474,17 +597,27 @@ const P = ${JSON.stringify(P)};
 const S = P.S;
 const q = (s) => document.querySelector(s);
 const tl = gsap.timeline({ paused: true });
-const paper = q("#ed-paper"), rig = q("#ed-rig"), punch = q("#ed-punch");
+const paper = q("#ed-paper"), rig = q("#ed-rig"), punch = q("#ed-punch"), camEl = q("#ed-cam");
 
-// camera: base tilt + slow breathing (finite, seekable segments)
-tl.set(rig, { rotationX: 19, rotationY: -15, rotation: -7, transformOrigin: "0px 0px" }, 0);
-tl.set(punch, { scale: 0.86 }, 0);
-tl.to(punch, { scale: 1, duration: 6, ease: "power2.out" }, 0.4);
-for (let t = 0, k = 0; t < P.DUR; t += 7.5, k++) {
-  tl.to(rig, { rotationY: k % 2 ? -13 : -17, rotationX: k % 2 ? 18 : 20.5, rotation: k % 2 ? -6.4 : -7.6, duration: 7.5, ease: "sine.inOut" }, t);
+// camera director: shot / word-focus tracks (each track is a chain of non-overlapping tweens)
+tl.set(camEl, { transformOrigin: "0px 0px" }, 0);
+tl.set(rig, { transformOrigin: "0px 0px" }, 0);
+tl.set(punch, { scale: 0.9 }, 0);
+tl.to(punch, { scale: 1, duration: 5, ease: "power2.out" }, 0.3);
+const TGT = { fx: [paper, "x", -1], fy: [paper, "y", -1], z: [camEl, "z", 1], rx: [camEl, "rotationX", 1],
+  ry: [camEl, "rotationY", 1], rz: [camEl, "rotation", 1], bz: [rig, "z", 1] };
+for (const [k, [el, prop, sg]] of Object.entries(TGT)) {
+  for (const [t, d, e, v] of P.camTr[k]) {
+    if (e === "set") tl.set(el, { [prop]: sg * v }, t);
+    else tl.to(el, { [prop]: sg * v, duration: d, ease: e }, t);
+  }
 }
-tl.set(paper, { x: -S.CAM_X, y: -(P.rows[0].y + S.BOX / 2) }, 0);
-for (const [t, d, x, y, e] of P.cam) tl.to(paper, { x: -x, y: -y, duration: d, ease: e }, t);
+// handheld: the rig never stands still (three incommensurate slow sways)
+for (let t = 0, k = 0; t < P.DUR; t += 2.9, k++) tl.to(rig, { rotationX: k % 2 ? 0.9 : -0.9, duration: 2.9, ease: "sine.inOut" }, t);
+for (let t = 0, k = 0; t < P.DUR; t += 3.7, k++) tl.to(rig, { rotationY: k % 2 ? 1.3 : -1.3, duration: 3.7, ease: "sine.inOut" }, t);
+for (let t = 0, k = 0; t < P.DUR; t += 4.3, k++) tl.to(rig, { rotation: k % 2 ? 0.6 : -0.6, duration: 4.3, ease: "sine.inOut" }, t);
+// light under the line follows the colour of the word being sung (caret too)
+for (const [t, c] of P.wordCols) tl.to(paper, { "--acc": c, duration: 0.2, ease: "power1.out" }, t);
 
 // rows: active -> previous -> old -> gone
 const bar = q("#ed-bar");
@@ -495,8 +628,9 @@ for (const r of P.rows) {
   tl.set(paper, { "--acc": r.acc }, r.act);
   tl.to(bar, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
   tl.set(ln, { color: "#46506b" }, r.prevAt);
-  tl.to(el, { opacity: r.type === "lyric" ? 0.42 : 0.3, duration: 0.4 }, r.prevAt);
-  tl.to(el, { opacity: 0.035, filter: "blur(4px)", duration: 0.5 }, r.oldAt);
+  tl.set(el, { filter: "blur(0px)" }, r.act);
+  tl.to(el, { opacity: r.type === "lyric" ? 0.42 : 0.3, filter: "blur(1.2px)", duration: 0.4 }, r.prevAt);
+  tl.to(el, { opacity: 0.1, filter: "blur(3.5px)", duration: 0.5 }, r.oldAt);
   tl.to(el, { opacity: 0, duration: 0.6 }, r.goneAt);
   tl.set(el, { filter: "none" }, r.goneAt + 0.65);
   const chars = el.querySelectorAll(".code i");
@@ -542,6 +676,7 @@ P.popups.forEach((p, i) => {
 });
 // minimap (chorus + instrumental)
 const mini = q("#ed-mini");
+for (const r of P.rows) tl.to(mini, { y: r.y - 640, duration: 0.55, ease: "power3.inOut" }, r.act);
 for (const [a, b] of P.minimapWins) {
   tl.fromTo(mini, { opacity: 0, x: 120 }, { opacity: 0.42, x: 0, duration: 0.9, ease: "power3.out", immediateRender: false }, a);
   tl.fromTo("#ed-minis", { y: 0 }, { y: -420, duration: b - a, ease: "none", immediateRender: false }, a);
@@ -579,7 +714,6 @@ for (const [t, x, y, r] of F.shake) { // jolt -> rebound -> settle, all inside o
 
 // outro terminal
 const T = P.termAt;
-tl.to(paper, { y: -(P.termY + 200), x: -S.CAM_X - 80, duration: 1.4, ease: "power3.inOut" }, T);
 tl.to(bar, { opacity: 0, duration: 0.6 }, T);
 tl.to(streak, { opacity: 0, duration: 0.6 }, T);
 tl.fromTo("#term", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, T + 0.3);
@@ -611,7 +745,21 @@ window.__timelines["editor"] = tl;
 const BOK = [ // [layer, drift x, drift y, twinkle period, opacity]
   ["far", -90, -120, 3.2, 0.9], ["mid", -160, -190, 4.6, 0.8], ["near", -260, -240, 6.4, 0.7],
 ];
-const bgP = { DUR, moods, punches, BOK,
+// ambient lighting outside the chorus: a few beams sweep slowly (4 bars), pump gently on strong
+// downbeats; the top wash takes the colour of each verse line. Chorus windows take over from this.
+const AMB = LIGHTS?.ambient ?? 0.32;
+const nearChorus = (t, pad = 1.6) => fx.wins.some(([a, , e]) => t > a - pad && t < e + pad);
+const ambMoves = [], ambPulse = [], ambWash = [];
+if (LIGHTS) {
+  const dbs = HITS.filter((h) => h.ty === 2 && h.t > 2 && h.t < termAt - 2);
+  dbs.forEach((h, k) => {
+    if (k % 4 === 0 && !nearChorus(h.t, 3.5)) ambMoves.push([h.t, r3(Math.min(6.4, (dbs[k + 4]?.t ?? h.t + 6.4) - h.t)), (k / 4) % 2]);
+    const st = Math.max(h.k, 0.6 * h.s);
+    if (st >= 0.35 && !nearChorus(h.t)) ambPulse.push([h.t, r3(0.55 + 0.35 * st)]);
+  });
+  for (const r of lyricRows) if (r.kind !== "chorus") ambWash.push([r3(r.act), PAL[r.acc]]);
+}
+const bgP = { DUR, moods, punches, BOK, AMB, ambMoves, ambPulse, ambWash, termAt, par: parallax,
   fx: { ...fx, cues: undefined, sweeps: undefined, shake: fx.shake.map(([t, x, y, r]) => [t, r3(x * 0.45), r3(y * 0.45), r3(r * 0.45)]),
     BEAMS: BEAMS.map((b) => ({ open: b.open, closed: b.closed })), LZ } };
 const beamHtml = BEAMS.map((b, i) => `      <div class="beam" id="bm${i}" style="left:${b.x}px;top:${b.y}px"><div class="ba" style="background-image:url(assets/lights/beam-${b.c[0]}.png)"></div><div class="bb" style="background-image:url(assets/lights/beam-${b.c[1]}.png)"></div></div>`).join("\n");
@@ -640,8 +788,10 @@ const bgHtml = `<template>
 #bg-lasers{position:absolute;inset:0;opacity:0}
 .lz{position:absolute;left:960px;top:-30px;width:4px;height:2000px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
 #bg-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 40%,rgba(200,225,255,.85) 0%,rgba(110,160,255,.35) 40%,rgba(0,0,0,0) 75%)}
-.bl{position:absolute;left:-120px;top:-120px;width:2300px;height:1400px}
-.bl img{position:absolute;left:0;top:0;width:2300px;height:1400px}
+.bz{position:absolute;inset:0;transform-origin:50% 50%}
+.bl,.bx{position:absolute;left:0;top:0;width:0;height:0}
+.by{position:absolute;left:-460px;top:-340px;width:2920px}
+.bt{position:absolute;inset:0;background-size:2300px 1400px;background-repeat:repeat}
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
   <div id="bg-base" data-layout-ignore></div>
@@ -657,7 +807,7 @@ ${laserHtml}
     </div>
   </div>
   <div id="bg-bok">
-${BOK.map(([n]) => `    <div class="bl" id="bl-${n}"><img id="bk-${n}-a" src="assets/bokeh/bokeh-${n}-a.png" alt="" /><img id="bk-${n}-b" src="assets/bokeh/bokeh-${n}-b.png" alt="" /></div>`).join("\n")}
+${BOK.map(([n]) => `    <div class="bz" id="bz-${n}"><div class="bl" id="bl-${n}"><div class="bx" id="bx-${n}"><div class="by" id="by-${n}" style="height:${parallax[n].h}px"><div class="bt" id="bk-${n}-a" style="background-image:url(assets/bokeh/bokeh-${n}-a.png)"></div><div class="bt" id="bk-${n}-b" style="background-image:url(assets/bokeh/bokeh-${n}-b.png)"></div></div></div></div></div>`).join("\n")}
   </div>
   <div id="bg-flash" data-layout-ignore></div>
   </div>
@@ -672,6 +822,15 @@ for (const [n, dx, dy, tw, o] of P.BOK) {
   const reps = Math.floor(P.DUR / tw) - 1;
   tl.fromTo("#bk-" + n + "-a", { opacity: o }, { opacity: o * 0.25, duration: tw, ease: "sine.inOut", repeat: reps, yoyo: true }, 0);
   tl.fromTo("#bk-" + n + "-b", { opacity: o * 0.25 }, { opacity: o, duration: tw, ease: "sine.inOut", repeat: reps, yoyo: true }, 0);
+}
+// parallax: the bokeh follows the editor camera (x pan, y travel, dolly scale), nearer layers more
+for (const [n, L] of Object.entries(P.par)) {
+  for (const [el, prop, list] of [["#bx-" + n, "x", L.bx], ["#by-" + n, "y", L.by], ["#bz-" + n, "scale", L.bz]]) {
+    for (const [t, d, e, v] of list) {
+      if (e === "set") tl.set(el, { [prop]: v }, t);
+      else tl.to(el, { [prop]: v, duration: d, ease: e }, t);
+    }
+  }
 }
 // glow drift
 const g = ["#bg-g1", "#bg-g2", "#bg-g3", "#bg-g4"];
@@ -691,17 +850,27 @@ for (const t of P.punches) {
 // chorus: stage lights (beams + lasers + colour wash + flashes behind the text) and camera shake
 const F = P.fx;
 F.LZ.forEach((phi, i) => tl.set("#lz" + i, { rotation: phi * 0.3 }, 0));
+F.BEAMS.forEach((b, i) => tl.set("#bm" + i, { rotation: b.open[0] }, 0));
+// ambient: lights on softly after the intro starts, beams sweep every 4 bars, gentle pumps, wash per line
+tl.to("#bg-lights", { opacity: P.AMB, duration: 5, ease: "sine.inOut" }, 1.2);
+tl.to("#bg-wash", { opacity: 0.55, duration: 5, ease: "sine.inOut" }, 1.2);
+for (const [t, d, side] of P.ambMoves) F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.open[side], duration: d, ease: "sine.inOut" }, t));
+for (const [t, v] of P.ambPulse) tl.fromTo("#bg-beams", { opacity: v }, { opacity: 0.55, duration: 0.5, ease: "power2.out", immediateRender: false }, t - 0.01);
+for (const [t, c] of P.ambWash) tl.to("#bg-wash", { "--wc": c, duration: 0.6, ease: "sine.inOut" }, t);
+tl.to("#bg-lights", { opacity: 0, duration: 3, ease: "sine.inOut" }, P.termAt);
+tl.to("#bg-wash", { opacity: 0.3, duration: 3, ease: "sine.inOut" }, P.termAt);
+// chorus windows: full concert rig
 for (const [a, drop, end] of F.wins) {
   tl.set("#bg-lasers", { opacity: 0 }, a);
-  F.BEAMS.forEach((b, i) => tl.set("#bm" + i, { rotation: b.closed }, a));
+  F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.closed, duration: drop - a, ease: "power2.inOut" }, a));
   F.LZ.forEach((phi, i) => tl.set("#lz" + i, { rotation: phi * 0.3 }, a));
-  tl.fromTo("#bg-lights", { opacity: 0 }, { opacity: 0.4, duration: drop - a, ease: "power1.in", immediateRender: false }, a);
+  tl.to("#bg-lights", { opacity: 0.5, duration: drop - a, ease: "power1.in" }, a);
   tl.to("#bg-lights", { opacity: 1, duration: 0.12, ease: "power2.out" }, drop);
-  tl.to("#bg-lights", { opacity: 0, duration: 1.6, ease: "sine.inOut" }, end);
-  tl.fromTo("#bg-wash", { opacity: 0 }, { opacity: 1, duration: drop - a + 0.3, ease: "power1.in", immediateRender: false }, a);
-  tl.to("#bg-wash", { opacity: 0, duration: 1.6, ease: "sine.inOut" }, end);
+  tl.to("#bg-lights", { opacity: P.AMB, duration: 1.6, ease: "sine.inOut" }, end);
+  tl.to("#bg-wash", { opacity: 1, duration: drop - a + 0.3, ease: "power1.in" }, a);
+  tl.to("#bg-wash", { opacity: 0.55, duration: 1.6, ease: "sine.inOut" }, end);
   tl.fromTo("#bg-flash", { opacity: 0.9 }, { opacity: 0, duration: 1.0, ease: "power2.out", immediateRender: false }, drop);
-  F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.closed, duration: 1.4, ease: "sine.inOut" }, end));
+  F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.open[0], duration: 1.4, ease: "sine.inOut" }, end));
 }
 for (const [t, dur, side, ease] of F.beamMoves) F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.open[side], duration: dur, ease }, t));
 for (const [t, dur, spread, off] of F.laserMoves) F.LZ.forEach((phi, i) => tl.to("#lz" + i, { rotation: off + phi * spread, duration: dur, ease: "sine.inOut" }, t));
@@ -710,8 +879,8 @@ for (const [t, c] of F.wash) {
   tl.to("#bg-wash", { "--wc": c, duration: 0.3, ease: "power1.out" }, t - 0.02);
   tl.fromTo("#bg-wash-i", { opacity: 0.72 }, { opacity: 0.42, duration: 1.2, ease: "power2.out", immediateRender: false }, t - 0.02);
 }
-for (const [t, v] of F.beam) tl.fromTo("#bg-beams", { opacity: v }, { opacity: 0.55, duration: 0.32, ease: "power2.out", immediateRender: false }, t - 0.01);
-for (const [t, v] of F.laser) tl.fromTo("#bg-lasers", { opacity: v }, { opacity: 0.1, duration: 0.3, ease: "power2.out", immediateRender: false }, t - 0.01);
+for (const [t, v, d] of F.beam) tl.fromTo("#bg-beams", { opacity: v }, { opacity: 0.55, duration: d, ease: "power2.out", immediateRender: false }, t - 0.01);
+for (const [t, v, d] of F.laser) tl.fromTo("#bg-lasers", { opacity: v }, { opacity: 0.1, duration: d, ease: "power2.out", immediateRender: false }, t - 0.01);
 for (const [t, v] of F.flash) tl.fromTo("#bg-flash", { opacity: v }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, t - 0.01);
 const sh = "#bg-shake";
 for (const [t, x, y, r] of F.shake) {

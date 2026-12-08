@@ -1,6 +1,6 @@
 ---
 name: typograph-lirik-mv
-description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, built with HyperFrames. Use whenever the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh) with concert stage lighting and music-reactive camera shake in every chorus, for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
+description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, built with HyperFrames. Use whenever the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh), a moving camera that focuses on every word, concert stage lighting and music-reactive camera shake in every chorus, for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
 ---
 
 # Typograph / Tipografi — MV lirik gaya editor kod (HyperFrames)
@@ -20,21 +20,26 @@ Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `referenc
    dan hanya muncul di luar baris lirik.
 3. **Ikut vokal, bukan beat**: setiap perkataan ditaip pada onset vokalnya. Beat hanya untuk
    gerakan (punch kamera, denyut keyword, kilat bar) dalam chorus.
-4. **1–2 baris dibaca pada satu masa**: baris aktif (penuh) + baris sebelum (0.42). Baris lebih lama
+4. **Kamera sentiasa hidup — jangan statik** (pengguna menolak "hanya lirik bergerak"): kamera
+   mendarat pada **setiap perkataan** (perkataan di tengah skrin + dolly bump), syot bertukar setiap
+   baris (medium / close-up / sisi / rendah / dive dari luas), push-in + roll semasa baris dinyanyi,
+   tarik keluar di hujung baris, orbit luas masa instrumental, handheld sepanjang masa; bokeh latar
+   bergerak parallax ikut kamera; cahaya di bawah teks ikut warna perkataan yang dinyanyi.
+5. **1–2 baris dibaca pada satu masa**: baris aktif (penuh) + baris sebelum (0.42). Baris lebih lama
    0.035 + blur 4px (tekstur sahaja).
-5. **Verse** = fade + slide halus (y 16→0). **Chorus** = keyword pilihan dibesarkan ×1.34 + pop +
+6. **Verse** = fade + slide halus (y 16→0). **Chorus** = keyword pilihan dibesarkan ×1.34 + pop +
    denyut pada downbeat; kamera punch 1.032 pada downbeat.
-6. **Chorus = lampu konsert "gempak"** pada *setiap* rangkap chorus (Chorus + Final Chorus + mana-mana
+7. **Chorus = lampu konsert "gempak"** pada *setiap* rangkap chorus (Chorus + Final Chorus + mana-mana
    rangkap yang sama): pancaran lampu pentas menyapu, laser, wash warna bertukar setiap bar, kilat +
    cincin cahaya pada downbeat pertama chorus ("drop") dan pada onset vokal setiap baris chorus, kamera
    **bergegar ikut hentakan kick/snare sebenar** (`hits.json`). Verse/bridge kekal tenang — kontras ini
-   yang menandakan chorus. Teks aktif mesti kekal boleh dibaca (kilat besar hanya pada drop;
+   yang menandakan chorus (di luar chorus lampu kekal pada tahap ambien). Teks aktif mesti kekal boleh dibaca (kilat besar hanya pada drop;
    kilat lain di *belakang* teks, ≤ 1.3 kali/s).
-7. **Instrumental**: tiada lirik; komen `// ~ instrumental ~`, minimap, popup, bokeh, kamera bernafas.
-8. **Timing tak pasti → tandakan SEMAK** dalam `lyrics/SEMAK-TIMING.md` dan beritahu pengguna.
-9. **Tunjuk dulu, render kemudian**: (a) jadual contoh timing, (b) preview 15–20 s bahagian verse
+8. **Instrumental**: tiada lirik; komen `// ~ instrumental ~`, minimap, popup, bokeh, kamera orbit luas perlahan atas kod.
+9. **Timing tak pasti → tandakan SEMAK** dalam `lyrics/SEMAK-TIMING.md` dan beritahu pengguna.
+10. **Tunjuk dulu, render kemudian**: (a) jadual contoh timing, (b) preview 15–20 s bahagian verse
    masuk chorus (`render --start --end`). **Jangan render penuh** sehingga pengguna setuju.
-10. Saiz YouTube 1920×1080 @30fps (gaya sama dengan rujukan menegak; hanya saiz berbeza).
+11. Saiz YouTube 1920×1080 @30fps (gaya sama dengan rujukan menegak; hanya saiz berbeza).
 
 ## Aliran kerja
 
@@ -90,5 +95,9 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
   sewarna) → guna `div` dengan `background-image` untuk imej hiasan yang berulang.
 - Grid beat HyperFrames ~30 ms lewat berbanding dram; kick lagu ballad/pop selalu jatuh pada
   off-beat ("and") → kesan pada grid 1/8 (`detect_hits.py`), bukan hanya beat.
+- Kamera: setiap trek (fx, fy, z, rotX/Y/Z, bump) ialah rantai tween yang **tidak bertindih** — kunci
+  baru memendekkan kunci lama (`TR` dalam `build_mv.mjs`). Jangan tambah tween kamera di luar trek.
+- Elemen `div` dengan `radial-gradient` + `border-radius` menampakkan tepi elips → beri saiz elips
+  eksplisit (`ellipse 50% 100% at …`) supaya gradien pudar tepat di tepi kotak.
 - Gegaran: setiap hentakan = jolt → lantun → reda dalam 0.18 s (muat dalam 1/8 beat, tiada tween
   bertindih); ambang kekuatan ≥ 0.42 supaya tidak menggeletar sepanjang masa (~1.4 gegaran/s).
