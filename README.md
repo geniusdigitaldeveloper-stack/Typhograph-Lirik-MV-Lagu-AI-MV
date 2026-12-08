@@ -1,0 +1,1 @@
+# Typhograph-Lirik-MV-Lagu-AI-MV
