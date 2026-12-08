@@ -9,6 +9,8 @@ Projek HyperFrames gaya **Typograph / Tipografi** (editor kod 3D). Skill & penja
 | `lyrics/SEMAK-TIMING.md` | jadual timing setiap baris + tanda SEMAK |
 | `lyrics/timing.json` | masa setiap perkataan (MMS forced alignment pada stem vokal) |
 | `lyrics/beats.json` | beat, downbeat, seksyen (HyperFrames audio) |
+| `lyrics/hits.json` | kekuatan kick / snare setiap 1/8 beat — saiz gegaran & denyut lampu chorus |
+| `assets/lights/` | pancaran lampu pentas (PNG, `make_lights.py`) |
 | `mv.config.json` | tajuk, warna syntax, keyword chorus, durasi lagu |
 | `index.html`, `compositions/` | dijana oleh `npm run build` — jangan edit tangan |
 
@@ -22,5 +24,14 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 npm run build            # jana semula selepas ubah timing/config
 npm run check            # mesti ok: true
 npm run preview:chorus   # preview 20 s (verse → chorus)
+npm run preview:lighting # preview 20 s lampu chorus (pre-chorus → "Kau milik hatiku seorang")
 npm run render:final     # HANYA selepas preview diluluskan (~50 min pada 4 CPU)
 ```
+
+## Lampu chorus
+
+Setiap rangkap chorus ("Kau milik hatiku seorang…" — Chorus 1:45–2:37 dan Final Chorus 3:32–4:07)
+mendapat lampu konsert: pancaran lampu pentas yang menyapu, laser, wash warna bertukar setiap bar,
+kilat & cincin cahaya pada "milik" (downbeat pertama chorus) dan pada setiap baris baru, serta kamera
+bergegar ikut hentakan kick/snare sebenar (`lyrics/hits.json`). Matikan dengan `"lights": false`
+dalam `mv.config.json`, atau kurangkan gegaran dengan `"lights": {"shake": 0.5}`.

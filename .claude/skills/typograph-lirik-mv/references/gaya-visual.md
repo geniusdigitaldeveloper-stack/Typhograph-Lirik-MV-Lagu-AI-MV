@@ -59,6 +59,34 @@ Leksikon penuh ada dalam `mv.config.json` → `syntax`. Perkataan yang tiada dal
   Chorus: medan cahaya berdenyut pada downbeat.
 - **Vignette** radial gelap + fade dari/ke hitam (1.6 s) di awal & akhir.
 
+## Lampu chorus (konsert) + gegaran muzik
+
+Semua nilai dalam `build_mv.mjs` (blok `chorus: concert lighting`). Berlaku pada setiap tetingkap
+chorus (baris `kind: chorus` yang jaraknya < 8 s digabung; mula 0.9 s sebelum vokal, tamat 1.2 s
+selepas baris terakhir). `mv.config.json`: `"lights": false` (matikan) atau `{"shake": 0.5}`.
+
+| Fasa | Bila | Apa |
+|---|---|---|
+| Pre-roll | mula tetingkap → drop | lampu naik ke 0.4, semua pancaran menghala ke tengah, kilat depan "riser" 0→0.14, vignette 1→0.6 |
+| **Drop** | downbeat pertama pada/selepas vokal chorus pertama (Kau → **milik**) | kilat depan 0.85→0 (1.2 s), kilat belakang 0.9, cincin + flare ×1.25, punch 1.085 (1.1 s), gegaran ×1.6, pancaran "buka" 0.45 s `power3.out`, laser kipas penuh |
+| Badan chorus | drop → tamat | pancaran menyapu antara 2 sudut setiap 2 bar (`sine.inOut`, bersilang); laser kipas sempit/lebar ±9° setiap 2 bar; wash + tepi skrin tukar warna setiap bar (biru → pink → ungu → cyan); kilauan pepenjuru setiap 2 bar |
+| Baris chorus baru | onset vokal − 0.06 s | cincin cahaya (0.2→2.6, 0.85 s) + flare mendatar, pancaran tukar warna A↔B (0.35 s) |
+| Tamat | hujung tetingkap | semua pudar 1.6 s, pancaran kembali ke tengah, vignette → 1 |
+
+Reaktif muzik (`lyrics/hits.json`, grid 1/8 beat, kick 35–150 Hz, snare 3–10 kHz, 0..1):
+
+| Kesan | Syarat | Nilai |
+|---|---|---|
+| Pancaran berdenyut | `max(kick, 0.7·snare, downbeat 0.45) ≥ 0.3` | opacity 0.55+0.45·s → 0.55 (0.32 s) |
+| Laser berkelip | snare ≥ 0.45 | 0.45+0.55·snare → 0.1 (0.3 s) |
+| Kilat belakang teks | s ≥ 0.6, jarak ≥ 0.75 s | 0.14+0.3·s → 0 (0.4 s) |
+| Gegaran kamera | s ≥ 0.42 | kick: hentak ke bawah y 3+13·s^1.5 px; snare: sentak sisi x 3+11·s^1.5 px + condong ≤0.48°; jolt→lantun(−50%)→(+20%)→0 dalam 0.18 s; latar ×0.45 (paralaks) |
+
+Lapisan: latar `#bg-shake` > glow, wash atas (`--wc`), `#bg-lights` (screen: 7 pancaran PNG
+1200×1600 berputar pada apeks — 5 di atas, 2 di sudut bawah — + 8 laser dari atas tengah), bokeh,
+`#bg-flash`. Depan (editor): `#ed-stage` (gegaran) > kilauan, flare, cincin, vignette, tepi warna
+(`--lc`), kilat drop, fade.
+
 ## Struktur "kod"
 
 ```

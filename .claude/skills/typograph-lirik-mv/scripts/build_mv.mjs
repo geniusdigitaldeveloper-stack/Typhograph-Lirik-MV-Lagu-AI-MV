@@ -196,6 +196,80 @@ for (let i = 1; i < timing.length; i++) if (timing[i].start - timing[i - 1].end 
 const minimapWins = [...chorusWins, ...instWins].sort((a, b) => a[0] - b[0]);
 const mmPulses = beats.downbeats.filter((t) => inWins(t, minimapWins)).map(r3);
 
+// ---------- chorus: concert lighting + music-reactive camera shake ----------
+// lyrics/hits.json (scripts/detect_hits.py) = every eighth note with kick / snare / loudness 0..1,
+// already shifted onto the real drum onsets. Without it, the beat grid is used with flat strengths.
+const LIGHTS = cfg.lights === false ? null : (cfg.lights ?? {});
+const dbSet = new Set(beats.downbeats.map(r3));
+const hitsFile = path.join(dir, cfg.hits ?? "lyrics/hits.json");
+const HITS = fs.existsSync(hitsFile)
+  ? JSON.parse(fs.readFileSync(hitsFile, "utf8")).hits.map(([t, k, s, l, ty]) => ({ t, k, s, l, ty }))
+  : beats.beats.map((t) => ({ t: r3(t - 0.03), k: dbSet.has(r3(t)) ? 0.6 : 0, s: 0.5, l: 0.5, ty: dbSet.has(r3(t)) ? 2 : 1 }));
+const LCOLS = ["blue", "pink", "purple", "cyan"]; // wash / edge colour cycle, one per bar
+// moving-head beams: 5 hung above the frame, 2 on the floor corners. rotation in deg, 0 = straight down.
+// open[0] / open[1] = the two ends of the sweep (they cross), closed = pre-roll (all aimed at the middle).
+const BEAMS = [
+  { x: 150, y: -60, c: ["blue", "pink"], open: [-34, -6], closed: -27 },
+  { x: 560, y: -70, c: ["pink", "purple"], open: [12, -28], closed: -14 },
+  { x: 960, y: -80, c: ["purple", "cyan"], open: [-20, 20], closed: 0 },
+  { x: 1360, y: -70, c: ["cyan", "blue"], open: [-12, 28], closed: 14 },
+  { x: 1770, y: -60, c: ["blue", "pink"], open: [34, 6], closed: 27 },
+  { x: -40, y: 1150, c: ["pink", "cyan"], open: [214, 240], closed: 222 },
+  { x: 1960, y: 1150, c: ["cyan", "pink"], open: [146, 120], closed: 138 },
+];
+const LZ = Array.from({ length: 8 }, (_, i) => r3(-56 + (112 * i) / 7)); // laser fan angles
+const LZ_COLS = ["green", "cyan", "pink", "blue"];
+const fx = { wins: [], shake: [], flash: [], beam: [], laser: [], cues: [], colour: [], sweeps: [], wash: [], beamMoves: [], laserMoves: [] };
+let seed = 20260607;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const SHAKE = LIGHTS?.shake ?? 1; // amplitude multiplier (0 = no shake)
+function shakeOf(t, st, kick, boost = 1) { // kick = vertical thump, snare = sideways jolt + tilt
+  const sx = rnd() < 0.5 ? -1 : 1, sy = rnd() < 0.5 ? -1 : 1, j = 0.75 + 0.25 * rnd(), p = st ** 1.5;
+  const x = kick ? sx * (1.5 + 5 * p) * j : sx * (3 + 11 * p) * j;
+  const y = kick ? (3 + 13 * p) * j : sy * (1.5 + 4 * p) * j;
+  const rot = kick ? sx * 0.12 * p : sx * (0.12 + 0.36 * p) * j;
+  const A = SHAKE * boost;
+  return [r3(t), r3(x * A), r3(y * A), r3(rot * A)];
+}
+if (LIGHTS) for (const [a, b] of chorusWins) {
+  const rowsIn = lyricRows.filter((r) => r.kind === "chorus" && r.line.start >= a && r.line.start < b);
+  if (!rowsIn.length) continue;
+  // the "drop": first downbeat on/after the first chorus vocal (the pickup "Kau" comes just before it)
+  const v0 = rowsIn[0].line.start;
+  const dropHit = HITS.find((h) => h.ty === 2 && h.t >= v0 - 0.15 && h.t <= v0 + 1.3);
+  const drop = r3(dropHit ? dropHit.t : v0), end = r3(b);
+  fx.wins.push([r3(a), drop, end]);
+  fx.shake.push(shakeOf(drop, 1, true, 1.6));
+  fx.colour.push([r3(a), 0]);
+  // bar grid from the drop: colour per bar, beams/lasers move every 2 bars, a glint every 2 bars
+  const bars = HITS.filter((h) => h.ty === 2 && h.t >= drop - 0.01 && h.t < end - 0.5).map((h) => h.t);
+  bars.forEach((t, k) => {
+    fx.wash.push([r3(t), PAL[LCOLS[k % LCOLS.length]]]);
+    if (k % 2 === 1) fx.sweeps.push(r3(t));
+    if (k % 2 === 0) {
+      const t0 = k === 0 ? t + 0.45 : t, t1 = bars[k + 2] ?? t + 3.2;
+      fx.beamMoves.push([r3(t0), r3(t1 - t0), (k / 2 + 1) % 2, "sine.inOut"]);
+      fx.laserMoves.push([r3(t0), r3(t1 - t0), (k / 2) % 2 ? 1 : 0.55, (k / 2) % 2 ? -9 : 9]);
+    }
+  });
+  fx.beamMoves.push([drop, 0.45, 0, "power3.out"]); // snap open on the drop
+  fx.laserMoves.push([drop, 0.45, 1, 0]);
+  // every audible hit: beams pump, lasers on snares, a few flashes, shake sized by the hit
+  let lastFlash = drop;
+  for (const h of HITS) {
+    if (h.t <= drop + 0.05 || h.t >= end - 0.4) continue;
+    const st = Math.max(h.k, h.s * 0.7, h.ty === 2 ? 0.45 : 0);
+    if (st >= 0.3) fx.beam.push([h.t, r3(0.55 + 0.45 * st)]);
+    if (h.s >= 0.45) fx.laser.push([h.t, r3(0.45 + 0.55 * h.s)]);
+    if (st >= 0.42) fx.shake.push(shakeOf(h.t, st, h.k >= h.s * 0.7));
+    if (st >= 0.6 && h.t - lastFlash >= 0.75) { fx.flash.push([h.t, r3(0.14 + 0.3 * st)]); lastFlash = h.t; } // <= 1.3 flashes/s
+  }
+  // each new chorus line (on its vocal onset): burst ring + flare, beams swap colour
+  rowsIn.forEach((r, k) => { if (k > 0) { fx.cues.push(r3(r.line.start - 0.06)); fx.colour.push([r3(r.line.start - 0.06), k % 2]); } });
+}
+fx.beamMoves.sort((p, q) => p[0] - q[0]);
+fx.laserMoves.sort((p, q) => p[0] - q[0]);
+
 // keyword pulses (chorus big words keep breathing on downbeats while their row is active)
 const kwPulse = [];
 for (const r of lyricRows) {
@@ -308,6 +382,7 @@ const P = {
   caret, blink, cam, streak, punches, halfBeats, kwPulse, popups: popups.map((p) => ({ show: p.show, hide: p.hide, sel: p.sel })),
   minimapWins, mmPulses, titleRow: rows.find((r) => r.title)?.n,
   titlePulses: beats.downbeats.filter((t) => t > 9.5 && t < 15).map(r3),
+  fx: { wins: fx.wins, shake: fx.shake, cues: fx.cues, sweeps: fx.sweeps, wash: fx.wash },
 };
 
 const fontFace = `@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-display:block}
@@ -360,6 +435,15 @@ ${colorCss}
 .tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(255,255,255,.08);margin-right:30px;overflow:hidden}
 #tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.green},${PAL.cyan});transform-origin:0 50%}
 #ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 45%,rgba(2,4,10,.72) 100%)}
+#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:1520px}
+#fx-sweep i{position:absolute;inset:0;transform:skewX(-24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,220,255,.10) 40%,rgba(235,245,255,.26) 50%,rgba(190,220,255,.10) 60%,rgba(255,255,255,0))}
+#fx-ring{position:absolute;left:${S.PIVOT_X - 300}px;top:${S.PIVOT_Y + 20 - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid rgba(210,232,255,.92);
+  box-shadow:0 0 40px rgba(110,180,255,.85),inset 0 0 40px rgba(110,180,255,.6);opacity:0}
+#fx-flare{position:absolute;left:-340px;top:${S.PIVOT_Y + 20 - 45}px;width:2600px;height:90px;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.95) 0%,rgba(140,200,255,.6) 7%,rgba(80,140,255,.16) 30%,rgba(0,0,0,0) 70%)}
+#fx-edge{position:absolute;inset:0;opacity:0}
+#fx-edge-i{position:absolute;inset:0;--lc:${PAL.blue};opacity:.45;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 50%,var(--lc) 140%)}
+#fx-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 42% 52%,rgba(240,247,255,.96) 0%,rgba(150,195,255,.6) 40%,rgba(60,110,230,.28) 75%,rgba(0,0,0,0) 100%)}
 #ed-fade{position:absolute;inset:0;background:#000}
 </style>
 <div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
@@ -376,7 +460,12 @@ ${termHtml}
       </div>
     </div></div>
   </div>
+  <div id="fx-sweep" data-layout-ignore><i></i></div>
+  <div id="fx-flare" data-layout-ignore></div>
+  <div id="fx-ring" data-layout-ignore></div>
   <div id="ed-vig" data-layout-ignore></div>
+  <div id="fx-edge" data-layout-ignore><div id="fx-edge-i" data-layout-ignore></div></div>
+  <div id="fx-flash" data-layout-ignore></div>
   <div id="ed-fade" data-layout-ignore></div>
 </div>
 <script>
@@ -430,8 +519,9 @@ for (const r of P.rows) tl.to(streak, { y: r.y + S.BASE + 4, duration: 0.55, eas
 
 // chorus: beat punches, bar flash, keyword breathing
 for (const t of P.punches) {
-  tl.set(punch, { scale: 1.032 }, t - 0.03);
-  tl.to(punch, { scale: 1, duration: 0.5, ease: "power2.out" }, t);
+  const drop = P.fx.wins.some((w) => Math.abs(w[1] - (t - 0.03)) < 0.06);
+  tl.set(punch, { scale: drop ? 1.085 : 1.032 }, t - 0.03);
+  tl.to(punch, { scale: 1, duration: drop ? 1.1 : 0.5, ease: "power2.out" }, t);
   tl.fromTo("#ed-barflash", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, t - 0.03);
 }
 for (const t of P.halfBeats) tl.fromTo("#ed-streak .halo", { opacity: 0.6 }, { opacity: 0.32, duration: 0.35, ease: "power1.out", immediateRender: false }, t - 0.03);
@@ -458,6 +548,34 @@ for (const [a, b] of P.minimapWins) {
   tl.to(mini, { opacity: 0, x: 120, duration: 0.8, ease: "power2.in" }, b - 0.8);
 }
 for (const t of P.mmPulses) tl.fromTo("#ed-mscan", { y: -120 }, { y: 1420, duration: 1.2, ease: "power1.in", immediateRender: false }, t - 0.03);
+
+// chorus: concert lighting (front layer) + camera shake on the music's hits
+const F = P.fx, stage = q("#ed-stage");
+function burst(t, k) {
+  tl.fromTo("#fx-ring", { scale: 0.2, opacity: 0.9 }, { scale: 2.6 * k, opacity: 0, duration: 0.85, ease: "power2.out", immediateRender: false }, t);
+  tl.fromTo("#fx-flare", { scaleX: 0.25, opacity: 1 }, { scaleX: 1.5, opacity: 0, duration: 0.75, ease: "power2.out", immediateRender: false }, t);
+}
+for (const [a, drop, end] of F.wins) {
+  tl.fromTo("#ed-vig", { opacity: 1 }, { opacity: 0.6, duration: drop - a, ease: "power1.in", immediateRender: false }, a);
+  tl.to("#ed-vig", { opacity: 1, duration: 1.6, ease: "sine.inOut" }, end);
+  tl.fromTo("#fx-flash", { opacity: 0 }, { opacity: 0.14, duration: drop - a, ease: "power2.in", immediateRender: false }, a); // riser
+  tl.fromTo("#fx-flash", { opacity: 0.85 }, { opacity: 0, duration: 1.2, ease: "power2.out", immediateRender: false }, drop); // the drop
+  tl.fromTo("#fx-edge", { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, drop);
+  tl.to("#fx-edge", { opacity: 0, duration: 1.4 }, end);
+  burst(drop, 1.25);
+}
+for (const t of F.cues) burst(t, 1);
+for (const [t, c] of F.wash) {
+  tl.set("#fx-edge-i", { "--lc": c }, t - 0.02);
+  tl.fromTo("#fx-edge-i", { opacity: 1 }, { opacity: 0.42, duration: 1.2, ease: "power2.out", immediateRender: false }, t - 0.02);
+}
+for (const t of F.sweeps) tl.fromTo("#fx-sweep", { x: 0 }, { x: 3900, duration: 1.15, ease: "power1.inOut", immediateRender: false }, t);
+for (const [t, x, y, r] of F.shake) { // jolt -> rebound -> settle, all inside one eighth note (0.2 s)
+  tl.set(stage, { x, y, rotation: r }, t - 0.01);
+  tl.to(stage, { x: -x * 0.5, y: -y * 0.5, rotation: -r * 0.5, duration: 0.055, ease: "sine.inOut" }, t + 0.025);
+  tl.to(stage, { x: x * 0.2, y: y * 0.2, rotation: r * 0.2, duration: 0.05, ease: "sine.inOut" }, t + 0.08);
+  tl.to(stage, { x: 0, y: 0, rotation: 0, duration: 0.05, ease: "sine.out" }, t + 0.13);
+}
 
 // outro terminal
 const T = P.termAt;
@@ -493,7 +611,14 @@ window.__timelines["editor"] = tl;
 const BOK = [ // [layer, drift x, drift y, twinkle period, opacity]
   ["far", -90, -120, 3.2, 0.9], ["mid", -160, -190, 4.6, 0.8], ["near", -260, -240, 6.4, 0.7],
 ];
-const bgP = { DUR, moods, punches, BOK };
+const bgP = { DUR, moods, punches, BOK,
+  fx: { ...fx, cues: undefined, sweeps: undefined, shake: fx.shake.map(([t, x, y, r]) => [t, r3(x * 0.45), r3(y * 0.45), r3(r * 0.45)]),
+    BEAMS: BEAMS.map((b) => ({ open: b.open, closed: b.closed })), LZ } };
+const beamHtml = BEAMS.map((b, i) => `      <div class="beam" id="bm${i}" style="left:${b.x}px;top:${b.y}px"><div class="ba" style="background-image:url(assets/lights/beam-${b.c[0]}.png)"></div><div class="bb" style="background-image:url(assets/lights/beam-${b.c[1]}.png)"></div></div>`).join("\n");
+const laserHtml = LZ.map((_, i) => {
+  const c = PAL[LZ_COLS[i % LZ_COLS.length]];
+  return `      <div class="lz" id="lz${i}" style="background:linear-gradient(180deg,rgba(255,255,255,.95),${c} 5%,${c}00 86%);box-shadow:0 0 12px 1px ${c}"></div>`;
+}).join("\n");
 const bgHtml = `<template>
 <style>
 #root{position:absolute;inset:0;overflow:hidden}
@@ -503,15 +628,38 @@ const bgHtml = `<template>
 #bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,rgba(40,210,230,.20),rgba(0,0,0,0) 65%)}
 #bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
 #bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
+#bg-shake{position:absolute;inset:0}
 #bg-bok{position:absolute;inset:0}
+#bg-wash{position:absolute;inset:0;opacity:0;--wc:${PAL.blue}}
+#bg-wash-i{position:absolute;left:-220px;top:-300px;width:2360px;height:1150px;opacity:.42;background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
+#bg-lights{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
+#bg-beams{position:absolute;inset:0;opacity:.55}
+.beam{position:absolute;width:1200px;height:1600px;margin-left:-600px;transform-origin:600px 0}
+.beam .ba,.beam .bb{position:absolute;left:0;top:0;width:1200px;height:1600px;background-size:100% 100%}
+.beam .bb{opacity:0}
+#bg-lasers{position:absolute;inset:0;opacity:0}
+.lz{position:absolute;left:960px;top:-30px;width:4px;height:2000px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
+#bg-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 40%,rgba(200,225,255,.85) 0%,rgba(110,160,255,.35) 40%,rgba(0,0,0,0) 75%)}
 .bl{position:absolute;left:-120px;top:-120px;width:2300px;height:1400px}
 .bl img{position:absolute;left:0;top:0;width:2300px;height:1400px}
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
   <div id="bg-base" data-layout-ignore></div>
+  <div id="bg-shake" data-layout-ignore>
   <div class="glow" id="bg-g1"></div><div class="glow" id="bg-g2"></div><div class="glow" id="bg-g3"></div><div class="glow" id="bg-g4"></div>
+  <div id="bg-wash" data-layout-ignore><div id="bg-wash-i" data-layout-ignore></div></div>
+  <div id="bg-lights" data-layout-ignore>
+    <div id="bg-beams">
+${beamHtml}
+    </div>
+    <div id="bg-lasers">
+${laserHtml}
+    </div>
+  </div>
   <div id="bg-bok">
 ${BOK.map(([n]) => `    <div class="bl" id="bl-${n}"><img id="bk-${n}-a" src="assets/bokeh/bokeh-${n}-a.png" alt="" /><img id="bk-${n}-b" src="assets/bokeh/bokeh-${n}-b.png" alt="" /></div>`).join("\n")}
+  </div>
+  <div id="bg-flash" data-layout-ignore></div>
   </div>
 </div>
 <script>
@@ -539,6 +687,38 @@ tl.set("#bg-bok", { opacity: 0.82, transformOrigin: "50% 50%" }, 0);
 for (const t of P.punches) {
   tl.set("#bg-bok", { scale: 1.035, opacity: 1 }, t - 0.03);
   tl.to("#bg-bok", { scale: 1, opacity: 0.82, duration: 0.6, ease: "power2.out" }, t);
+}
+// chorus: stage lights (beams + lasers + colour wash + flashes behind the text) and camera shake
+const F = P.fx;
+F.LZ.forEach((phi, i) => tl.set("#lz" + i, { rotation: phi * 0.3 }, 0));
+for (const [a, drop, end] of F.wins) {
+  tl.set("#bg-lasers", { opacity: 0 }, a);
+  F.BEAMS.forEach((b, i) => tl.set("#bm" + i, { rotation: b.closed }, a));
+  F.LZ.forEach((phi, i) => tl.set("#lz" + i, { rotation: phi * 0.3 }, a));
+  tl.fromTo("#bg-lights", { opacity: 0 }, { opacity: 0.4, duration: drop - a, ease: "power1.in", immediateRender: false }, a);
+  tl.to("#bg-lights", { opacity: 1, duration: 0.12, ease: "power2.out" }, drop);
+  tl.to("#bg-lights", { opacity: 0, duration: 1.6, ease: "sine.inOut" }, end);
+  tl.fromTo("#bg-wash", { opacity: 0 }, { opacity: 1, duration: drop - a + 0.3, ease: "power1.in", immediateRender: false }, a);
+  tl.to("#bg-wash", { opacity: 0, duration: 1.6, ease: "sine.inOut" }, end);
+  tl.fromTo("#bg-flash", { opacity: 0.9 }, { opacity: 0, duration: 1.0, ease: "power2.out", immediateRender: false }, drop);
+  F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.closed, duration: 1.4, ease: "sine.inOut" }, end));
+}
+for (const [t, dur, side, ease] of F.beamMoves) F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.open[side], duration: dur, ease }, t));
+for (const [t, dur, spread, off] of F.laserMoves) F.LZ.forEach((phi, i) => tl.to("#lz" + i, { rotation: off + phi * spread, duration: dur, ease: "sine.inOut" }, t));
+for (const [t, k] of F.colour) tl.to("#bg-beams .bb", { opacity: k, duration: 0.35, ease: "power1.inOut" }, t);
+for (const [t, c] of F.wash) {
+  tl.to("#bg-wash", { "--wc": c, duration: 0.3, ease: "power1.out" }, t - 0.02);
+  tl.fromTo("#bg-wash-i", { opacity: 0.72 }, { opacity: 0.42, duration: 1.2, ease: "power2.out", immediateRender: false }, t - 0.02);
+}
+for (const [t, v] of F.beam) tl.fromTo("#bg-beams", { opacity: v }, { opacity: 0.55, duration: 0.32, ease: "power2.out", immediateRender: false }, t - 0.01);
+for (const [t, v] of F.laser) tl.fromTo("#bg-lasers", { opacity: v }, { opacity: 0.1, duration: 0.3, ease: "power2.out", immediateRender: false }, t - 0.01);
+for (const [t, v] of F.flash) tl.fromTo("#bg-flash", { opacity: v }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, t - 0.01);
+const sh = "#bg-shake";
+for (const [t, x, y, r] of F.shake) {
+  tl.set(sh, { x, y, rotation: r }, t - 0.01);
+  tl.to(sh, { x: -x * 0.5, y: -y * 0.5, rotation: -r * 0.5, duration: 0.055, ease: "sine.inOut" }, t + 0.025);
+  tl.to(sh, { x: x * 0.2, y: y * 0.2, rotation: r * 0.2, duration: 0.05, ease: "sine.inOut" }, t + 0.08);
+  tl.to(sh, { x: 0, y: 0, rotation: 0, duration: 0.05, ease: "sine.out" }, t + 0.13);
 }
 tl.set({}, {}, P.DUR);
 window.__timelines["bg"] = tl;
