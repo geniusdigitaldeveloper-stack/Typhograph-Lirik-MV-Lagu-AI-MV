@@ -9,6 +9,7 @@
     "preview:chorus": "npx --yes hyperframes@0.10.23 render --start 94.5 --end 114.5 --quality looks -o renders/preview_lampu-bingkai_94.5-114.5s.mp4",
     "preview:lighting": "npx --yes hyperframes@0.10.23 render --start 99 --end 119 --quality looks -o renders/preview_chorus-lighting_99-119s.mp4",
     "preview:final-chorus": "npx --yes hyperframes@0.10.23 render --start 207 --end 227 --quality looks -o renders/preview_final-chorus_207-227s.mp4",
-    "render:final": "npx --yes hyperframes@0.10.23 render --quality delivery -o renders/kau-milik-hatiku_final_1920x1080.mp4"
+    "render:final": "npx --yes hyperframes@0.10.23 render --quality delivery -o renders/kau-milik-hatiku_final_1920x1080.mp4",
+    "render:4k": "npx --yes hyperframes@0.10.23 render --resolution 4k --fps 30 --quality delivery -o renders/kau-milik-hatiku_final_4K_3840x2160_30fps.mp4"
   }
 }

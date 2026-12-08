@@ -83,6 +83,10 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
     → sahkan ffprobe (1920×1080, 30fps, durasi), `blackdetect`, korelasi audio dengan lagu asal (offset 0).
 12. **Final (hanya selepas pengguna setuju)**: `npx hyperframes render --quality delivery -o renders/<slug>_final.mp4`
     (~12 s render / 1 s video pada 4 CPU; jalankan di latar dan tunggu `Render complete`).
+    **4K 30fps** (YouTube 2160p): tambah `--resolution 4k --fps 30 --workers 3` (~1.6 frame/s pada 4 CPU,
+    lagu 4.5 min ≈ 80 min, ~50 Mbps). Untuk render panjang yang dilepaskan dari shell, set
+    `HYPERFRAMES_RENDER_DETACHED=1` — jika tidak, render batal sendiri (`render_cancelled_parent_exited`)
+    bila proses induk tamat.
 
 ## Perangkap yang sudah ditemui
 
