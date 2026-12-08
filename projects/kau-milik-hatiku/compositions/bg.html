@@ -1,0 +1,53 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#bg-base{position:absolute;inset:0;background:radial-gradient(ellipse at 42% 46%,#131b33 0%,#0a0f1f 45%,#04060c 100%)}
+.glow{position:absolute;border-radius:50%;opacity:0}
+#bg-g1{left:120px;top:80px;width:1100px;height:900px;background:radial-gradient(circle,rgba(60,130,255,.30),rgba(0,0,0,0) 65%)}
+#bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,rgba(40,210,230,.20),rgba(0,0,0,0) 65%)}
+#bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
+#bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
+#bg-bok{position:absolute;inset:0}
+.bl{position:absolute;left:-120px;top:-120px;width:2300px;height:1400px}
+.bl img{position:absolute;left:0;top:0;width:2300px;height:1400px}
+</style>
+<div id="root" data-composition-id="bg" data-width="1920" data-height="1080" data-layout-allow-overflow>
+  <div id="bg-base" data-layout-ignore></div>
+  <div class="glow" id="bg-g1"></div><div class="glow" id="bg-g2"></div><div class="glow" id="bg-g3"></div><div class="glow" id="bg-g4"></div>
+  <div id="bg-bok">
+    <div class="bl" id="bl-far"><img id="bk-far-a" src="assets/bokeh/bokeh-far-a.png" alt="" /><img id="bk-far-b" src="assets/bokeh/bokeh-far-b.png" alt="" /></div>
+    <div class="bl" id="bl-mid"><img id="bk-mid-a" src="assets/bokeh/bokeh-mid-a.png" alt="" /><img id="bk-mid-b" src="assets/bokeh/bokeh-mid-b.png" alt="" /></div>
+    <div class="bl" id="bl-near"><img id="bk-near-a" src="assets/bokeh/bokeh-near-a.png" alt="" /><img id="bk-near-b" src="assets/bokeh/bokeh-near-b.png" alt="" /></div>
+  </div>
+</div>
+<script>
+(function () {
+const P = {"DUR":267.192,"moods":[[24.361,0],[104.661,1],[181.821,2],[211.77,1]],"punches":[106.725,108.325,109.915,111.505,113.105,114.695,116.295,117.885,119.485,121.075,122.675,124.265,125.875,127.475,129.055,130.655,132.235,133.845,135.445,137.045,138.645,140.235,141.835,143.435,145.035,146.635,148.225,149.835,151.425,153.025,154.625,156.225,213.795,215.405,217.005,218.605,220.205,221.805,223.405,225.005,226.605,228.215,229.805,231.405,233.005,234.605,236.175,237.795,239.395,241.005,242.605,244.215,245.805,247.395],"BOK":[["far",-90,-120,3.2,0.9],["mid",-160,-190,4.6,0.8],["near",-260,-240,6.4,0.7]]};
+const tl = gsap.timeline({ paused: true });
+// bokeh: parallax drift + A/B twinkle
+for (const [n, dx, dy, tw, o] of P.BOK) {
+  tl.fromTo("#bl-" + n, { x: 0, y: 0 }, { x: dx, y: dy, duration: P.DUR, ease: "none" }, 0);
+  const reps = Math.floor(P.DUR / tw) - 1;
+  tl.fromTo("#bk-" + n + "-a", { opacity: o }, { opacity: o * 0.25, duration: tw, ease: "sine.inOut", repeat: reps, yoyo: true }, 0);
+  tl.fromTo("#bk-" + n + "-b", { opacity: o * 0.25 }, { opacity: o, duration: tw, ease: "sine.inOut", repeat: reps, yoyo: true }, 0);
+}
+// glow drift
+const g = ["#bg-g1", "#bg-g2", "#bg-g3", "#bg-g4"];
+g.forEach((id, i) => {
+  for (let t = 0, k = 0; t < P.DUR; t += 9, k++) tl.to(id, { x: ((k + i) % 2 ? 1 : -1) * (60 + i * 20), y: ((k + i) % 3 - 1) * 50, duration: 9, ease: "sine.inOut" }, t);
+});
+// moods: 0 cool (blue/cyan), 1 chorus (blue/pink/violet), 2 bridge (violet)
+const lv = { 0: [1, 1, 0, 0.25], 1: [1, 0.4, 0.9, 0.8], 2: [0.5, 0.3, 0.4, 1] };
+tl.to(g[0], { opacity: 0.8, duration: 6 }, 0.5); tl.to(g[1], { opacity: 0.6, duration: 6 }, 0.5);
+for (const [t, m] of P.moods) g.forEach((id, i) => tl.to(id, { opacity: lv[m][i], duration: 2.2, ease: "sine.inOut" }, t));
+// chorus downbeats: the light field breathes
+tl.set("#bg-bok", { opacity: 0.82, transformOrigin: "50% 50%" }, 0);
+for (const t of P.punches) {
+  tl.set("#bg-bok", { scale: 1.035, opacity: 1 }, t - 0.03);
+  tl.to("#bg-bok", { scale: 1, opacity: 0.82, duration: 0.6, ease: "power2.out" }, t);
+}
+tl.set({}, {}, P.DUR);
+window.__timelines["bg"] = tl;
+})();
+</script>
+</template>

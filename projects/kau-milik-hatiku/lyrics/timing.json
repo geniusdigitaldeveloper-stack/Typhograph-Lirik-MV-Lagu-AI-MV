@@ -1,0 +1,974 @@
+{
+ "source": "MMS forced alignment (torchaudio MMS_FA) on Demucs htdemucs vocal stem",
+ "lines": [
+  {
+   "id": "L01",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Pertama kali kau menyapa,",
+   "start": 25.961,
+   "end": 29.802,
+   "words": [
+    {
+     "text": "Pertama",
+     "start": 25.961,
+     "end": 26.981,
+     "score": 0.913
+    },
+    {
+     "text": "kali",
+     "start": 27.201,
+     "end": 27.861,
+     "score": 0.814
+    },
+    {
+     "text": "kau",
+     "start": 28.041,
+     "end": 28.382,
+     "score": 0.64
+    },
+    {
+     "text": "menyapa,",
+     "start": 28.662,
+     "end": 29.802,
+     "score": 0.967
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L02",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Hatiku mula percaya,",
+   "start": 32.743,
+   "end": 36.103,
+   "words": [
+    {
+     "text": "Hatiku",
+     "start": 32.743,
+     "end": 33.603,
+     "score": 0.985
+    },
+    {
+     "text": "mula",
+     "start": 34.043,
+     "end": 34.483,
+     "score": 0.993
+    },
+    {
+     "text": "percaya,",
+     "start": 35.003,
+     "end": 36.103,
+     "score": 0.836
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L03",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Dalam redup sepasang mata,",
+   "start": 38.744,
+   "end": 42.485,
+   "words": [
+    {
+     "text": "Dalam",
+     "start": 38.744,
+     "end": 39.384,
+     "score": 0.998
+    },
+    {
+     "text": "redup",
+     "start": 39.544,
+     "end": 40.164,
+     "score": 0.782
+    },
+    {
+     "text": "sepasang",
+     "start": 40.304,
+     "end": 41.465,
+     "score": 0.768
+    },
+    {
+     "text": "mata,",
+     "start": 41.545,
+     "end": 42.485,
+     "score": 0.901
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L04",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Kutemui sinar bahagia.",
+   "start": 44.265,
+   "end": 48.346,
+   "words": [
+    {
+     "text": "Kutemui",
+     "start": 44.265,
+     "end": 45.426,
+     "score": 0.954
+    },
+    {
+     "text": "sinar",
+     "start": 46.226,
+     "end": 47.366,
+     "score": 0.982
+    },
+    {
+     "text": "bahagia.",
+     "start": 47.466,
+     "end": 48.346,
+     "score": 0.567
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L05",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Hari-hari yang kita bina,",
+   "start": 51.407,
+   "end": 55.088,
+   "words": [
+    {
+     "text": "Hari-hari",
+     "start": 51.407,
+     "end": 52.627,
+     "score": 0.973
+    },
+    {
+     "text": "yang",
+     "start": 53.128,
+     "end": 53.488,
+     "score": 0.957
+    },
+    {
+     "text": "kita",
+     "start": 53.648,
+     "end": 54.088,
+     "score": 0.997
+    },
+    {
+     "text": "bina,",
+     "start": 54.248,
+     "end": 55.088,
+     "score": 0.988
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L06",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Mengajar erti setia,",
+   "start": 58.549,
+   "end": 61.79,
+   "words": [
+    {
+     "text": "Mengajar",
+     "start": 58.549,
+     "end": 59.689,
+     "score": 0.871
+    },
+    {
+     "text": "erti",
+     "start": 59.949,
+     "end": 60.369,
+     "score": 0.986
+    },
+    {
+     "text": "setia,",
+     "start": 60.869,
+     "end": 61.79,
+     "score": 0.987
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L07",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Tiada lagi ragu di jiwa,",
+   "start": 64.11,
+   "end": 67.891,
+   "words": [
+    {
+     "text": "Tiada",
+     "start": 64.11,
+     "end": 64.67,
+     "score": 0.858
+    },
+    {
+     "text": "lagi",
+     "start": 64.93,
+     "end": 65.331,
+     "score": 0.995
+    },
+    {
+     "text": "ragu",
+     "start": 65.731,
+     "end": 66.231,
+     "score": 0.745
+    },
+    {
+     "text": "di",
+     "start": 66.531,
+     "end": 66.671,
+     "score": 0.995
+    },
+    {
+     "text": "jiwa,",
+     "start": 66.951,
+     "end": 67.891,
+     "score": 0.982
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L08",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Hanya cinta yang bernyawa.",
+   "start": 69.292,
+   "end": 73.813,
+   "words": [
+    {
+     "text": "Hanya",
+     "start": 69.292,
+     "end": 69.732,
+     "score": 0.929
+    },
+    {
+     "text": "cinta",
+     "start": 69.952,
+     "end": 70.552,
+     "score": 0.95
+    },
+    {
+     "text": "yang",
+     "start": 71.672,
+     "end": 72.132,
+     "score": 0.803
+    },
+    {
+     "text": "bernyawa.",
+     "start": 72.312,
+     "end": 73.813,
+     "score": 0.988
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L09",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Takkan kubiar kasih ini,",
+   "start": 78.014,
+   "end": 83.015,
+   "words": [
+    {
+     "text": "Takkan",
+     "start": 78.014,
+     "end": 79.054,
+     "score": 0.804
+    },
+    {
+     "text": "kubiar",
+     "start": 79.234,
+     "end": 81.074,
+     "score": 0.891
+    },
+    {
+     "text": "kasih",
+     "start": 81.214,
+     "end": 82.375,
+     "score": 0.786
+    },
+    {
+     "text": "ini,",
+     "start": 82.555,
+     "end": 83.015,
+     "score": 0.974
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L10",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Hilang dibawa arus sepi,",
+   "start": 84.395,
+   "end": 89.416,
+   "words": [
+    {
+     "text": "Hilang",
+     "start": 84.395,
+     "end": 85.495,
+     "score": 0.923
+    },
+    {
+     "text": "dibawa",
+     "start": 85.596,
+     "end": 86.776,
+     "score": 0.587
+    },
+    {
+     "text": "arus",
+     "start": 87.696,
+     "end": 88.656,
+     "score": 0.423
+    },
+    {
+     "text": "sepi,",
+     "start": 88.796,
+     "end": 89.416,
+     "score": 0.879
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'arus' skor rendah 0.42 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L11",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Kerana engkau satu-satunya,",
+   "start": 90.757,
+   "end": 95.558,
+   "words": [
+    {
+     "text": "Kerana",
+     "start": 90.757,
+     "end": 92.097,
+     "score": 0.978
+    },
+    {
+     "text": "engkau",
+     "start": 92.617,
+     "end": 93.677,
+     "score": 0.704
+    },
+    {
+     "text": "satu-satunya,",
+     "start": 93.938,
+     "end": 95.558,
+     "score": 0.965
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L12",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Yang menjaga seluruh rasa.",
+   "start": 97.158,
+   "end": 102.08,
+   "words": [
+    {
+     "text": "Yang",
+     "start": 97.158,
+     "end": 97.678,
+     "score": 0.882
+    },
+    {
+     "text": "menjaga",
+     "start": 97.758,
+     "end": 98.899,
+     "score": 0.821
+    },
+    {
+     "text": "seluruh",
+     "start": 100.299,
+     "end": 101.459,
+     "score": 0.817
+    },
+    {
+     "text": "rasa.",
+     "start": 101.539,
+     "end": 102.08,
+     "score": 0.971
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L13",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Kau milik hatiku seorang,",
+   "start": 106.261,
+   "end": 111.403,
+   "words": [
+    {
+     "text": "Kau",
+     "start": 106.261,
+     "end": 106.561,
+     "score": 0.674
+    },
+    {
+     "text": "milik",
+     "start": 106.661,
+     "end": 107.401,
+     "score": 0.688
+    },
+    {
+     "text": "hatiku",
+     "start": 107.461,
+     "end": 108.442,
+     "score": 0.68
+    },
+    {
+     "text": "seorang,",
+     "start": 109.462,
+     "end": 111.403,
+     "score": 0.282
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'seorang,' skor rendah 0.28 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L14",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Tiada lagi yang kuimpikan.",
+   "start": 111.843,
+   "end": 118.145,
+   "words": [
+    {
+     "text": "Tiada",
+     "start": 111.843,
+     "end": 112.383,
+     "score": 0.603
+    },
+    {
+     "text": "lagi",
+     "start": 112.663,
+     "end": 113.063,
+     "score": 0.48
+    },
+    {
+     "text": "yang",
+     "start": 113.484,
+     "end": 113.944,
+     "score": 0.462
+    },
+    {
+     "text": "kuimpikan.",
+     "start": 114.084,
+     "end": 118.145,
+     "score": 0.587
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L15",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Bersamamu kutemui bahagia,",
+   "start": 118.265,
+   "end": 122.687,
+   "words": [
+    {
+     "text": "Bersamamu",
+     "start": 118.265,
+     "end": 119.386,
+     "score": 0.803
+    },
+    {
+     "text": "kutemui",
+     "start": 119.846,
+     "end": 121.246,
+     "score": 0.762
+    },
+    {
+     "text": "bahagia,",
+     "start": 121.887,
+     "end": 122.687,
+     "score": 0.595
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L16",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Yang selama ini kucari.",
+   "start": 124.587,
+   "end": 128.129,
+   "words": [
+    {
+     "text": "Yang",
+     "start": 124.587,
+     "end": 124.888,
+     "score": 0.458
+    },
+    {
+     "text": "selama",
+     "start": 125.008,
+     "end": 125.788,
+     "score": 0.844
+    },
+    {
+     "text": "ini",
+     "start": 126.328,
+     "end": 126.608,
+     "score": 0.764
+    },
+    {
+     "text": "kucari.",
+     "start": 126.868,
+     "end": 128.129,
+     "score": 0.848
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L17",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Selagi cinta masih bernyawa,",
+   "start": 132.99,
+   "end": 139.373,
+   "words": [
+    {
+     "text": "Selagi",
+     "start": 132.99,
+     "end": 133.951,
+     "score": 0.384
+    },
+    {
+     "text": "cinta",
+     "start": 134.551,
+     "end": 135.151,
+     "score": 0.734
+    },
+    {
+     "text": "masih",
+     "start": 135.811,
+     "end": 136.532,
+     "score": 0.669
+    },
+    {
+     "text": "bernyawa,",
+     "start": 136.632,
+     "end": 139.373,
+     "score": 0.283
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'Selagi' skor rendah 0.38 (ada onset, dengar sekali)",
+    "'bernyawa,' skor rendah 0.28 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L18",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Takkan kulepaskan rasa.",
+   "start": 139.813,
+   "end": 143.934,
+   "words": [
+    {
+     "text": "Takkan",
+     "start": 139.813,
+     "end": 141.233,
+     "score": 0.687
+    },
+    {
+     "text": "kulepaskan",
+     "start": 141.413,
+     "end": 142.894,
+     "score": 0.694
+    },
+    {
+     "text": "rasa.",
+     "start": 143.034,
+     "end": 143.934,
+     "score": 0.777
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L19",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Kaulah jawapan doa-doaku,",
+   "start": 146.195,
+   "end": 150.737,
+   "words": [
+    {
+     "text": "Kaulah",
+     "start": 146.195,
+     "end": 146.975,
+     "score": 0.626
+    },
+    {
+     "text": "jawapan",
+     "start": 147.396,
+     "end": 148.496,
+     "score": 0.856
+    },
+    {
+     "text": "doa-doaku,",
+     "start": 148.996,
+     "end": 150.737,
+     "score": 0.7
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L20",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Untuk selamanya.",
+   "start": 152.677,
+   "end": 156.359,
+   "words": [
+    {
+     "text": "Untuk",
+     "start": 152.677,
+     "end": 153.698,
+     "score": 0.939
+    },
+    {
+     "text": "selamanya.",
+     "start": 154.578,
+     "end": 156.359,
+     "score": 0.648
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L21",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Andai badai datang melanda,",
+   "start": 183.421,
+   "end": 187.882,
+   "words": [
+    {
+     "text": "Andai",
+     "start": 183.421,
+     "end": 184.041,
+     "score": 0.65
+    },
+    {
+     "text": "badai",
+     "start": 184.141,
+     "end": 185.062,
+     "score": 0.621
+    },
+    {
+     "text": "datang",
+     "start": 186.162,
+     "end": 186.882,
+     "score": 0.665
+    },
+    {
+     "text": "melanda,",
+     "start": 186.942,
+     "end": 187.882,
+     "score": 0.621
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L22",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Tetap kugenggam tanganmu,",
+   "start": 189.763,
+   "end": 193.084,
+   "words": [
+    {
+     "text": "Tetap",
+     "start": 189.763,
+     "end": 190.443,
+     "score": 0.609
+    },
+    {
+     "text": "kugenggam",
+     "start": 190.563,
+     "end": 192.024,
+     "score": 0.633
+    },
+    {
+     "text": "tanganmu,",
+     "start": 192.164,
+     "end": 193.084,
+     "score": 0.687
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L23",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Kerana cinta bukan sekadar kata,",
+   "start": 194.945,
+   "end": 200.706,
+   "words": [
+    {
+     "text": "Kerana",
+     "start": 194.945,
+     "end": 195.905,
+     "score": 0.669
+    },
+    {
+     "text": "cinta",
+     "start": 196.145,
+     "end": 196.705,
+     "score": 0.816
+    },
+    {
+     "text": "bukan",
+     "start": 197.005,
+     "end": 197.825,
+     "score": 0.896
+    },
+    {
+     "text": "sekadar",
+     "start": 198.546,
+     "end": 199.986,
+     "score": 0.765
+    },
+    {
+     "text": "kata,",
+     "start": 200.166,
+     "end": 200.706,
+     "score": 0.957
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L24",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Tetapi setia sepanjang waktu.",
+   "start": 201.987,
+   "end": 209.109,
+   "words": [
+    {
+     "text": "Tetapi",
+     "start": 201.987,
+     "end": 202.747,
+     "score": 0.747
+    },
+    {
+     "text": "setia",
+     "start": 203.587,
+     "end": 204.327,
+     "score": 0.833
+    },
+    {
+     "text": "sepanjang",
+     "start": 206.948,
+     "end": 208.429,
+     "score": 0.878
+    },
+    {
+     "text": "waktu.",
+     "start": 208.529,
+     "end": 209.109,
+     "score": 0.564
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L25",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Kau milik hatiku seorang,",
+   "start": 213.37,
+   "end": 218.232,
+   "words": [
+    {
+     "text": "Kau",
+     "start": 213.37,
+     "end": 213.67,
+     "score": 0.556
+    },
+    {
+     "text": "milik",
+     "start": 213.77,
+     "end": 214.471,
+     "score": 0.516
+    },
+    {
+     "text": "hatiku",
+     "start": 214.531,
+     "end": 215.531,
+     "score": 0.615
+    },
+    {
+     "text": "seorang,",
+     "start": 216.451,
+     "end": 218.232,
+     "score": 0.598
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L26",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Tiada ganti dalam kenangan.",
+   "start": 218.972,
+   "end": 225.234,
+   "words": [
+    {
+     "text": "Tiada",
+     "start": 218.972,
+     "end": 219.512,
+     "score": 0.855
+    },
+    {
+     "text": "ganti",
+     "start": 219.772,
+     "end": 220.212,
+     "score": 0.584
+    },
+    {
+     "text": "dalam",
+     "start": 220.973,
+     "end": 221.493,
+     "score": 0.868
+    },
+    {
+     "text": "kenangan.",
+     "start": 221.613,
+     "end": 225.234,
+     "score": 0.536
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L27",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Selagi nafas masih bersama,",
+   "start": 225.374,
+   "end": 229.775,
+   "words": [
+    {
+     "text": "Selagi",
+     "start": 225.374,
+     "end": 226.274,
+     "score": 0.67
+    },
+    {
+     "text": "nafas",
+     "start": 226.414,
+     "end": 227.275,
+     "score": 0.738
+    },
+    {
+     "text": "masih",
+     "start": 227.615,
+     "end": 228.615,
+     "score": 0.818
+    },
+    {
+     "text": "bersama,",
+     "start": 228.975,
+     "end": 229.775,
+     "score": 0.753
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L28",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Kasih ini kekal selamanya.",
+   "start": 231.756,
+   "end": 246.4,
+   "words": [
+    {
+     "text": "Kasih",
+     "start": 231.756,
+     "end": 232.516,
+     "score": 0.833
+    },
+    {
+     "text": "ini",
+     "start": 232.596,
+     "end": 232.956,
+     "score": 0.771
+    },
+    {
+     "text": "kekal",
+     "start": 234.157,
+     "end": 235.697,
+     "score": 0.69
+    },
+    {
+     "text": "selamanya.",
+     "start": 237.778,
+     "end": 239.498,
+     "score": 0.634
+    }
+   ],
+   "confidence": "INFO",
+   "flags": [
+    "nota akhir dipegang hingga 4:06.40 (anggaran dari tenaga vokal)"
+   ]
+  }
+ ]
+}

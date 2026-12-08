@@ -1,0 +1,101 @@
+{
+  "title": "KAU MILIK HATIKU",
+  "slug": "kau-milik-hatiku",
+  "audio": "assets/song.mp3",
+  "duration": 267.192,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "header": {
+    "file": "lirik.ts"
+  },
+  "instrumentalGap": 10,
+  "popupEvery": 3,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "hatiku",
+    "seorang",
+    "kuimpikan",
+    "bahagia",
+    "kucari",
+    "cinta",
+    "bernyawa",
+    "rasa",
+    "doa-doaku",
+    "selamanya",
+    "kenangan",
+    "nafas",
+    "kasih"
+  ],
+  "syntax": {
+    "pink": [
+      "yang",
+      "tiada",
+      "takkan",
+      "selagi",
+      "kerana",
+      "untuk",
+      "andai",
+      "tetapi",
+      "tetap",
+      "hanya",
+      "dalam",
+      "di",
+      "ini"
+    ],
+    "purple": [
+      "kau",
+      "engkau",
+      "kaulah",
+      "kita"
+    ],
+    "blue": [
+      "hatiku",
+      "cinta",
+      "kasih",
+      "bahagia",
+      "setia",
+      "rasa",
+      "jiwa",
+      "doa-doaku",
+      "selamanya",
+      "seorang",
+      "bernyawa",
+      "kenangan",
+      "nafas",
+      "sinar",
+      "mata"
+    ],
+    "green": [
+      "menyapa",
+      "percaya",
+      "bina",
+      "mengajar",
+      "kubiar",
+      "hilang",
+      "dibawa",
+      "menjaga",
+      "kutemui",
+      "kucari",
+      "kulepaskan",
+      "kuimpikan",
+      "kugenggam",
+      "melanda",
+      "datang",
+      "bersamamu",
+      "bersama"
+    ],
+    "orange": [
+      "pertama",
+      "hari-hari",
+      "satu-satunya",
+      "sepasang",
+      "seluruh",
+      "sepanjang",
+      "selama",
+      "kekal"
+    ]
+  }
+}

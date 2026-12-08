@@ -1,0 +1,583 @@
+#!/usr/bin/env node
+// Typograph / Tipografi lyric MV generator for HyperFrames.
+// Turns mv.config.json + lyrics/timing.json + lyrics/beats.json into
+//   index.html, compositions/bg.html, compositions/editor.html
+// Style: a dark code editor tilted in 3D; each lyric line is typed on the active line as the
+// vocal sings it (syntax colours, caret, glass highlight bar, light streak, reflection, bokeh).
+//
+// Usage: node build_mv.mjs <project-dir>
+import fs from "node:fs";
+import path from "node:path";
+
+const dir = path.resolve(process.argv[2] || ".");
+const cfg = JSON.parse(fs.readFileSync(path.join(dir, "mv.config.json"), "utf8"));
+const timing = JSON.parse(fs.readFileSync(path.join(dir, cfg.timing), "utf8")).lines;
+const beats = JSON.parse(fs.readFileSync(path.join(dir, cfg.beats), "utf8"));
+
+const W = cfg.width ?? 1920, H = cfg.height ?? 1080, FPS = cfg.fps ?? 30;
+const DUR = cfg.duration;
+const S = { // layout (paper px) — the whole look scales from FS
+  FS: 80, LH: 150, BOX: 100, PIVOT_X: 760, PIVOT_Y: 560, CAM_X: 560, CARET_MAX: 900,
+  ...(cfg.layout || {}),
+};
+const ADV = 0.6; // JetBrains Mono advance = 600/1000 em
+S.BASE = Math.round(((S.BOX - S.FS * 1.32) / 2 + S.FS * 1.02) * 10) / 10; // text baseline in a row
+const KW_SCALE = cfg.keywordScale ?? 1.34;
+const PAL = {
+  white: "#eef3ff", blue: "#4fb8ff", cyan: "#45e3f2", pink: "#ff5fa2", purple: "#b78cff",
+  green: "#5ff0a2", orange: "#ffa552", yellow: "#ffd54f", comment: "#5d6a8c", ...(cfg.palette || {}),
+};
+const ROW_ACCENTS = cfg.rowAccents ?? ["blue", "pink", "green", "purple", "orange", "cyan"];
+const r3 = (x) => Math.round(x * 1000) / 1000;
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// ---------- syntax colouring of lyric words (lexicon in mv.config.json) ----------
+const lex = {};
+for (const [cls, words] of Object.entries(cfg.syntax || {})) for (const w of words) lex[w.toLowerCase()] = cls;
+const kwSet = new Set((cfg.chorusKeywords || []).map((w) => w.toLowerCase()));
+function splitWord(raw) { // "bahagia," -> core "bahagia", tail ","
+  const m = raw.match(/^(.*?)([,.;:!?]*)$/);
+  return { core: m[1], tail: m[2] };
+}
+
+// ---------- rows of the editor ----------
+// row: {type: code|comment|blank|lyric|term, act, tokens:[{text, cls, big}], chars:[{t, mode}], kind}
+const rows = [];
+const addRow = (r) => { rows.push({ tokens: [], charT: [], ...r }); return rows[rows.length - 1]; };
+const codeTimes = (row, start, cps) => {
+  let k = 0;
+  for (const tk of row.tokens) for (const ch of tk.text) { if (ch !== " ") row.charT.push(r3(start + k / cps)); k++; }
+};
+const tok = (text, cls) => ({ text, cls });
+
+const first = timing[0].start;
+// --- intro header (instrumental): code that is not lyrics ---
+const hdr = cfg.header ?? {};
+const introRows = [
+  { at: 1.15, cps: 17, tokens: [tok("import", "pink"), tok(" "), tok("{", "yellow"), tok(" beat ", "white"), tok("}", "yellow"), tok(" "), tok("from", "pink"), tok(" "), tok('"./beat"', "green"), tok(";", "white")] },
+  { at: 4.2, cps: 15, tokens: [tok(`// ${hdr.file ?? "lirik.ts"} — mula`, "comment")] },
+  { at: 7.1, cps: 9, title: true, tokens: [tok("const", "pink"), tok(" "), tok("tajuk", "blue"), tok(" = ", "white"), tok(`"${cfg.title}"`, "orange"), tok(";", "white")] },
+  { at: 15.3, cps: 13, popupAt: "beat.", tokens: [tok("const", "pink"), tok(" "), tok("lagu", "blue"), tok(" = ", "white"), tok("await", "pink"), tok(" "), tok("beat", "white"), tok(".", "white"), tok("load", "green"), tok("()", "yellow"), tok(";", "white")] },
+];
+for (const ir of introRows) {
+  const row = addRow({ type: "code", act: ir.at - 0.35, kind: "intro", tokens: ir.tokens, charT: [], title: ir.title });
+  codeTimes(row, ir.at, ir.cps);
+  if (ir.popupAt) row.popupAfter = ir.popupAt;
+}
+
+// --- lyrics, with section comments and instrumental notes in the gaps ---
+const secLabel = (s) => `// ${s.toLowerCase()}`;
+const instrumentalGap = cfg.instrumentalGap ?? 10;
+let prevEnd = 19.4, prevSection = null, accentIdx = 0;
+const lyricRows = [];
+for (let i = 0; i < timing.length; i++) {
+  const L = timing[i];
+  const nextStartLead = L.start - 0.4;
+  if (L.section !== prevSection) {
+    const gap = L.start - prevEnd;
+    if (prevSection && gap > instrumentalGap) { // long instrumental break
+      const bAt = prevEnd + 1.6;
+      addRow({ type: "blank", act: bAt, kind: "inst" });
+      const r = addRow({ type: "comment", act: bAt + 1.6, kind: "inst", tokens: [tok("// ~ instrumental ~", "comment")], charT: [] });
+      codeTimes(r, bAt + 1.9, 8);
+      prevEnd = L.start - 4.0;
+    }
+    const cAt = Math.max(prevEnd + 0.5, nextStartLead - 2.4);
+    if (nextStartLead - cAt > 1.6 && (prevSection || true)) {
+      addRow({ type: "blank", act: Math.max(prevEnd + 0.35, cAt - 1.1), kind: "gap" });
+    }
+    const label = secLabel(L.section);
+    const r = addRow({ type: "comment", act: cAt, kind: "gap", tokens: [tok(label, "comment")], charT: [] });
+    codeTimes(r, cAt + 0.25, Math.max(12, label.length / Math.max(0.5, nextStartLead - cAt - 0.6)));
+    prevSection = L.section;
+  }
+  // lyric row
+  const acc = ROW_ACCENTS[accentIdx++ % ROW_ACCENTS.length];
+  const row = addRow({ type: "lyric", act: r3(L.start - 0.4), kind: L.kind, acc, line: L, charT: [], charMode: [], words: [] });
+  L.words.forEach((w, wi) => {
+    const { core, tail } = splitWord(w.text);
+    const cls = lex[core.toLowerCase()] ?? "white";
+    const big = L.kind === "chorus" && kwSet.has(core.toLowerCase());
+    if (wi > 0) row.tokens.push(tok(" "));
+    row.tokens.push({ text: core, cls, big, word: wi });
+    if (tail) row.tokens.push({ text: tail, cls: "yellow", word: wi, tail: true });
+    // typing: as sung — a word is typed across its vocal onset, never faster than 28 cps
+    const n = core.length + tail.length;
+    const lead = 0.06;
+    const span = Math.min(Math.max(w.end - w.start, 0.14), n / 13);
+    const sp = Math.max(span, n / 28);
+    const t0 = w.start - lead;
+    for (let k = 0; k < n; k++) {
+      row.charT.push(r3(t0 + (sp * k) / n));
+      row.charMode.push(L.kind === "chorus" ? (big && k < core.length ? 2 : 1) : 0);
+    }
+    row.words.push({ start: r3(t0), end: r3(t0 + sp), big });
+  });
+  prevEnd = L.end;
+  lyricRows.push(row);
+}
+// --- outro ---
+const lastL = timing[timing.length - 1];
+const outroAt = lastL.end + 1.0;
+addRow({ type: "blank", act: outroAt, kind: "outro" });
+const oc = addRow({ type: "comment", act: outroAt + 1.2, kind: "outro", tokens: [tok("// ~ outro ~", "comment")], charT: [] });
+codeTimes(oc, outroAt + 1.5, 10);
+const termAt = r3(outroAt + 4.0);
+
+// ---------- geometry ----------
+rows.forEach((r, i) => { r.n = i + 1; r.y = i * S.LH; });
+for (let i = 0; i < rows.length; i++) {
+  const r = rows[i];
+  r.prevAt = rows[i + 1]?.act ?? termAt;
+  r.oldAt = rows[i + 2]?.act ?? termAt + 0.6;
+  r.goneAt = rows[i + 5]?.act ?? DUR;
+}
+// long holds: an active lyric line stays bright; no dimming before the next row
+const advOf = (tk) => S.FS * ADV * (tk.big ? KW_SCALE : 1);
+for (const r of rows) {
+  r.charX = []; // right edge of each typed (non-space) char, in row coords
+  let x = 0;
+  for (const tk of r.tokens) for (const ch of tk.text) { x += advOf(tk); if (ch !== " ") r.charX.push(r3(x)); }
+  r.width = x;
+}
+
+// ---------- events for the editor timeline ----------
+const caret = []; // [t, x, y]
+const cam = []; // [t, dur, x, y, ease]
+const streak = []; // [t, dur, x]
+let camX = S.CAM_X;
+for (const r of rows) {
+  const cy = r.y + S.BOX / 2;
+  cam.push([r3(r.act), 0.55, S.CAM_X, cy, "power3.inOut"]);
+  camX = S.CAM_X;
+  caret.push([r3(r.act + 0.05), 0, r.y]);
+  streak.push([r3(r.act), 0.5, 0]);
+  if (r.type === "lyric") {
+    let ci = 0;
+    r.words.forEach((w, wi) => {
+      const n = r.tokens.filter((t) => t.word === wi).reduce((a, t) => a + t.text.length, 0);
+      const xEnd = r.charX[ci + n - 1];
+      ci += n;
+      const target = Math.max(S.CAM_X, xEnd - S.CARET_MAX);
+      if (target !== camX) { cam.push([w.start, Math.max(0.35, w.end - w.start + 0.2), target, cy, "sine.inOut"]); camX = target; }
+      streak.push([w.start, Math.max(0.1, w.end - w.start), xEnd]);
+    });
+  } else if (r.charT.length) {
+    const xEnd = r.charX[r.charX.length - 1];
+    const d = r.charT[r.charT.length - 1] - r.charT[0] + 0.05;
+    streak.push([r.charT[0], d, xEnd]);
+    const target = Math.max(S.CAM_X, xEnd - S.CARET_MAX);
+    if (target !== S.CAM_X) cam.push([r.charT[0] + d * 0.35, d * 0.75, target, cy, "sine.inOut"]);
+  }
+  r.charT.forEach((t, k) => caret.push([t, r.charX[k], r.y]));
+}
+caret.sort((a, b) => a[0] - b[0]);
+// blink while idle
+const blink = [];
+for (let i = 0; i < caret.length; i++) {
+  const t = caret[i][0], next = caret[i + 1]?.[0] ?? termAt;
+  blink.push([t, 1]);
+  for (let b = t + 0.55, on = 0; b < next - 0.15; b += 0.5, on ^= 1) blink.push([r3(b), on]);
+}
+
+// chorus windows & beat hits
+const chorusWins = [];
+for (const r of lyricRows) {
+  if (r.kind !== "chorus") continue;
+  const last = chorusWins[chorusWins.length - 1];
+  if (last && r.line.start - last[1] < 8) last[1] = r.line.end + 1.2;
+  else chorusWins.push([r.line.start - 0.9, r.line.end + 1.2]);
+}
+const inWins = (t, wins) => wins.some(([a, b]) => t >= a && t < b);
+const punches = beats.downbeats.filter((t) => inWins(t, chorusWins)).map(r3);
+const halfBeats = beats.beats.filter((_, i) => i % 2 === 0).filter((t) => inWins(t, chorusWins)).map(r3);
+const instWins = [[19.4, first - 0.6]];
+for (let i = 1; i < timing.length; i++) if (timing[i].start - timing[i - 1].end > instrumentalGap) instWins.push([timing[i - 1].end + 1, timing[i].start - 1.5]);
+const minimapWins = [...chorusWins, ...instWins].sort((a, b) => a[0] - b[0]);
+const mmPulses = beats.downbeats.filter((t) => inWins(t, minimapWins)).map(r3);
+
+// keyword pulses (chorus big words keep breathing on downbeats while their row is active)
+const kwPulse = [];
+for (const r of lyricRows) {
+  if (r.kind !== "chorus") continue;
+  r.words.forEach((w, wi) => {
+    if (!w.big) return;
+    const ts = beats.downbeats.filter((t) => t > w.end + 0.2 && t < r.prevAt).map(r3);
+    if (ts.length) kwPulse.push([`r${r.n}w${wi}`, ts]);
+  });
+}
+
+// autocomplete popups (decoration, never covering the lyric: they sit under the active line)
+const POP_SETS = [
+  ["load()", "play()", "tempo", "map()", "filter()"],
+  ["map()", "filter()", "length", "toString()", "replace()"],
+  ["then()", "value", "join()", "slice()", "play()"],
+  ["slice()", "play()", "tempo", "map()", "filter()"],
+  ["toString()", "replace()", "await", "then()", "value"],
+];
+const popups = [];
+{
+  const hdrRow = rows.find((r) => r.popupAfter);
+  if (hdrRow) {
+    const idx = hdrRow.tokens.slice(0, hdrRow.tokens.findIndex((t) => t.text === "load")).reduce((a, t) => a + t.text.replace(/ /g, "").length, 0);
+    const t = hdrRow.charT[idx - 1];
+    popups.push({ row: hdrRow.n, x: hdrRow.charX[idx - 1] + 10, y: hdrRow.y, show: r3(t + 0.05), hide: r3(hdrRow.charT[hdrRow.charT.length - 3] + 0.1), items: POP_SETS[0], sel: [[t + 0.05, 0]] });
+  }
+  const every = cfg.popupEvery ?? 3;
+  lyricRows.forEach((r, i) => {
+    if (i % every !== 1 || r.words.length < 3) return;
+    const wi = 1;
+    const ci = r.tokens.filter((t) => t.word !== undefined && t.word < wi).reduce((a, t) => a + t.text.length, 0);
+    const x = r.charX[ci - 1] + S.FS * ADV;
+    const show = r.words[wi].start, hide = Math.min(r.words[wi].end + 0.9, r.words[wi + 1].start + 0.6, r.prevAt - 0.2);
+    if (hide - show < 0.6) return;
+    const items = POP_SETS[1 + (popups.length % (POP_SETS.length - 1))];
+    const sel = [];
+    const bs = beats.beats.filter((t) => t > show && t < hide);
+    bs.forEach((t, k) => sel.push([r3(t), (k + 1) % items.length]));
+    popups.push({ row: r.n, x: r3(x), y: r.y, show: r3(show), hide: r3(hide), items, sel: [[show, 0], ...sel] });
+  });
+  // instrumental: a slow browse through suggestions
+  for (const [a, b] of instWins.slice(1)) {
+    const rr = rows.find((r) => r.type === "comment" && r.kind === "inst" && r.act > a - 3 && r.act < b);
+    if (!rr) continue;
+    const show = r3(rr.charT[rr.charT.length - 1] + 1.2), hide = r3(Math.min(b - 4.5, show + 9));
+    if (hide - show < 2) continue;
+    const bs = beats.downbeats.filter((t) => t > show && t < hide).map((t, k) => [r3(t), (k + 1) % 5]);
+    popups.push({ row: rr.n, x: rr.width + 20, y: rr.y, show, hide, items: POP_SETS[3], sel: [[show, 0], ...bs] });
+  }
+}
+
+// section moods for the background glow (0 = cool verse, 1 = warm chorus, 2 = bridge violet)
+const moods = [];
+for (const r of lyricRows) {
+  const m = r.kind === "chorus" ? 1 : r.line.section.toLowerCase().startsWith("bridge") ? 2 : 0;
+  if (!moods.length || moods[moods.length - 1][1] !== m) moods.push([r3(r.act - 1.2), m]);
+}
+
+// ---------- HTML ----------
+const colorCss = Object.entries(PAL).map(([k, v]) => `.c-${k}{color:${v}}`).join("");
+function rowHtml(r) {
+  const parts = [];
+  let wordOpen = null;
+  const closeWord = () => { if (wordOpen !== null) { parts.push("</span>"); wordOpen = null; } };
+  for (const tk of r.tokens) {
+    if (tk.text === " " || /^ +$/.test(tk.text)) { closeWord(); parts.push(tk.text); continue; }
+    if (tk.word !== undefined && !tk.tail) {
+      closeWord();
+      parts.push(`<span class="w${tk.big ? " big" : ""}" id="r${r.n}w${tk.word}">`);
+      wordOpen = tk.word;
+    } else if (tk.word === undefined) closeWord();
+    const chars = [...tk.text].map((c) => (c === " " ? " " : `<i class="c-${tk.cls}">${esc(c)}</i>`)).join("");
+    parts.push(chars);
+    if (tk.tail) closeWord();
+  }
+  closeWord();
+  const cls = ["row", `k-${r.kind}`, r.type === "lyric" ? "lyric" : "", r.title ? "title" : ""].filter(Boolean).join(" ");
+  return `<div class="${cls}" id="r${r.n}" style="top:${r.y}px"><span class="ln" id="r${r.n}n" data-layout-ignore>${r.n}</span><div class="code" id="r${r.n}c">${parts.join("")}</div></div>`;
+}
+const popupHtml = popups.map((p, i) => {
+  const items = p.items.map((it) => `<div class="pi"><span class="ico ${/\(\)$/.test(it) ? "fn" : "pr"}">${/\(\)$/.test(it) ? "f" : "v"}</span>${esc(it)}</div>`).join("");
+  return `<div class="pop" id="pop${i}" data-layout-ignore style="left:${r3(p.x)}px;top:${r3(p.y + S.BOX + 6)}px"><div class="psel" id="pop${i}s"></div>${items}</div>`;
+}).join("\n");
+
+// terminal panel (outro), in the editor plane below the last row
+const termY = rows.length * S.LH + 40;
+const termHtml = `<div id="term" style="top:${termY}px">
+  <div class="ttabs" data-layout-ignore><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="on">TERMINAL</span><span>PORTS</span></div>
+  <div class="tline" id="t1"><span class="c-green">~/lagu</span> <span class="c-white">$</span> <span id="t1cmd"></span></div>
+  <div class="tline c-comment" id="t2">&gt; ${esc(cfg.slug ?? "lagu")}@1.0.0 play</div>
+  <div class="tline" id="t3"><span class="c-blue">${esc((cfg.title || "").toLowerCase())}</span> <span class="c-comment">·</span> <span class="c-orange">${(DUR).toFixed(1)} dtk</span> <span class="c-comment">·</span> <span class="c-purple">48 kHz</span></div>
+  <div class="tline" id="t4"><div class="tbar"><div id="tfill"></div></div><span id="tpct" class="c-green">0%</span></div>
+</div>`;
+
+const minimapBars = (() => { // deterministic pseudo-random bars
+  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const cols = ["blue", "pink", "green", "purple", "orange", "cyan", "white"];
+  let html = "";
+  for (let i = 0; i < 64; i++) {
+    const w = 40 + Math.floor(rnd() * 210), x = Math.floor(rnd() * 3) * 22, c = cols[Math.floor(rnd() * cols.length)];
+    html += `<div class="mb" style="top:${i * 22}px;left:${x}px;width:${w}px;background:${PAL[c]}"></div>`;
+  }
+  return html;
+})();
+
+const P = {
+  S, ADV, termAt, termY, DUR,
+  rows: rows.map((r) => ({ n: r.n, y: r.y, act: r3(r.act), prevAt: r3(r.prevAt), oldAt: r3(r.oldAt), goneAt: r3(r.goneAt), type: r.type, kind: r.kind, acc: PAL[r.acc ?? "blue"], charT: r.charT, mode: r.charMode ?? [] })),
+  caret, blink, cam, streak, punches, halfBeats, kwPulse, popups: popups.map((p) => ({ show: p.show, hide: p.hide, sel: p.sel })),
+  minimapWins, mmPulses, titleRow: rows.find((r) => r.title)?.n,
+  titlePulses: beats.downbeats.filter((t) => t > 9.5 && t < 15).map(r3),
+};
+
+const fontFace = `@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-400.woff2") format("woff2");font-weight:400;font-display:block}`;
+
+const editorHtml = `<template>
+<style>
+${fontFace}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"JBM",monospace;font-weight:700;font-variant-ligatures:none}
+#ed-stage{position:absolute;inset:0;perspective:1700px;perspective-origin:${S.PIVOT_X}px ${S.PIVOT_Y - 60}px}
+#ed-punch{position:absolute;left:${S.PIVOT_X}px;top:${S.PIVOT_Y}px;width:0;height:0;transform-style:preserve-3d}
+#ed-rig{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#ed-paper{position:absolute;left:0;top:0;width:0;height:0;--acc:${PAL.blue}}
+.row{position:absolute;left:0;height:${S.BOX}px;width:2400px;opacity:0}
+.ln{position:absolute;left:-150px;top:0;width:96px;text-align:right;font-size:${S.FS * 0.46}px;line-height:${S.BOX}px;color:#46506b;font-weight:400}
+.code{position:absolute;left:0;top:0;height:${S.BOX}px;line-height:${S.BOX}px;font-size:${S.FS}px;white-space:pre;
+  -webkit-box-reflect:below -34px linear-gradient(to bottom,transparent 42%,rgba(0,0,0,.30));}
+.code i{display:inline-block;font-style:normal;line-height:0;text-shadow:0 0 2px rgba(255,255,255,.25),0 0 22px currentColor;opacity:0}
+.code .w{display:inline-block;line-height:0}
+.code .w.big{font-size:${KW_SCALE}em}
+.code .w.big i{text-shadow:0 0 3px rgba(255,255,255,.5),0 0 30px currentColor,0 0 60px currentColor}
+.code i.c-comment{text-shadow:none;font-weight:400}
+.row.title .c-orange{text-shadow:0 0 3px rgba(255,255,255,.5),0 0 30px currentColor}
+${colorCss}
+#ed-bar{position:absolute;left:-200px;top:0;width:3000px;height:${S.BOX + 20}px;
+  background:linear-gradient(180deg,rgba(130,160,225,.20),rgba(70,95,150,.09) 62%,rgba(20,30,60,0));
+  border-top:2px solid rgba(165,195,255,.55);box-shadow:0 -3px 22px rgba(80,150,255,.28)}
+#ed-barflash{position:absolute;left:0;top:-2px;width:100%;height:2px;background:#d6e6ff;box-shadow:0 0 18px #8fc2ff;opacity:0}
+#ed-streak{position:absolute;left:0;top:0;width:0;height:0}
+#ed-streak .core{position:absolute;left:-420px;top:-4px;width:840px;height:8px;border-radius:8px;
+  background:radial-gradient(ellipse at center,#ffffff 0%,var(--acc) 22%,rgba(0,0,0,0) 70%)}
+#ed-streak .halo{position:absolute;left:-260px;top:-46px;width:520px;height:92px;border-radius:50%;
+  background:radial-gradient(ellipse at center,var(--acc) 0%,rgba(0,0,0,0) 68%);opacity:.32}
+#ed-caret{position:absolute;left:0;top:0;width:9px;height:${S.FS * 0.98}px;background:var(--acc);border-radius:2px;
+  box-shadow:0 0 14px var(--acc),0 0 4px #fff;opacity:0}
+.pop{position:absolute;width:360px;padding:8px 0;background:rgba(20,26,44,.94);border:1px solid rgba(120,145,200,.35);border-radius:10px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45);font-size:28px;font-weight:400;color:#c9d4f2;opacity:0}
+.pi{position:relative;height:44px;line-height:44px;padding-left:62px;white-space:pre}
+.ico{position:absolute;left:16px;top:9px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:5px;font-size:18px;font-weight:700;color:#fff}
+.ico.fn{background:#8b5cf6}.ico.pr{background:#2f80ed}
+.psel{position:absolute;left:4px;top:8px;width:352px;height:44px;border-radius:6px;background:rgba(70,115,215,.45);border:1px solid rgba(140,180,255,.45)}
+#ed-mini{position:absolute;left:930px;top:-680px;width:300px;height:1420px;opacity:0}
+#ed-minis{position:absolute;left:0;top:0;width:300px;height:1420px}
+.mb{position:absolute;height:9px;border-radius:5px;opacity:.78}
+#ed-mscan{position:absolute;left:-20px;top:0;width:340px;height:120px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(170,210,255,.22),rgba(255,255,255,0))}
+#term{position:absolute;left:-200px;width:2200px;height:560px;background:rgba(10,14,26,.82);border-top:2px solid rgba(120,150,210,.45);opacity:0;font-size:40px;font-weight:400}
+.ttabs{height:84px;line-height:84px;padding-left:60px;font-size:26px;letter-spacing:.12em;color:#6c7899}
+.ttabs span{margin-right:56px}.ttabs .on{color:#dfe8ff;border-bottom:3px solid ${PAL.blue};padding-bottom:10px}
+.tline{height:80px;line-height:80px;padding-left:60px;color:#dfe8ff;white-space:pre;opacity:0}
+.tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(255,255,255,.08);margin-right:30px;overflow:hidden}
+#tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.green},${PAL.cyan});transform-origin:0 50%}
+#ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 45%,rgba(2,4,10,.72) 100%)}
+#ed-fade{position:absolute;inset:0;background:#000}
+</style>
+<div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
+  <div id="ed-stage">
+    <div id="ed-punch"><div id="ed-rig">
+      <div id="ed-mini"><div id="ed-minis">${minimapBars}</div><div id="ed-mscan"></div></div>
+      <div id="ed-paper">
+        <div id="ed-bar"><div id="ed-barflash"></div></div>
+${rows.map(rowHtml).join("\n")}
+        <div id="ed-streak"><div class="halo"></div><div class="core"></div></div>
+        <div id="ed-caret"></div>
+${popupHtml}
+${termHtml}
+      </div>
+    </div></div>
+  </div>
+  <div id="ed-vig" data-layout-ignore></div>
+  <div id="ed-fade" data-layout-ignore></div>
+</div>
+<script>
+(function () {
+const P = ${JSON.stringify(P)};
+const S = P.S;
+const q = (s) => document.querySelector(s);
+const tl = gsap.timeline({ paused: true });
+const paper = q("#ed-paper"), rig = q("#ed-rig"), punch = q("#ed-punch");
+
+// camera: base tilt + slow breathing (finite, seekable segments)
+tl.set(rig, { rotationX: 19, rotationY: -15, rotation: -7, transformOrigin: "0px 0px" }, 0);
+tl.set(punch, { scale: 0.86 }, 0);
+tl.to(punch, { scale: 1, duration: 6, ease: "power2.out" }, 0.4);
+for (let t = 0, k = 0; t < P.DUR; t += 7.5, k++) {
+  tl.to(rig, { rotationY: k % 2 ? -13 : -17, rotationX: k % 2 ? 18 : 20.5, rotation: k % 2 ? -6.4 : -7.6, duration: 7.5, ease: "sine.inOut" }, t);
+}
+tl.set(paper, { x: -S.CAM_X, y: -(P.rows[0].y + S.BOX / 2) }, 0);
+for (const [t, d, x, y, e] of P.cam) tl.to(paper, { x: -x, y: -y, duration: d, ease: e }, t);
+
+// rows: active -> previous -> old -> gone
+const bar = q("#ed-bar");
+for (const r of P.rows) {
+  const el = q("#r" + r.n), ln = q("#r" + r.n + "n");
+  tl.fromTo(el, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, r.act);
+  tl.set(ln, { color: "#a9b8de" }, r.act);
+  tl.set(paper, { "--acc": r.acc }, r.act);
+  tl.to(bar, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
+  tl.set(ln, { color: "#46506b" }, r.prevAt);
+  tl.to(el, { opacity: r.type === "lyric" ? 0.42 : 0.3, duration: 0.4 }, r.prevAt);
+  tl.to(el, { opacity: 0.035, filter: "blur(4px)", duration: 0.5 }, r.oldAt);
+  tl.to(el, { opacity: 0, duration: 0.6 }, r.goneAt);
+  tl.set(el, { filter: "none" }, r.goneAt + 0.65);
+  const chars = el.querySelectorAll(".code i");
+  r.charT.forEach((t, k) => {
+    const c = chars[k]; if (!c) return;
+    const m = r.mode[k] ?? 3;
+    if (m === 0) tl.fromTo(c, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, t);
+    else if (m === 1) tl.fromTo(c, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power3.out" }, t);
+    else if (m === 2) tl.fromTo(c, { opacity: 0, scale: 0.2, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "back.out(2.6)" }, t);
+    else tl.set(c, { opacity: 1 }, t);
+  });
+}
+// caret + blink + light streak
+const caret = q("#ed-caret");
+for (const [t, x, y] of P.caret) tl.set(caret, { x: x + 3, y: y + S.BASE - S.FS * 0.83 }, t);
+for (const [t, o] of P.blink) tl.set(caret, { opacity: o }, t);
+const streak = q("#ed-streak");
+for (const [t, d, x] of P.streak) tl.to(streak, { x: x, duration: d, ease: "none" }, t);
+for (const r of P.rows) tl.to(streak, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
+
+// chorus: beat punches, bar flash, keyword breathing
+for (const t of P.punches) {
+  tl.set(punch, { scale: 1.032 }, t - 0.03);
+  tl.to(punch, { scale: 1, duration: 0.5, ease: "power2.out" }, t);
+  tl.fromTo("#ed-barflash", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, t - 0.03);
+}
+for (const t of P.halfBeats) tl.fromTo("#ed-streak .halo", { opacity: 0.6 }, { opacity: 0.32, duration: 0.35, ease: "power1.out", immediateRender: false }, t - 0.03);
+for (const [id, ts] of P.kwPulse) {
+  const w = q("#" + id);
+  for (const t of ts) { tl.set(w, { scale: 1.1, transformOrigin: "50% 60%" }, t - 0.03); tl.to(w, { scale: 1, duration: 0.45, ease: "power2.out" }, t); }
+}
+// title string glows on intro downbeats
+if (P.titleRow) {
+  for (const t of P.titlePulses) tl.fromTo("#r" + P.titleRow + " .code", { scale: 1.04, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.6, ease: "power2.out", immediateRender: false }, t - 0.03);
+}
+// autocomplete popups
+P.popups.forEach((p, i) => {
+  const el = q("#pop" + i), s = q("#pop" + i + "s");
+  tl.fromTo(el, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, p.show);
+  for (const [t, k] of p.sel) tl.set(s, { y: k * 44 }, t);
+  tl.to(el, { opacity: 0, duration: 0.2 }, p.hide);
+});
+// minimap (chorus + instrumental)
+const mini = q("#ed-mini");
+for (const [a, b] of P.minimapWins) {
+  tl.fromTo(mini, { opacity: 0, x: 120 }, { opacity: 0.42, x: 0, duration: 0.9, ease: "power3.out", immediateRender: false }, a);
+  tl.fromTo("#ed-minis", { y: 0 }, { y: -420, duration: b - a, ease: "none", immediateRender: false }, a);
+  tl.to(mini, { opacity: 0, x: 120, duration: 0.8, ease: "power2.in" }, b - 0.8);
+}
+for (const t of P.mmPulses) tl.fromTo("#ed-mscan", { y: -120 }, { y: 1420, duration: 1.2, ease: "power1.in", immediateRender: false }, t - 0.03);
+
+// outro terminal
+const T = P.termAt;
+tl.to(paper, { y: -(P.termY + 200), x: -S.CAM_X - 80, duration: 1.4, ease: "power3.inOut" }, T);
+tl.to(bar, { opacity: 0, duration: 0.6 }, T);
+tl.to(streak, { opacity: 0, duration: 0.6 }, T);
+tl.fromTo("#term", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, T + 0.3);
+tl.fromTo("#t1", { opacity: 0 }, { opacity: 1, duration: 0.2 }, T + 1.0);
+const cmd = "npm run play"; const cmdEl = q("#t1cmd");
+for (let k = 1; k <= cmd.length; k++) tl.set(cmdEl, { textContent: cmd.slice(0, k) }, T + 1.3 + k * 0.07);
+tl.set(caret, { opacity: 0 }, T + 0.2);
+const t2 = T + 1.3 + cmd.length * 0.07 + 0.4;
+tl.fromTo("#t2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2);
+tl.fromTo("#t3", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2 + 0.5);
+tl.fromTo("#t4", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2 + 1.0);
+const fillA = t2 + 1.0, fillB = P.DUR - 1.6, pct = q("#tpct");
+tl.fromTo("#tfill", { scaleX: 0 }, { scaleX: 1, duration: fillB - fillA, ease: "none" }, fillA);
+for (let k = 1; k <= 100; k++) tl.set(pct, { textContent: k + "%" }, fillA + (fillB - fillA) * k / 100);
+
+// fades
+tl.fromTo("#ed-fade", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.15);
+tl.to("#ed-fade", { opacity: 1, duration: 1.6, ease: "power2.in" }, P.DUR - 1.75);
+tl.set({}, {}, P.DUR);
+window.__timelines["editor"] = tl;
+})();
+</script>
+</template>
+`;
+
+// ---------- background scene ----------
+// Bokeh is baked into 6 PNGs (scripts/make_bokeh.py): far/mid/near layers, A/B variants that
+// cross-fade to twinkle. Each layer drifts with its own parallax speed.
+const BOK = [ // [layer, drift x, drift y, twinkle period, opacity]
+  ["far", -90, -120, 3.2, 0.9], ["mid", -160, -190, 4.6, 0.8], ["near", -260, -240, 6.4, 0.7],
+];
+const bgP = { DUR, moods, punches, BOK };
+const bgHtml = `<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#bg-base{position:absolute;inset:0;background:radial-gradient(ellipse at 42% 46%,#131b33 0%,#0a0f1f 45%,#04060c 100%)}
+.glow{position:absolute;border-radius:50%;opacity:0}
+#bg-g1{left:120px;top:80px;width:1100px;height:900px;background:radial-gradient(circle,rgba(60,130,255,.30),rgba(0,0,0,0) 65%)}
+#bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,rgba(40,210,230,.20),rgba(0,0,0,0) 65%)}
+#bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
+#bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
+#bg-bok{position:absolute;inset:0}
+.bl{position:absolute;left:-120px;top:-120px;width:2300px;height:1400px}
+.bl img{position:absolute;left:0;top:0;width:2300px;height:1400px}
+</style>
+<div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
+  <div id="bg-base" data-layout-ignore></div>
+  <div class="glow" id="bg-g1"></div><div class="glow" id="bg-g2"></div><div class="glow" id="bg-g3"></div><div class="glow" id="bg-g4"></div>
+  <div id="bg-bok">
+${BOK.map(([n]) => `    <div class="bl" id="bl-${n}"><img id="bk-${n}-a" src="assets/bokeh/bokeh-${n}-a.png" alt="" /><img id="bk-${n}-b" src="assets/bokeh/bokeh-${n}-b.png" alt="" /></div>`).join("\n")}
+  </div>
+</div>
+<script>
+(function () {
+const P = ${JSON.stringify(bgP)};
+const tl = gsap.timeline({ paused: true });
+// bokeh: parallax drift + A/B twinkle
+for (const [n, dx, dy, tw, o] of P.BOK) {
+  tl.fromTo("#bl-" + n, { x: 0, y: 0 }, { x: dx, y: dy, duration: P.DUR, ease: "none" }, 0);
+  const reps = Math.floor(P.DUR / tw) - 1;
+  tl.fromTo("#bk-" + n + "-a", { opacity: o }, { opacity: o * 0.25, duration: tw, ease: "sine.inOut", repeat: reps, yoyo: true }, 0);
+  tl.fromTo("#bk-" + n + "-b", { opacity: o * 0.25 }, { opacity: o, duration: tw, ease: "sine.inOut", repeat: reps, yoyo: true }, 0);
+}
+// glow drift
+const g = ["#bg-g1", "#bg-g2", "#bg-g3", "#bg-g4"];
+g.forEach((id, i) => {
+  for (let t = 0, k = 0; t < P.DUR; t += 9, k++) tl.to(id, { x: ((k + i) % 2 ? 1 : -1) * (60 + i * 20), y: ((k + i) % 3 - 1) * 50, duration: 9, ease: "sine.inOut" }, t);
+});
+// moods: 0 cool (blue/cyan), 1 chorus (blue/pink/violet), 2 bridge (violet)
+const lv = { 0: [1, 1, 0, 0.25], 1: [1, 0.4, 0.9, 0.8], 2: [0.5, 0.3, 0.4, 1] };
+tl.to(g[0], { opacity: 0.8, duration: 6 }, 0.5); tl.to(g[1], { opacity: 0.6, duration: 6 }, 0.5);
+for (const [t, m] of P.moods) g.forEach((id, i) => tl.to(id, { opacity: lv[m][i], duration: 2.2, ease: "sine.inOut" }, t));
+// chorus downbeats: the light field breathes
+tl.set("#bg-bok", { opacity: 0.82, transformOrigin: "50% 50%" }, 0);
+for (const t of P.punches) {
+  tl.set("#bg-bok", { scale: 1.035, opacity: 1 }, t - 0.03);
+  tl.to("#bg-bok", { scale: 1, opacity: 0.82, duration: 0.6, ease: "power2.out" }, t);
+}
+tl.set({}, {}, P.DUR);
+window.__timelines["bg"] = tl;
+})();
+</script>
+</template>
+`;
+
+const indexHtml = `<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=${W}, height=${H}" />
+    <title>${esc(cfg.title)} — Typograph lirik</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #05070e; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}" data-fps="${FPS}">
+      <div id="bg" data-composition-id="bg" data-composition-src="compositions/bg.html" data-start="0" data-duration="${DUR}"
+        data-track-index="1" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:1"></div>
+      <div id="editor" data-composition-id="editor" data-composition-src="compositions/editor.html" data-start="0" data-duration="${DUR}"
+        data-track-index="2" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:2"></div>
+      <audio id="song" class="clip" src="${cfg.audio}" data-start="0" data-duration="${DUR}" data-track-index="0" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
+`;
+
+fs.mkdirSync(path.join(dir, "compositions"), { recursive: true });
+fs.writeFileSync(path.join(dir, "index.html"), indexHtml);
+fs.writeFileSync(path.join(dir, "compositions/editor.html"), editorHtml);
+fs.writeFileSync(path.join(dir, "compositions/bg.html"), bgHtml);
+console.log(`rows ${rows.length}, lyric rows ${lyricRows.length}, chars ${rows.reduce((a, r) => a + r.charT.length, 0)}, popups ${popups.length}, punches ${punches.length}, chorus windows ${JSON.stringify(chorusWins.map((w) => w.map(r3)))}`);

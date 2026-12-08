@@ -1,0 +1,9 @@
+node_modules/
+.hyperframes/
+renders/
+__pycache__/
+venv/
+# lagu asal & stem tidak dikongsi dalam repo public
+*.mp3
+*.wav
+*.m4a

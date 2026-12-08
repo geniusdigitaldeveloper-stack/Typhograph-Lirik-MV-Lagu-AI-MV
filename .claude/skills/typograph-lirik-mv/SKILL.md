@@ -1,0 +1,77 @@
+---
+name: typograph-lirik-mv
+description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, built with HyperFrames. Use whenever the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh), for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
+---
+
+# Typograph / Tipografi — MV lirik gaya editor kod (HyperFrames)
+
+Lirik ditaip baris demi baris ke dalam **editor kod gelap yang condong dalam 3D**, ikut vokal,
+dengan warna syntax, kursor bercahaya, bar kaca + garis cahaya pada baseline, pantulan teks,
+bokeh berwarna, popup autocomplete, minimap kod dan panel TERMINAL di outro.
+Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `references/timing-lirik.md`.
+
+## Peraturan tetap (pilihan pengguna — jangan langgar)
+
+1. **Lagu asal penuh**: mula → habis, tiada potong, tiada tukar kelajuan, tiada muzik tambahan.
+   Root `data-duration` = durasi sebenar fail audio (ffprobe).
+2. **Lirik tepat seperti diberi** — teks dari `lirik.txt` sahaja, tidak pernah dari ASR. Tiada
+   camelCase / ejaan semula. Hiasan kod (nombor baris, `// chorus`, popup, terminal) bukan lirik
+   dan hanya muncul di luar baris lirik.
+3. **Ikut vokal, bukan beat**: setiap perkataan ditaip pada onset vokalnya. Beat hanya untuk
+   gerakan (punch kamera, denyut keyword, kilat bar) dalam chorus.
+4. **1–2 baris dibaca pada satu masa**: baris aktif (penuh) + baris sebelum (0.42). Baris lebih lama
+   0.035 + blur 4px (tekstur sahaja).
+5. **Verse** = fade + slide halus (y 16→0). **Chorus** = keyword pilihan dibesarkan ×1.34 + pop +
+   denyut pada downbeat; kamera punch 1.032 pada downbeat.
+6. **Instrumental**: tiada lirik; komen `// ~ instrumental ~`, minimap, popup, bokeh, kamera bernafas.
+7. **Timing tak pasti → tandakan SEMAK** dalam `lyrics/SEMAK-TIMING.md` dan beritahu pengguna.
+8. **Tunjuk dulu, render kemudian**: (a) jadual contoh timing, (b) preview 15–20 s bahagian verse
+   masuk chorus (`render --start --end`). **Jangan render penuh** sehingga pengguna setuju.
+9. Saiz YouTube 1920×1080 @30fps (gaya sama dengan rujukan menegak; hanya saiz berbeza).
+
+## Aliran kerja
+
+```bash
+SK=.claude/skills/typograph-lirik-mv/scripts
+P=projects/<slug>            # mv.config.json, lyrics/, assets/, compositions/
+export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
+```
+
+1. **Bahan**: muat turun lagu + lirik (Google Drive connector / pautan). Simpan lirik verbatim ke
+   `$P/lyrics/lirik.txt` (baris kosong = rangkap; `(Chorus)` = tajuk bahagian; 2+ baris kosong
+   sebelum rangkap tanpa tajuk = Bridge). Lagu ke `$P/assets/song.mp3` (**jangan commit** — repo public).
+2. **Persekitaran Python** (sekali): `python3 -m venv venv && venv/bin/pip install -r $SK/requirements.txt`
+   (torch/torchaudio CPU: `--index-url https://download.pytorch.org/whl/cpu`).
+3. **Stem vokal**: `ffmpeg -i song.mp3 -ar 44100 song44.wav` → `python -I $SK/separate_vocals.py song44.wav vocals.wav inst.wav`
+   → `ffmpeg -i vocals.wav -ac 1 -ar 16000 vocals16k.wav`.
+4. **Apa yang dinyanyi** (ulangan/ad-lib?): `python -I $SK/transcribe.py song16k.wav wh.json` dan
+   tetingkap pendek untuk bahagian yang Whisper "halusinasi" (`Terima kasih kerana menonton` = tiada vokal).
+   Lirik yang tiada dalam teks diberi → tanya pengguna, jangan tambah sendiri.
+5. **Forced alignment** (masa sebenar): tulis `chunks.json` (tetingkap audio + julat baris), kemudian
+   `python -I $SK/force_align.py vocals16k.wav lirik.txt chunks.json $P/lyrics/fa_words.json`.
+6. **Timing + semakan**: `python -I $SK/build_timing.py lirik.txt fa_words.json vocals16k.wav $P/lyrics [L28=246.4]`
+   → `timing.json` + `SEMAK-TIMING.md`. **Tunjuk jadual ini kepada pengguna dulu.**
+7. **Beat/seksyen**: `npx hyperframes audio song.mp3 --only bpm,beats,downbeats,sections --json` → `$P/lyrics/beats.json`
+   (`{bpm, beats, downbeats, sections, duration}`).
+8. **Bokeh**: `python -I $SK/make_bokeh.py $P/assets/bokeh` (6 PNG; jangan guna puluhan div radial-gradient).
+9. **Jana komposisi**: `node $SK/build_mv.mjs $P` (baca `mv.config.json`: tajuk, leksikon warna syntax,
+   `chorusKeywords`, durasi). Fon: `assets/fonts/JetBrainsMono-{400,700}.woff2` (subset Latin — elak ♪ ▶ █).
+10. **Semak**: `npx hyperframes lint`, `check --json` (mesti `ok: true`), `snapshot --at ...` dan lihat PNG.
+11. **Preview**: `npx hyperframes render --start <a> --end <a+20> --quality looks -o renders/preview_*.mp4`
+    → sahkan ffprobe (1920×1080, 30fps, durasi), `blackdetect`, korelasi audio dengan lagu asal (offset 0).
+12. **Final (hanya selepas pengguna setuju)**: `npx hyperframes render --quality delivery -o renders/<slug>_final.mp4`
+    (~12 s render / 1 s video pada 4 CPU; jalankan di latar dan tunggu `Render complete`).
+
+## Perangkap yang sudah ditemui
+
+- Whisper pada lagu Melayu: halusinasi "Terima kasih kerana menonton" / "Sari kata oleh…" di bahagian
+  muzik padat; masa perkataan pertama segmen tidak boleh dipercayai; dalam nota panjang Whisper boleh
+  lari 1–3 s. MMS forced alignment duduk tepat pada onset tenaga vokal → guna FA untuk masa.
+- faster-whisper + PyAV baru: `open() got an unexpected keyword argument 'metadata_errors'` → baca
+  audio dengan `soundfile` dan hantar numpy array (skrip sudah buat begini).
+- Lint `composition_heavy_overlay_count_high` (>~40 radial-gradient/filter) → render boleh jadi hitam.
+- `fromTo` berulang pada elemen sama → `immediateRender: false` (kecuali yang pertama).
+- `check` `canvas_covered` palsu untuk latar/vignette penuh skrin → root scene latar lutsinar,
+  `data-layout-ignore` pada elemen hiasan sahaja.
+- Lint `overlapping_gsap_tweens ".code i"` ialah positif palsu (setiap huruf satu tween).
+- Telemetri HyperFrames: set `HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1` kecuali pengguna setuju.
