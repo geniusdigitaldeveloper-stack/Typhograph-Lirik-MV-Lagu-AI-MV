@@ -10,7 +10,10 @@ Usage: python3 build_timing.py lirik.txt fa_words.json vocals16k.wav out_dir [L2
 - A word is flagged SEMAK when its CTC score is low AND no vocal onset sits near its start, or
   when a line's first word has no onset nearby (the line start itself is uncertain).
 - Lnn=t keeps a line's sung end at t (a held last note the CTC end cuts short; check by ear).
+- Saa-bb=Name puts lines aa..bb in section Name when the lyric file's labels are ambiguous
+  (e.g. an unlabelled stanza after a chorus that is really a verse): S21-28="Verse 3".
 """
+import re
 import json, sys
 import numpy as np
 import soundfile as sf
@@ -44,6 +47,15 @@ def main(argv):
     lyr, fa_path, wav, out_dir = argv[:4]
     holds = {int(a[1:].split("=")[0]): float(a.split("=")[1]) for a in argv[4:] if a.startswith("L")}
     lines = parse_lyrics(lyr)
+    for a in argv[4:]:
+        m = re.fullmatch(r"S(\d+)-(\d+)=(.+)", a)
+        if not m:
+            continue
+        name = m.group(3).strip()
+        low = name.lower()
+        kind = "chorus" if re.match(r"^(final )?chorus", low) else ("pre" if "pre" in low else "verse")
+        for li in range(int(m.group(1)), int(m.group(2)) + 1):
+            lines[li - 1].update(section=name, kind=kind)
     fa = {ln["line"]: ln["words"] for ln in json.load(open(fa_path))}
     db = envelope(wav)
     out = []

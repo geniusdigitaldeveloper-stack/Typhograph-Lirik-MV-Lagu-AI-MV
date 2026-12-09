@@ -47,6 +47,26 @@ Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `referenc
    masuk chorus (`render --start --end`). **Jangan render penuh** sehingga pengguna setuju.
 11. Saiz YouTube 1920×1080 @30fps (gaya sama dengan rujukan menegak; hanya saiz berbeza).
 
+## Gaya alternatif: lurus + cerah→gelap (`mv.config.json` → `look`)
+
+Bila pengguna minta "jangan senget", "latar cerah", "pre-chorus gelap sikit", "chorus terus gelap",
+"bass DJ" atau "smooth macam iOS" (contoh: `projects/masih-menanti`):
+
+```json
+"look": {"flat": true, "theme": "light-dusk-dark", "bassFx": true, "smooth": true, "chorusZoom": true}
+```
+
+- `flat`: tiada rotateX/Y/Z (kamera, handheld = translasi sahaja, gegaran condong ×0.35); syot beza jarak + tinggi.
+- `theme`: semua warna = pemboleh ubah CSS pada `#ed-th`; verse `light`, pre-chorus/bridge `dusk`→`dusk2`
+  (warna syntax lebih pekat), chorus `dark` dalam 0.2 s pada drop; latar `#bg-light` pudar di atas latar gelap.
+- `chorusZoom`: label `// chorus` dibingkai luas (z −400), baris chorus pertama zoom in `expo.out`.
+- `bassFx`: pam bingkai setiap beat (kick lebih kuat), glow bass, cincin pada kick kuat, EQ 16 jalur (cermin).
+- `smooth`: baris masuk dari blur 9px + y 38 + skala 0.965 (`expo.out` 0.85 s), baris lama mengecil.
+
+Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]` atau baris biasa `Pre-Chorus` /
+`Final Chorus` / `Bridge`. Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
+`build_timing.py ... "S21-28=Verse 3"`.
+
 ## Aliran kerja
 
 ```bash

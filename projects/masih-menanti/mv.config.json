@@ -1,0 +1,55 @@
+{
+  "title": "MASIH MENANTI",
+  "slug": "masih-menanti",
+  "audio": "assets/song.mp3",
+  "duration": 342.504,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "header": {
+    "file": "masih-menanti.ts"
+  },
+  "look": {
+    "flat": true,
+    "theme": "light-dusk-dark",
+    "bassFx": true,
+    "smooth": true,
+    "chorusZoom": true
+  },
+  "instrumentalGap": 10,
+  "popupEvery": 3,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "menanti", "berharap", "kembali", "rindu", "bersuara", "pertama",
+    "mencintai", "pergi", "sepi", "saksi", "berganti", "janji", "doa",
+    "bahagia", "selamanya", "usia", "cerita", "lahir", "hati"
+  ],
+  "syntax": {
+    "pink": [
+      "yang", "walau", "sedangkan", "jika", "namun", "andai", "pasti", "kerana", "takkan",
+      "tak", "hingga", "semoga", "dalam", "di", "ini", "pada", "dengan", "mengapa", "bukan", "saat",
+      "mungkin", "biarlah", "cukuplah", "tanpa", "tiada", "benar"
+    ],
+    "purple": [
+      "ku", "aku", "kau", "dirimu", "kita", "bayangmu", "namamu", "cintaku", "hatiku"
+    ],
+    "blue": [
+      "kenangan", "cinta", "hati", "rindu", "setia", "selamanya", "mata", "doa", "bahagia",
+      "kisah", "luka", "ingatan", "takdir", "takdirnya", "sepi", "saksi", "usia", "cerita",
+      "janji", "kehidupan", "teman", "benar-benar"
+    ],
+    "green": [
+      "simpan", "mewarnai", "menghilang", "bertanya", "menjadi", "menyimpan", "reda", "menyebut",
+      "menanti", "berharap", "kembali", "bersuara", "mencintai", "pergi", "meninggalkan",
+      "berganti", "menutup", "menjelma", "lalui", "memisahkan", "memaksanya", "mengiringi",
+      "melupakanmu", "mengenalmu", "memiliki", "hidup", "titip", "mengubah", "lahir", "mati",
+      "mampu", "cuba", "pernah", "diam", "jauh"
+    ],
+    "orange": [
+      "pertama", "setiap", "malam", "waktu", "hari", "sisa", "perjalanan", "hujung", "lagi",
+      "akhirnya", "seluruh", "masih", "tetap", "sendiri", "air", "tempat"
+    ]
+  }
+}

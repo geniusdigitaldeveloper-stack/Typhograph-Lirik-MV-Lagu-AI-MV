@@ -28,6 +28,38 @@ const PAL = {
   green: "#5ff0a2", orange: "#ffa552", yellow: "#ffd54f", comment: "#5d6a8c", ...(cfg.palette || {}),
 };
 const ROW_ACCENTS = cfg.rowAccents ?? ["blue", "pink", "green", "purple", "orange", "cyan"];
+// ---------- look options (mv.config.json "look") ----------
+// flat:   the editor faces the camera straight (no 3D tilt / roll); the camera still dollies,
+//         pans onto every word and drifts handheld (translation only).
+// theme:  light editor in the verses, dusk (a bit darker) in the pre-chorus/bridge, and the
+//         chorus slams to the dark theme on the drop (every colour is a CSS variable).
+// bassFx: chorus DJ bass: frame pump on every kick, bass shockwave, glow and an EQ spectrum.
+// smooth: iOS-like line changes (blur + rise + scale, expo ease) and softer camera moves.
+// chorusZoom: after the pre-chorus the camera zooms out wide, then zooms in onto the chorus.
+const LOOK = cfg.look ?? {};
+const FLAT = !!LOOK.flat, THEMED = !!LOOK.theme, BASS = !!LOOK.bassFx, SMOOTH = !!LOOK.smooth;
+const CHORUS_ZOOM = LOOK.chorusZoom ?? THEMED;
+const DEEP = { // syntax colours for light backgrounds
+  white: "#162036", blue: "#1765cf", cyan: "#08808f", pink: "#cf2569", purple: "#6c3fd1",
+  green: "#0d8a4f", orange: "#c75a0a", yellow: "#a87400", comment: "#8590a8",
+};
+const DEEPER = { // dusk: a darker page needs deeper syntax colours to keep contrast
+  white: "#0f1626", blue: "#0f4ea6", cyan: "#05616d", pink: "#a3164f", purple: "#52269f",
+  green: "#095f36", orange: "#94400a", yellow: "#7c5600", comment: "#4f5a74",
+};
+const themeOf = (cols, o) => ({ ...Object.fromEntries(Object.entries(cols).map(([k, v]) => ["--c-" + k, v])), ...o });
+const THEMES = {
+  light: themeOf(DEEP, { "--ln": "#a3adc2", "--lnon": "#43506e", "--lab": "#56658a", "--hw": "0%", "--gp": "0%", "--sw": "15%",
+    "--vig": "rgba(70,90,130,0.20)", "--popbg": "rgba(255,255,255,0.94)", "--popc": "#2a3550", "--popb": "rgba(90,110,160,0.30)", lt: 1 }),
+  dusk: themeOf(DEEP, { "--ln": "#8d97ad", "--lnon": "#323d58", "--lab": "#46557a", "--hw": "0%", "--gp": "0%", "--sw": "20%",
+    "--vig": "rgba(25,35,65,0.42)", "--popbg": "rgba(244,247,252,0.94)", "--popc": "#2a3550", "--popb": "rgba(90,110,160,0.35)", lt: 0.8 }),
+  dusk2: themeOf(DEEPER, { "--ln": "#5c6782", "--lnon": "#1d2640", "--lab": "#2c3a5e", "--hw": "0%", "--gp": "0%", "--sw": "24%",
+    "--vig": "rgba(10,15,35,0.58)", "--popbg": "rgba(232,237,247,0.94)", "--popc": "#1d2640", "--popb": "rgba(70,90,140,0.40)", lt: 0.64 }),
+  dark: themeOf(PAL_DARK(), { "--ln": "#46506b", "--lnon": "#a9b8de", "--lab": "#9fb0dc", "--hw": "25%", "--gp": "100%", "--sw": "0%",
+    "--vig": "rgba(2,4,10,0.72)", "--popbg": "rgba(20,26,44,0.94)", "--popc": "#c9d4f2", "--popb": "rgba(120,145,200,0.35)", lt: 0 }),
+};
+function PAL_DARK() { const { white, blue, cyan, pink, purple, green, orange, yellow, comment } = PAL; return { white, blue, cyan, pink, purple, green, orange, yellow, comment }; }
+const themeVars = (name) => Object.fromEntries(Object.entries(THEMES[name]).filter(([k]) => k.startsWith("--")));
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -210,7 +242,7 @@ const BEAMS = [
 ];
 const LZ = Array.from({ length: 8 }, (_, i) => r3(-56 + (112 * i) / 7)); // laser fan angles
 const LZ_COLS = ["green", "cyan", "pink", "blue"];
-const fx = { wins: [], shake: [], flash: [], beam: [], laser: [], cues: [], colour: [], sweeps: [], wash: [], beamMoves: [], laserMoves: [] };
+const fx = { wins: [], shake: [], flash: [], beam: [], laser: [], cues: [], colour: [], sweeps: [], wash: [], beamMoves: [], laserMoves: [], kicks: [], eq: [], rings: [] };
 let seed = 20260607;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const SHAKE = LIGHTS?.shake ?? 1; // amplitude multiplier (0 = no shake)
@@ -220,7 +252,7 @@ function shakeOf(t, st, kick, boost = 1) { // kick = vertical thump, snare = sid
   const y = kick ? (3 + 13 * p) * j : sy * (1.5 + 4 * p) * j;
   const rot = kick ? sx * 0.12 * p : sx * (0.12 + 0.36 * p) * j;
   const A = SHAKE * boost;
-  return [r3(t), r3(x * A), r3(y * A), r3(rot * A)];
+  return [r3(t), r3(x * A), r3(y * A), r3(rot * A * (FLAT ? 0.35 : 1))];
 }
 if (LIGHTS) for (const [a, b] of chorusWins) {
   const rowsIn = lyricRows.filter((r) => r.kind === "chorus" && r.line.start >= a && r.line.start < b);
@@ -254,6 +286,16 @@ if (LIGHTS) for (const [a, b] of chorusWins) {
     if (h.s >= 0.45) fx.laser.push([h.t, r3(0.45 + 0.55 * h.s)]);
     if (st >= 0.42) fx.shake.push(shakeOf(h.t, st, h.k >= h.s * 0.7));
     if (st >= 0.6 && h.t - lastFlash >= 0.75) { fx.flash.push([h.t, r3(0.14 + 0.3 * st)]); lastFlash = h.t; } // <= 1.3 flashes/s
+    if (BASS) {
+      const kk = Math.max(h.k, h.ty === 2 ? 0.5 : h.ty === 1 ? 0.32 : 0); // every beat pumps, kicks harder
+      if (kk >= 0.3) fx.kicks.push([h.t, r3(kk)]);
+      if (kk >= 0.55 && h.t - (fx.rings[fx.rings.length - 1]?.[0] ?? -9) >= 0.42) fx.rings.push([h.t, r3(kk)]);
+      // EQ spectrum: 16 bands (outer = treble/snare, centre = bass/kick), a little randomness per band
+      fx.eq.push([h.t, Array.from({ length: 16 }, (_, i) => {
+        const f = i / 15, src = f > 0.66 ? h.k : f > 0.3 ? (h.l ?? 0.5) : h.s;
+        return r3(Math.min(1, Math.max(0.06, (0.25 + 0.75 * src) * (0.55 + 0.45 * rnd()))));
+      })]);
+    }
   }
   // each new chorus line (on its vocal onset): burst ring + flare, beams swap colour
   rowsIn.forEach((r, k) => { if (k > 0) { fx.cues.push(r3(r.line.start - 0.06)); fx.colour.push([r3(r.line.start - 0.06), k % 2]); } });
@@ -261,6 +303,11 @@ if (LIGHTS) for (const [a, b] of chorusWins) {
 fx.beamMoves.sort((p, q) => p[0] - q[0]);
 for (const list of [fx.beam, fx.laser]) list.forEach((h, i) => h.push(r3(Math.min(0.32, (list[i + 1]?.[0] ?? h[0] + 1) - h[0] - 0.01))));
 fx.laserMoves.sort((p, q) => p[0] - q[0]);
+for (const list of [fx.kicks, fx.eq, fx.rings]) list.forEach((h, i) => h.push(r3(Math.min(list === fx.rings ? 0.55 : 0.42, (list[i + 1]?.[0] ?? h[0] + 1) - h[0] - 0.02))));
+// the drop itself is a kick (it is skipped by the hit loop)
+if (BASS) for (const [, drop] of fx.wins) { fx.rings.push([drop, 1, 0.55]); }
+fx.rings.sort((p, q) => p[0] - q[0]);
+fx.rings.forEach((h, i) => { h[2] = r3(Math.min(0.55, (fx.rings[i + 1]?.[0] ?? h[0] + 1) - h[0] - 0.02)); });
 
 // ---------- camera director (the reference look: the camera never stops) ----------
 // The camera rides the caret and LANDS ON EVERY WORD (word centred on screen, a small dolly bump),
@@ -287,9 +334,20 @@ const SEQ = CAMCFG.sequence ?? { // [shot, dive-in from wide?] cycled per line o
   pre: [["side"], ["close", 1]],
   chorus: [["close"], ["low", 1], ["side"], ["close", 1]],
 };
+if (FLAT) Object.assign(SHOTS, { // straight-on: shots differ by distance and framing height only
+  medium: { z: 90, r: [0, 0, 0] }, close: { z: 330, r: [0, 0, 0] }, side: { z: 190, r: [0, 0, 0], dy: -36 },
+  low: { z: 250, r: [0, 0, 0], dy: 42 }, code: { z: 20, r: [0, 0, 0] }, label: { z: 260, r: [0, 0, 0] },
+  title: { z: 300, r: [0, 0, 0] }, wide: { z: -400, r: [0, 0, 0] }, ...(CAMCFG.shots || {}),
+});
 const LEAD = CAMCFG.lead ?? 200; // the focused word sits this many px right of the pivot (≈ frame centre)
 const TR = { fx: [], fy: [], z: [], rx: [], ry: [], rz: [], bump: [] };
-const key = (t, dur, ease, v) => { for (const k in v) TR[k].push([r3(t), r3(Math.max(0.04, dur)), ease, r3(v[k])]); };
+const key = (t, dur, ease, v) => {
+  if (FLAT) { delete v.rx; delete v.ry; delete v.rz; } // straight display: never tilt or roll
+  for (const k in v) TR[k].push([r3(t), r3(Math.max(0.04, dur)), ease, r3(v[k])]);
+};
+// first chorus row after a non-chorus row: zoom out on the "// chorus" label, then zoom in on the drop
+const chorusEntry = new Set(CHORUS_ZOOM ? lyricRows.filter((r, i) => r.kind === "chorus" && (i === 0 || lyricRows[i - 1].kind !== "chorus")) : []);
+const MOVE = SMOOTH ? [0.8, "power3.inOut"] : [0.6, "power3.inOut"];
 const wordCols = []; // [t, colour]: the light under the line takes the colour of the word being sung
 function focusPoints(r) { // words of a row with time, x range and colour
   const pts = [];
@@ -329,12 +387,16 @@ content.forEach((r, i) => {
     shot = SHOTS[name]; dive = !!d;
   } else shot = r.title ? SHOTS.title : r.type === "comment" ? SHOTS.label : SHOTS.code;
   const isLabel = shot === SHOTS.label;
+  const zoomOut = isLabel && next && chorusEntry.has(next); // "// chorus" before the drop: pull wide
+  const zoomIn = chorusEntry.has(r);
+  if (zoomOut) shot = SHOTS.wide ?? { z: -400, r: [0, 0, 0] };
   const s = sOf(shot.z), [rx, ry, rz] = shot.r;
   const pts = focusPoints(r);
-  const fy = r.y + S.BOX / 2;
+  const fy = r.y + S.BOX / 2 + (shot.dy ?? 0);
   const fxOf = (p) => (p.x0 + p.x1) / 2 - LEAD / s;
-  const ed = i === 0 ? 3.2 : 0.6; // first line: long push-in from the opening wide
-  key(r.act, ed, "power3.inOut", { fx: fxOf(pts[0]), fy, rx, ry, rz, z: dive ? shot.z - 540 : shot.z });
+  const ed = i === 0 ? 3.2 : zoomIn ? 0.75 : zoomOut ? 1.1 : MOVE[0]; // first line: long push-in from the opening wide
+  if (zoomIn) { dive = false; key(r.act, ed, "expo.out", { fx: fxOf(pts[0]), fy, rx, ry, rz, z: shot.z + 160 }); }
+  else key(r.act, ed, zoomOut ? "power2.inOut" : MOVE[1], { fx: zoomOut ? r.width / 2 - 140 / s : fxOf(pts[0]), fy: zoomOut ? fy - S.LH : fy, rx, ry, rz, z: dive ? shot.z - 540 : shot.z });
   const t0 = pts[0].t, tEnd = Math.max(...pts.map((p) => p.end));
   let zFrom = r.act + ed;
   if (dive) { // start wide, dive into the line over its first words
@@ -344,7 +406,7 @@ content.forEach((r, i) => {
   }
   pts.forEach((p, k) => { // land on every word
     const nt = pts[k + 1]?.t ?? p.end + 0.5;
-    key(p.t - 0.04, clampN(nt - p.t, 0.28, 0.75), "power3.out", { fx: fxOf(p) });
+    if (!zoomOut && !(zoomIn && k === 0)) key(p.t - 0.04, clampN(nt - p.t, 0.28, 0.75), "power3.out", { fx: fxOf(p) });
     if (r.type === "lyric") { TR.bump.push([r3(p.t - 0.02), p.big ? 85 : 42]); wordCols.push([r3(p.t - 0.03), p.col]); }
   });
   const sung = tEnd - zFrom;
@@ -353,7 +415,9 @@ content.forEach((r, i) => {
   // after the line: pull back to show the whole line; long gaps = slow orbit over the code
   const nextAt = next ? next.act : termAt;
   const gap = nextAt - tEnd;
-  if (isLabel && gap < 4) { // hold on the section title, keep pushing in, then cut straight into the line
+  if (zoomOut) { // keep drifting out until the chorus zooms in
+    if (gap > 0.3) key(r.act + ed, Math.max(0.3, nextAt - r.act - ed), "sine.inOut", { z: shot.z - 60 });
+  } else if (isLabel && gap < 4) { // hold on the section title, keep pushing in, then cut straight into the line
     if (gap > 0.3) key(tEnd + 0.05, gap - 0.05, "sine.inOut", { z: shot.z + 220, rz: rz + 2.5, ry: ry + 3 });
   } else if (gap >= 0.9) {
     const wz = Math.min(shot.z - 430, -170), ws = sOf(wz);
@@ -453,8 +517,43 @@ for (const r of lyricRows) {
   if (!moods.length || moods[moods.length - 1][1] !== m) moods.push([r3(r.act - 1.2), m]);
 }
 
+// ---------- colour theme timeline (look.theme) ----------
+// light verses -> dusk pre-chorus / bridge (darker step, then keeps dimming) -> dark chorus on the drop
+// -> back to light after the chorus. [t, dur, theme, ease]
+const themeKeys = [];
+if (THEMED) {
+  const thOf = (r) => (r.kind === "chorus" ? "dark" : r.kind === "pre" || /^bridge/i.test(r.line.section) ? "pre" : "light");
+  const groups = [];
+  for (const r of lyricRows) {
+    const th = thOf(r), g = groups[groups.length - 1];
+    if (g && g.th === th) g.rows.push(r); else groups.push({ th, rows: [r] });
+  }
+  themeKeys.push([0, 0, "light", "set"]);
+  let free = 0; // the previous key ends here
+  groups.forEach((g, gi) => {
+    const a = g.rows[0], z = g.rows[g.rows.length - 1], prev = groups[gi - 1], nextG = groups[gi + 1];
+    if (g.th === "dark") {
+      const w = fx.wins.find(([wa, , we]) => a.line.start >= wa - 0.01 && a.line.start < we);
+      const sw = r3(Math.max(free + 0.05, Math.min(w ? w[1] : a.line.start, a.line.start) - 0.06));
+      themeKeys.push([sw, 0.2, "dark", "power2.out"]);
+      free = w ? w[2] : z.line.end + 1.2;
+    } else if (g.th === "pre") {
+      const t0 = r3(Math.max(free + 0.05, a.act - 1.8)), d0 = 1.6;
+      themeKeys.push([t0, d0, "dusk", "sine.inOut"]);
+      const sw = nextG?.th === "dark" ? (fx.wins.find(([wa, , we]) => nextG.rows[0].line.start >= wa - 0.01 && nextG.rows[0].line.start < we)?.[1] ?? nextG.rows[0].line.start) - 0.1 : z.line.end;
+      if (sw - (t0 + d0) > 0.6) themeKeys.push([r3(t0 + d0), r3(sw - t0 - d0 - 0.04), "dusk2", "sine.in"]);
+      free = r3(sw - 0.02);
+    } else {
+      if (prev) { const t0 = r3(Math.max(free + 0.05, Math.min(free + 0.6, a.act - 2.0))); themeKeys.push([t0, 1.8, "light", "sine.inOut"]); free = t0 + 1.8; }
+      free = Math.max(free, z.line.end);
+    }
+  });
+}
+const themeTab = Object.fromEntries(Object.keys(THEMES).map((k) => [k, themeVars(k)]));
+const themeLt = Object.fromEntries(Object.entries(THEMES).map(([k, v]) => [k, v.lt]));
+
 // ---------- HTML ----------
-const colorCss = Object.entries(PAL).map(([k, v]) => `.c-${k}{color:${v}}`).join("");
+const colorCss = Object.entries(PAL).map(([k, v]) => `.c-${k}{color:${THEMED && THEMES.dark["--c-" + k] ? `var(--c-${k})` : v}}`).join("");
 function rowHtml(r) {
   const parts = [];
   let wordOpen = null;
@@ -548,6 +647,7 @@ const P = {
   titlePulses: beats.downbeats.filter((t) => t > 9.5 && t < 15).map(r3),
   fx: { wins: fx.wins, shake: fx.shake, cues: fx.cues, sweeps: fx.sweeps, wash: fx.wash },
   rim: rimP,
+  flat: FLAT, smooth: SMOOTH, themed: THEMED, themeKeys, themeTab, kicks: fx.kicks,
 };
 
 const fontFace = `@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-display:block}
@@ -563,15 +663,21 @@ ${fontFace}
 #ed-rig{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 #ed-paper{position:absolute;left:0;top:0;width:0;height:0;--acc:${PAL.blue}}
 .row{position:absolute;left:0;height:${S.BOX}px;width:2400px;opacity:0}
-.ln{position:absolute;left:-150px;top:0;width:96px;text-align:right;font-size:${S.FS * 0.46}px;line-height:${S.BOX}px;color:#46506b;font-weight:400}
+.ln{position:absolute;left:-150px;top:0;width:96px;text-align:right;font-size:${S.FS * 0.46}px;line-height:${S.BOX}px;color:${THEMED ? "var(--lnon);opacity:.42" : "#46506b"};font-weight:400}
 .code{position:absolute;left:0;top:0;height:${S.BOX}px;line-height:${S.BOX}px;font-size:${S.FS}px;white-space:pre;
   -webkit-box-reflect:below -34px linear-gradient(to bottom,transparent 42%,rgba(0,0,0,.30));}
-.code i{display:inline-block;font-style:normal;line-height:0;text-shadow:0 0 2px rgba(255,255,255,.25),0 0 22px currentColor;opacity:0}
+.code i{display:inline-block;font-style:normal;line-height:0;text-shadow:${THEMED
+  ? "0 0 2px color-mix(in srgb,#fff var(--hw),transparent),0 0 22px color-mix(in srgb,currentColor var(--gp),transparent),0 4px 14px color-mix(in srgb,#0a1020 var(--sw),transparent)"
+  : "0 0 2px rgba(255,255,255,.25),0 0 22px currentColor"};opacity:0}
 .code .w{display:inline-block;line-height:0}
 .code .w.big{font-size:${KW_SCALE}em}
-.code .w.big i{text-shadow:0 0 3px rgba(255,255,255,.5),0 0 30px currentColor,0 0 60px currentColor}
+.code .w.big i{text-shadow:${THEMED
+  ? "0 0 3px color-mix(in srgb,#fff calc(var(--hw) * 2),transparent),0 0 30px color-mix(in srgb,currentColor var(--gp),transparent),0 0 60px color-mix(in srgb,currentColor var(--gp),transparent),0 5px 18px color-mix(in srgb,#0a1020 var(--sw),transparent)"
+  : "0 0 3px rgba(255,255,255,.5),0 0 30px currentColor,0 0 60px currentColor"}}
 .code i.c-comment{text-shadow:none;font-weight:400}
-.row.k-gap .code i.c-comment,.row.k-inst .code i.c-comment,.row.k-outro .code i.c-comment{color:#9fb0dc;text-shadow:0 0 16px rgba(110,160,255,.55)}
+.row.k-gap .code i.c-comment,.row.k-inst .code i.c-comment,.row.k-outro .code i.c-comment{color:${THEMED ? "var(--lab)" : "#9fb0dc"};text-shadow:0 0 16px rgba(110,160,255,${THEMED ? ".3" : ".55"})}
+${SMOOTH ? ".row{transform-origin:0 50%}" : ""}
+#ed-th{position:absolute;inset:0}
 .row.title .c-orange{text-shadow:0 0 3px rgba(255,255,255,.5),0 0 30px currentColor}
 ${colorCss}
 #ed-bar{position:absolute;left:-200px;top:0;width:3000px;height:${S.BOX + 20}px;
@@ -587,8 +693,8 @@ ${colorCss}
   background:radial-gradient(ellipse at center,var(--acc) 0%,rgba(0,0,0,0) 68%);opacity:.32}
 #ed-caret{position:absolute;left:0;top:0;width:9px;height:${S.FS * 0.98}px;background:var(--acc);border-radius:2px;
   box-shadow:0 0 14px var(--acc),0 0 4px #fff;opacity:0}
-.pop{position:absolute;width:360px;padding:8px 0;background:rgba(20,26,44,.94);border:1px solid rgba(120,145,200,.35);border-radius:10px;
-  box-shadow:0 18px 40px rgba(0,0,0,.45);font-size:28px;font-weight:400;color:#c9d4f2;opacity:0}
+.pop{position:absolute;width:360px;padding:8px 0;background:${THEMED ? "var(--popbg)" : "rgba(20,26,44,.94)"};border:1px solid ${THEMED ? "var(--popb)" : "rgba(120,145,200,.35)"};border-radius:${THEMED ? 16 : 10}px;
+  box-shadow:0 18px 40px rgba(0,0,0,${THEMED ? ".22" : ".45"});font-size:28px;font-weight:400;color:${THEMED ? "var(--popc)" : "#c9d4f2"};opacity:0}
 .pi{position:relative;height:44px;line-height:44px;padding-left:62px;white-space:pre}
 .ico{position:absolute;left:16px;top:9px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:5px;font-size:18px;font-weight:700;color:#fff}
 .ico.fn{background:#8b5cf6}.ico.pr{background:#2f80ed}
@@ -603,7 +709,7 @@ ${colorCss}
 .tline{height:80px;line-height:80px;padding-left:60px;color:#dfe8ff;white-space:pre;opacity:0}
 .tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(255,255,255,.08);margin-right:30px;overflow:hidden}
 #tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.green},${PAL.cyan});transform-origin:0 50%}
-#ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 45%,rgba(2,4,10,.72) 100%)}
+#ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 45%,${THEMED ? "var(--vig)" : "rgba(2,4,10,.72)"} 100%)}
 #fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:1520px}
 #fx-sweep i{position:absolute;inset:0;transform:skewX(-24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,220,255,.10) 40%,rgba(235,245,255,.26) 50%,rgba(190,220,255,.10) 60%,rgba(255,255,255,0))}
 #fx-ring{position:absolute;left:${S.PIVOT_X - 300}px;top:${S.PIVOT_Y + 20 - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid rgba(210,232,255,.92);
@@ -624,9 +730,10 @@ ${colorCss}
   background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--rc) 66deg,#fff 78deg,rgba(0,0,0,0) 82deg,rgba(0,0,0,0) 180deg,${PAL.pink} 246deg,#fff 258deg,rgba(0,0,0,0) 262deg)}
 #fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 0%,var(--rc) 18%,rgba(0,0,0,0) 100%)}
-#ed-fade{position:absolute;inset:0;background:#000}
+#ed-fade{position:absolute;inset:0;background:${THEMED ? "#f4f7fc" : "#000"}}
 </style>
 <div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
+<div id="ed-th" data-layout-ignore>
   <div id="ed-stage">
     <div id="ed-punch"><div id="ed-cam"><div id="ed-rig">
       <div id="ed-paper">
@@ -654,6 +761,7 @@ ${rimP ? `  <div id="fx-rim" data-layout-ignore>
 ` : ""}  <div id="fx-flash" data-layout-ignore></div>
   <div id="ed-fade" data-layout-ignore></div>
 </div>
+</div>
 <script>
 (function () {
 const P = ${JSON.stringify(P)};
@@ -676,9 +784,19 @@ for (const [k, [el, prop, sg]] of Object.entries(TGT)) {
   }
 }
 // handheld: the rig never stands still (three incommensurate slow sways)
-for (let t = 0, k = 0; t < P.DUR; t += 2.9, k++) tl.to(rig, { rotationX: k % 2 ? 0.9 : -0.9, duration: 2.9, ease: "sine.inOut" }, t);
-for (let t = 0, k = 0; t < P.DUR; t += 3.7, k++) tl.to(rig, { rotationY: k % 2 ? 1.3 : -1.3, duration: 3.7, ease: "sine.inOut" }, t);
-for (let t = 0, k = 0; t < P.DUR; t += 4.3, k++) tl.to(rig, { rotation: k % 2 ? 0.6 : -0.6, duration: 4.3, ease: "sine.inOut" }, t);
+if (P.flat) { // straight display: drift by translation only, never tilt
+  for (let t = 0, k = 0; t < P.DUR; t += 2.9, k++) tl.to(rig, { x: k % 2 ? 7 : -7, duration: 2.9, ease: "sine.inOut" }, t);
+  for (let t = 0, k = 0; t < P.DUR; t += 3.7, k++) tl.to(rig, { y: k % 2 ? 5 : -5, duration: 3.7, ease: "sine.inOut" }, t);
+} else {
+  for (let t = 0, k = 0; t < P.DUR; t += 2.9, k++) tl.to(rig, { rotationX: k % 2 ? 0.9 : -0.9, duration: 2.9, ease: "sine.inOut" }, t);
+  for (let t = 0, k = 0; t < P.DUR; t += 3.7, k++) tl.to(rig, { rotationY: k % 2 ? 1.3 : -1.3, duration: 3.7, ease: "sine.inOut" }, t);
+  for (let t = 0, k = 0; t < P.DUR; t += 4.3, k++) tl.to(rig, { rotation: k % 2 ? 0.6 : -0.6, duration: 4.3, ease: "sine.inOut" }, t);
+}
+// colour theme: light verse -> dusk pre-chorus -> dark chorus (every colour is a CSS variable on #ed-th)
+if (P.themed) for (const [t, d, name, e] of P.themeKeys) {
+  if (e === "set") tl.set("#ed-th", P.themeTab[name], t);
+  else tl.to("#ed-th", { ...P.themeTab[name], duration: d, ease: e }, t);
+}
 // light under the line follows the colour of the word being sung (caret too)
 for (const [t, c] of P.wordCols) tl.to(paper, { "--acc": c, duration: 0.2, ease: "power1.out" }, t);
 
@@ -686,21 +804,30 @@ for (const [t, c] of P.wordCols) tl.to(paper, { "--acc": c, duration: 0.2, ease:
 const bar = q("#ed-bar");
 for (const r of P.rows) {
   const el = q("#r" + r.n), ln = q("#r" + r.n + "n");
-  tl.fromTo(el, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, r.act);
-  tl.set(ln, { color: "#a9b8de" }, r.act);
+  const dim = r.type === "lyric" ? 0.42 : 0.3;
+  if (P.smooth) { // iOS-like: rise out of a soft blur, settle; older lines shrink back and soften
+    const dIn = Math.max(0.3, Math.min(0.85, r.prevAt - r.act - 0.02));
+    tl.fromTo(el, { opacity: 0, y: 38, scale: 0.965, filter: "blur(9px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: dIn, ease: "expo.out" }, r.act);
+    tl.to(el, { opacity: dim, y: 0, scale: 0.975, filter: "blur(1.2px)", duration: Math.max(0.2, Math.min(0.7, r.oldAt - r.prevAt - 0.02)), ease: "power3.out" }, r.prevAt);
+    tl.to(el, { opacity: 0.1, scale: 0.95, filter: "blur(3.5px)", duration: Math.max(0.2, Math.min(0.7, r.goneAt - r.oldAt - 0.02)), ease: "power3.out" }, r.oldAt);
+    tl.to(bar, { y: r.y + S.BASE + 4, duration: 0.75, ease: "expo.inOut" }, r.act);
+  } else {
+    tl.fromTo(el, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, r.act);
+    tl.set(el, { filter: "blur(0px)" }, r.act);
+    tl.to(el, { opacity: dim, filter: "blur(1.2px)", duration: 0.4 }, r.prevAt);
+    tl.to(el, { opacity: 0.1, filter: "blur(3.5px)", duration: 0.5 }, r.oldAt);
+    tl.to(bar, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
+  }
+  if (P.themed) { tl.set(ln, { opacity: 1 }, r.act); tl.set(ln, { opacity: 0.42 }, r.prevAt); }
+  else { tl.set(ln, { color: "#a9b8de" }, r.act); tl.set(ln, { color: "#46506b" }, r.prevAt); }
   tl.set(paper, { "--acc": r.acc }, r.act);
-  tl.to(bar, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
-  tl.set(ln, { color: "#46506b" }, r.prevAt);
-  tl.set(el, { filter: "blur(0px)" }, r.act);
-  tl.to(el, { opacity: r.type === "lyric" ? 0.42 : 0.3, filter: "blur(1.2px)", duration: 0.4 }, r.prevAt);
-  tl.to(el, { opacity: 0.1, filter: "blur(3.5px)", duration: 0.5 }, r.oldAt);
   tl.to(el, { opacity: 0, duration: 0.6 }, r.goneAt);
   tl.set(el, { filter: "none" }, r.goneAt + 0.65);
   const chars = el.querySelectorAll(".code i");
   r.charT.forEach((t, k) => {
     const c = chars[k]; if (!c) return;
     const m = r.mode[k] ?? 3;
-    if (m === 0) tl.fromTo(c, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, t);
+    if (m === 0) tl.fromTo(c, { opacity: 0, y: P.smooth ? 20 : 16, scale: P.smooth ? 0.9 : 1 }, { opacity: 1, y: 0, scale: 1, duration: P.smooth ? 0.36 : 0.2, ease: P.smooth ? "power3.out" : "power2.out" }, t);
     else if (m === 1) tl.fromTo(c, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power3.out" }, t);
     else if (m === 2) tl.fromTo(c, { opacity: 0, scale: 0.2, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "back.out(2.6)" }, t);
     else tl.set(c, { opacity: 1 }, t);
@@ -715,7 +842,17 @@ for (const [t, d, x] of P.streak) tl.to(streak, { x: x, duration: d, ease: "none
 for (const r of P.rows) tl.to(streak, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
 
 // chorus: beat punches, bar flash, keyword breathing
-for (const t of P.punches) {
+if (P.kicks.length) { // DJ bass: the whole frame pumps on every kick, harder on the drop
+  const drops = P.fx.wins.map((w) => w[1]);
+  const pumps = [...P.kicks.map(([t, k, d]) => [t, 1.012 + 0.03 * k, d]), ...drops.map((t) => [t, 1.09, 1.1])].sort((a, b) => a[0] - b[0]);
+  pumps.forEach(([t, sc, d], i) => {
+    const nx = pumps[i + 1]?.[0] ?? t + 2;
+    if (i > 0 && t - pumps[i - 1][0] < 0.03) return;
+    tl.set(punch, { scale: sc }, t - 0.02);
+    tl.to(punch, { scale: 1, duration: Math.max(0.08, Math.min(d, nx - t - 0.03)), ease: "power3.out" }, t - 0.01);
+  });
+  for (const t of P.punches) tl.fromTo("#ed-barflash", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, t - 0.03);
+} else for (const t of P.punches) {
   const drop = P.fx.wins.some((w) => Math.abs(w[1] - (t - 0.03)) < 0.06);
   tl.set(punch, { scale: drop ? 1.085 : 1.032 }, t - 0.03);
   tl.to(punch, { scale: 1, duration: drop ? 1.1 : 0.5, ease: "power2.out" }, t);
@@ -808,6 +945,7 @@ if (R) {
 
 // fades
 tl.fromTo("#ed-fade", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.15);
+if (P.themed) tl.set("#ed-fade", { backgroundColor: "#000" }, 2);
 tl.to("#ed-fade", { opacity: 1, duration: 1.6, ease: "power2.in" }, P.DUR - 1.75);
 tl.set({}, {}, P.DUR);
 window.__timelines["editor"] = tl;
@@ -837,6 +975,7 @@ if (LIGHTS) {
   for (const r of lyricRows) if (r.kind !== "chorus") ambWash.push([r3(r.act), PAL[r.acc]]);
 }
 const bgP = { DUR, moods, punches, BOK, AMB, ambMoves, ambPulse, ambWash, termAt, par: parallax,
+  themed: THEMED, themeKeys, themeLt, bass: BASS ? { kicks: fx.kicks, eq: fx.eq, rings: fx.rings } : null,
   fx: { ...fx, cues: undefined, sweeps: undefined, shake: fx.shake.map(([t, x, y, r]) => [t, r3(x * 0.45), r3(y * 0.45), r3(r * 0.45)]),
     BEAMS: BEAMS.map((b) => ({ open: b.open, closed: b.closed })), LZ } };
 const beamHtml = BEAMS.map((b, i) => `      <div class="beam" id="bm${i}" style="left:${b.x}px;top:${b.y}px"><div class="ba" style="background-image:url(assets/lights/beam-${b.c[0]}.png)"></div><div class="bb" style="background-image:url(assets/lights/beam-${b.c[1]}.png)"></div></div>`).join("\n");
@@ -854,6 +993,16 @@ const bgHtml = `<template>
 #bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
 #bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
 #bg-shake{position:absolute;inset:0}
+#bg-light{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 75% 70% at 46% 44%,#ffffff 0%,#f2f5fb 42%,#dfe6f2 78%,#cfd8ea 100%)}
+#bg-light i{position:absolute;border-radius:50%;opacity:.55}
+#bg-bass{position:absolute;left:-200px;top:420px;width:2320px;height:900px;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 70%,rgba(90,150,255,.55) 0%,rgba(150,80,255,.22) 45%,rgba(0,0,0,0) 100%)}
+#bg-ring{position:absolute;left:560px;top:140px;width:800px;height:800px;border-radius:50%;opacity:0;
+  border:6px solid rgba(150,200,255,.9);box-shadow:0 0 60px rgba(90,160,255,.8),inset 0 0 60px rgba(90,160,255,.5)}
+#bg-eq{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0}
+#bg-eqh{position:absolute;left:300px;bottom:70px;width:660px;height:300px;-webkit-box-reflect:right 0}
+.eqb{position:absolute;bottom:0;width:30px;height:300px;border-radius:6px 6px 2px 2px;transform-origin:50% 100%;transform:scaleY(.06);
+  background:linear-gradient(0deg,${PAL.blue} 0%,${PAL.purple} 55%,${PAL.pink} 100%);box-shadow:0 0 18px rgba(110,160,255,.55)}
 #bg-bok{position:absolute;inset:0}
 #bg-wash{position:absolute;inset:0;opacity:0;--wc:${PAL.blue}}
 #bg-wash-i{position:absolute;left:-220px;top:-300px;width:2360px;height:1150px;opacity:.42;background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
@@ -872,7 +1021,8 @@ const bgHtml = `<template>
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
   <div id="bg-base" data-layout-ignore></div>
-  <div id="bg-shake" data-layout-ignore>
+${THEMED ? `  <div id="bg-light" data-layout-ignore><i style="left:-180px;top:-260px;width:1100px;height:900px;background:radial-gradient(circle,rgba(120,175,255,.45),rgba(255,255,255,0) 65%)"></i><i style="left:1050px;top:380px;width:1100px;height:900px;background:radial-gradient(circle,rgba(255,150,200,.32),rgba(255,255,255,0) 65%)"></i><i style="left:620px;top:-200px;width:900px;height:800px;background:radial-gradient(circle,rgba(180,150,255,.30),rgba(255,255,255,0) 65%)"></i></div>
+` : ""}  <div id="bg-shake" data-layout-ignore>
   <div class="glow" id="bg-g1"></div><div class="glow" id="bg-g2"></div><div class="glow" id="bg-g3"></div><div class="glow" id="bg-g4"></div>
   <div id="bg-wash" data-layout-ignore><div id="bg-wash-i" data-layout-ignore></div></div>
   <div id="bg-lights" data-layout-ignore>
@@ -886,7 +1036,10 @@ ${laserHtml}
   <div id="bg-bok">
 ${BOK.map(([n]) => `    <div class="bz" id="bz-${n}"><div class="bl" id="bl-${n}"><div class="bx" id="bx-${n}"><div class="by" id="by-${n}" style="height:${parallax[n].h}px"><div class="bt" id="bk-${n}-a" style="background-image:url(assets/bokeh/bokeh-${n}-a.png)"></div><div class="bt" id="bk-${n}-b" style="background-image:url(assets/bokeh/bokeh-${n}-b.png)"></div></div></div></div></div>`).join("\n")}
   </div>
-  <div id="bg-flash" data-layout-ignore></div>
+${BASS ? `  <div id="bg-bass" data-layout-ignore></div>
+  <div id="bg-ring" data-layout-ignore></div>
+  <div id="bg-eq" data-layout-ignore><div id="bg-eqh" data-layout-ignore>${Array.from({ length: 16 }, (_, i) => `<div class="eqb" id="eq${i}" style="left:${i * 41}px"></div>`).join("")}</div></div>
+` : ""}  <div id="bg-flash" data-layout-ignore></div>
   </div>
 </div>
 <script>
@@ -965,6 +1118,24 @@ for (const [t, x, y, r] of F.shake) {
   tl.to(sh, { x: -x * 0.5, y: -y * 0.5, rotation: -r * 0.5, duration: 0.055, ease: "sine.inOut" }, t + 0.025);
   tl.to(sh, { x: x * 0.2, y: y * 0.2, rotation: r * 0.2, duration: 0.05, ease: "sine.inOut" }, t + 0.08);
   tl.to(sh, { x: 0, y: 0, rotation: 0, duration: 0.05, ease: "sine.out" }, t + 0.13);
+}
+// colour theme: the light page fades in / out over the dark base (verse light, pre dusk, chorus dark)
+if (P.themed) {
+  for (const [t, d, name, e] of P.themeKeys) {
+    if (e === "set") tl.set("#bg-light", { opacity: P.themeLt[name] }, t);
+    else tl.to("#bg-light", { opacity: P.themeLt[name], duration: d, ease: e }, t);
+  }
+  for (let t = 0, k = 0; t < P.DUR; t += 7, k++) tl.to("#bg-light i", { x: k % 2 ? 90 : -90, y: k % 2 ? -50 : 50, duration: 7, ease: "sine.inOut" }, t);
+}
+// chorus DJ bass: glow pump on every kick, shockwave ring on strong kicks, EQ spectrum on every eighth
+if (P.bass) {
+  for (const [a, drop, end] of F.wins) {
+    tl.fromTo("#bg-eq", { opacity: 0, y: 60 }, { opacity: 0.85, y: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, drop - 0.2);
+    tl.to("#bg-eq", { opacity: 0, y: 60, duration: 0.9, ease: "power2.in" }, end - 0.5);
+  }
+  for (const [t, k, d] of P.bass.kicks) tl.fromTo("#bg-bass", { opacity: 0.35 + 0.65 * k }, { opacity: 0.12, duration: d, ease: "power2.out", immediateRender: false }, t - 0.01);
+  for (const [t, k, d] of P.bass.rings) tl.fromTo("#bg-ring", { scale: 0.25, opacity: 0.55 + 0.4 * k }, { scale: 1.9, opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, t - 0.01);
+  for (const [t, vals, d] of P.bass.eq) vals.forEach((v, i) => tl.fromTo("#eq" + i, { scaleY: v }, { scaleY: Math.max(0.05, v * 0.22), duration: d, ease: "power2.out", immediateRender: false }, t - 0.01));
 }
 tl.set({}, {}, P.DUR);
 window.__timelines["bg"] = tl;
