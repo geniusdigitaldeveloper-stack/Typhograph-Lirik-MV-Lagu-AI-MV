@@ -8,6 +8,7 @@
     "check": "npx --yes hyperframes@0.10.23 check",
     "preview:chorus": "npx --yes hyperframes@0.10.23 render --start 103 --end 123 --quality looks -o renders/preview_pre-chorus-ke-chorus_103-123s.mp4",
     "render:final": "npx --yes hyperframes@0.10.23 render --quality delivery -o renders/di-ambang-rindu_final_1920x1080.mp4",
-    "render:4k": "npx --yes hyperframes@0.10.23 render --resolution 4k --fps 30 --quality delivery -o renders/di-ambang-rindu_final_4K_3840x2160_30fps.mp4"
+    "render:4k": "HYPERFRAMES_RENDER_DETACHED=1 npx --yes hyperframes@0.10.23 render --resolution 4k --fps 30 --workers 3 --quality delivery -o renders/di-ambang-rindu_master_4K.mp4",
+    "fit:400mb": "bash ../../.claude/skills/typograph-lirik-mv/scripts/fit_size.sh renders/di-ambang-rindu_master_4K.mp4 renders/di-ambang-rindu_final_4K_3840x2160_30fps.mp4 400"
   }
 }

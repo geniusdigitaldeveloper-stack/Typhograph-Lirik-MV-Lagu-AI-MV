@@ -102,6 +102,10 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
     lagu 4.5 min ≈ 80 min, ~50 Mbps). Untuk render panjang yang dilepaskan dari shell, set
     `HYPERFRAMES_RENDER_DETACHED=1` — jika tidak, render batal sendiri (`render_cancelled_parent_exited`)
     bila proses induk tamat.
+    **Had saiz fail** (cth. "hantar fail bawah 400 MB"): render master `--quality delivery`, kemudian
+    `bash scripts/fit_size.sh master.mp4 final.mp4 400` — kod semula video 2-pass libx264 pada bitrate
+    dari durasi (sasaran 95% had), audio `-c:a copy` (lagu tidak berubah). 5.6 min lagu 4K → ~8.8 Mbps.
+    Sahkan semula ffprobe + korelasi audio pada fail akhir.
 
 ## Perangkap yang sudah ditemui
 

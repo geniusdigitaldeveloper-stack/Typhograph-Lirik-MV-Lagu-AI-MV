@@ -45,5 +45,6 @@ npm run build            # jana semula selepas ubah timing/config
 npm run check            # mesti ok: true
 npm run preview:chorus   # preview 20 s (pre-chorus → chorus, 1:43–2:03)
 npm run render:final     # HANYA selepas preview diluluskan
-npm run render:4k        # 4K 30fps
+npm run render:4k        # master 4K 30fps (~2 j 20 min pada 4 CPU, ~2 GB)
+npm run fit:400mb        # fail hantar < 400 MB: video 2-pass, audio disalin terus
 ```
