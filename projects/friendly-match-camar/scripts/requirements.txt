@@ -3,4 +3,3 @@ scipy
 opencv-python-headless
 pillow
 soundfile
-rembg[cpu]

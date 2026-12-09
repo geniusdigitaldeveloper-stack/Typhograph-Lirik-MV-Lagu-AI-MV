@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "layers": "python -I scripts/layers.py assets/src/poster.jpg assets/layers && python -I scripts/fx_assets.py .",
+    "assets": "python -I scripts/assets.py assets/src/poster.jpg .",
     "music": "python -I scripts/music.py cues.json assets/audio/epic-battle.wav",
     "build": "node scripts/build.mjs",
     "check": "npx --yes hyperframes@0.10.23 check",

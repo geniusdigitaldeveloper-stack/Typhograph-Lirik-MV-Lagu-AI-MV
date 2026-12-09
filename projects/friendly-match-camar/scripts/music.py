@@ -325,30 +325,10 @@ def chord_at(t):
 
 GAP0, VS = cues["gap"], cues["vs"]
 FINAL = cues["final"]
-
-# --- intro: strike, drone, ticks, braams
-s0 = cues["strike"]
-add("impact", s0, thunder(4.0), gain=0.9)
-add("impact", s0, braam(26, 3.6, 1.0, 1.0), gain=0.85)
-add("fx", s0 + 0.02, zap(0.5), pan=-0.2, gain=0.5)
-drone = braam(26, 6.0, 0.15, 4.5)
-add("brass", 0.3, drone * np.linspace(0, 1, len(drone)) ** 0.5, gain=0.35)
-for k in range(int((cues["letters"][0] - 0.5) / (STEP * 2))):
-    tk = 0.5 + k * STEP * 2
-    add("tick", tk, tick(2600 if k % 2 == 0 else 1900), pan=0.35 if k % 2 == 0 else -0.35,
-        gain=0.18 + 0.22 * k / 14)
-add("impact", cues["mlbb"], impact(0.8), gain=0.75)
-add("impact", cues["mlbb"], braam(22, 2.6, 0.9, 0.6), gain=0.6)
-add("fx", cues["mlbb"] + 0.12, shimmer(1.0, 81), gain=0.22)
-add("fx", cues["tag_top"] - 0.45, whoosh(0.6, 0.75, 400, 3500, -0.9, 0.9), gain=0.55)
-add("swell", cues["letters"][0] - 1.5, riser(1.5, 300, 6000, 50, 62), gain=0.35)
-
-# --- FRIENDLY letters: tuned taiko hits climbing + ostinato starts
-for i, tl in enumerate(cues["letters"]):
-    add("drums", tl, taiko(58 + i * 7, 0.35, 1.2, 1.1), pan=(-0.5 + i / 6), gain=0.9)
-    add("impact", tl, impact(0.35, 1.0), gain=0.25)
-add("drums", cues["letters"][-1] + 0.125, snare(), gain=0.7)
-add("swell", cues["match"] - 1.4, riser(1.4, 500, 9000, 62, 86), gain=0.45)
+T0, T1, T2 = cues["teaser"]
+BL, RD = cues["blue"], cues["red"]
+DROP = BL["panel"]                       # full groove starts when the first line-up lands
+MH = cues["match"] + 4 * cues["match_step"]  # last letter of MATCH
 
 
 def ostinato(t0, t1, gain=1.0, octave=50):
@@ -366,15 +346,11 @@ def ostinato(t0, t1, gain=1.0, octave=50):
         t += STEP
 
 
-ostinato(cues["letters"][0], cues["match"] - 0.25, 0.6)
-
-# --- full sections
 GROOVE_K = (0, 3, 6, 8, 11, 14)       # big taiko
 GROOVE_S = (4, 12)                     # snare
 
 
 def groove(t0, t1, hard=1.0):
-    bar0 = t0
     k = 0
     t = t0
     while t < t1 - 1e-6:
@@ -390,7 +366,6 @@ def groove(t0, t1, hard=1.0):
             add("drums", t, taiko(88 + (s - 12) * 9, 0.22, 0.8, 1.2), pan=-0.4 + (s - 12) * 0.25, gain=0.55 * hard)
         if hard > 1.05 and s in (2, 10, 15):
             add("drums", t, taiko(74, 0.3, 1.0), pan=0.3, gain=0.5)
-        # sub bass on 8ths
         if s % 2 == 0:
             root, _ = chord_at(t)
             add("bass", t, sub_note(26 + ((root - 2) % 12) + (12 if s % 4 == 2 else 0)), gain=0.5)
@@ -410,46 +385,100 @@ def pads(t0, t1, brass_gain=0.55, choir_gain=0.5):
         add("choir", a, choir_chord([r3 + 12 + tri[0], r3 + 12 + tri[1], r3 + 12 + tri[2]], b - a + 0.4), gain=choir_gain)
 
 
-M = cues["match"]
-add("impact", M, impact(1.3), gain=1.0)
-add("impact", M, braam(26, 3.0, 1.0, 0.8), gain=0.7)
-add("fx", M + 0.05, fire(1.2), pan=0.2, gain=0.45)
-groove(M, GAP0)
-ostinato(M, GAP0, 0.75)
-pads(M, GAP0, 0.5, 0.42)
+def typing(t0, step, n, gain=0.22, f=(2900, 2300), pan=0.0):
+    for i in range(n):
+        add("tick", t0 + i * step, tick(f[i % 2], 0.05), pan=pan + (0.12 if i % 2 else -0.12), gain=gain)
 
-# whips + side reveals
-for w, d in ((cues["whip_left"], (0.9, -0.9)), (cues["whip_right"], (-0.9, 0.9))):
-    add("fx", w - 0.35, whoosh(0.65, 0.6, 300, 4200, *d), gain=0.7)
-for side, pan, f in (("blue", -0.45, "zap"), ("red", 0.45, "fire")):
-    tl = cues["logo_" + side]
-    add("impact", tl, impact(0.9, 2.4), pan=pan * 0.5, gain=0.8)
-    add("fx", tl, zap(0.45) if f == "zap" else fire(1.0), pan=pan, gain=0.55)
-    th = cues["hero_" + side]
-    add("fx", th - 0.2, shimmer(1.1, 84 if side == "blue" else 79), pan=pan, gain=0.2)
-    add("choir", th - 0.25, choir_chord([62, 69, 74] if side == "blue" else [58, 65, 70], 1.6, 0.25, 0.9), gain=0.35)
-    if side == "red":
-        add("fx", th - 0.1, fire(1.3), pan=pan, gain=0.4)
-        add("impact", th, braam(19, 1.8, 0.6, 0.4), gain=0.35)
-    tp = cues["players_" + side]
-    add("fx", tp - 0.45, whoosh(0.55, 0.8, 250, 3000, -pan * 2, pan * 0.5), gain=0.6)
-    add("impact", tp, impact(1.0, 2.2), pan=pan * 0.3, gain=0.85)
 
-# build into the gap
-W = cues["wide"]
+def brush(length=0.18):
+    x = hp(noise(int(length * SR)), 1800) * np.exp(-tt(length) / 0.06)
+    return bp(x, 1500, 7000) * 0.8
+
+
+# --- ACT 1: teaser in the dark
+drone = braam(26, 6.0, 0.15, 4.5)
+add("brass", 0.0, drone * np.linspace(0, 1, len(drone)) ** 0.5, gain=0.3)
+typing(T0["t"], T0["step"], len(T0["text"]), 0.32, (2400, 1800))
+s0 = cues["strike"]
+add("impact", s0, thunder(4.0), gain=0.9)
+add("impact", s0, braam(26, 3.6, 1.0, 1.0), gain=0.85)
+add("fx", s0 + 0.02, zap(0.5), pan=-0.2, gain=0.5)
+n1 = len(T1["text"].replace(" ", ""))
+for i in range(n1):
+    add("drums", T1["t"] + i * T1["step"], taiko(50 + i * 5, 0.4, 1.2, 1.1), pan=-0.5 + i / n1, gain=0.85)
+add("drums", T1["t"] + n1 * T1["step"], snare(0.6), gain=0.5)
+n2 = len(T2["text"].replace(" ", ""))
+typing(T2["t"], T2["step"], n2, 0.26)
+t = T2["t"]
+while t < cues["header"] - 0.01:      # snare roll into the header
+    p = (t - T2["t"]) / (cues["header"] - T2["t"])
+    add("drums", t, snare(0.35, 1.0), pan=0.2 * np.sin(t * 9), gain=0.2 + 0.5 * p)
+    t += STEP / 2
+add("swell", T2["t"], riser(cues["header"] - T2["t"] + 0.25, 400, 7000, 50, 74), gain=0.4)
+add("fx", cues["header"] - 0.2, whoosh(0.45, 0.6, 500, 4500, -0.5, 0.5), gain=0.55)
+typing(cues["header"], 0.018 * 2, 14, 0.12, (3400, 3000))
+
+# --- MLBB mark: the music starts
+add("impact", cues["mlbb"], impact(0.9), gain=0.8)
+add("impact", cues["mlbb"], braam(22, 2.6, 0.9, 0.6), gain=0.6)
+add("fx", cues["mlbb"] + 0.3, shimmer(1.0, 81), gain=0.22)
+ostinato(cues["mlbb"], DROP - 0.02, 0.55)
+pads(cues["mlbb"], DROP, 0.28, 0.32)
+
+
+# --- ACT 2/3: the two teams
+def team(C, side):
+    pan = -0.45 if side == "b" else 0.45
+    d = (0.9, -0.9) if side == "b" else (-0.9, 0.9)
+    add("fx", C["whip"] - 0.15, whoosh(0.5, 0.6, 300, 4200, *d), gain=0.7)
+    add("swell", C["draw"], riser(C["shield"] - C["draw"] + 0.05, 600, 8000, 62, 81), pan=pan, gain=0.3)
+    if side == "b":
+        for k in range(4):
+            add("fx", C["draw"] + k * 0.11, zap(0.14), pan=pan + 0.1 * k, gain=0.18)
+    else:
+        add("fx", C["draw"], fire(0.6), pan=pan, gain=0.3)
+    add("impact", C["shield"], impact(0.9, 2.4), pan=pan * 0.5, gain=0.85)
+    add("drums", C["shield"], taiko(48, 0.6, 1.6, 1.2), gain=0.8)
+    add("fx", C["shield"], zap(0.5) if side == "b" else fire(1.0), pan=pan, gain=0.55)
+    add("fx", C["shield"] + 0.1, shimmer(0.9, 84 if side == "b" else 79), pan=pan, gain=0.18)
+    typing(C["word1"], C["word1_step"], 6, 0.22)
+    for i in range(5):
+        add("drums", C["word2"] + i * C["word2_step"], taiko(70 + i * 6, 0.25, 0.9, 1.2), pan=pan + (i - 2) * 0.12, gain=0.6)
+    add("choir", C["word2"], choir_chord([62, 69, 74] if side == "b" else [58, 65, 70], 1.4, 0.2, 0.9), gain=0.3)
+    add("fx", C["ribbon"] - 0.12, whoosh(0.3, 0.6, 1200, 6000, -pan, pan), gain=0.35)
+    typing(C["ribbon"] + 0.05, 0.044, 8, 0.1, (3600, 3200), pan)
+    add("swell", C["panel_draw"], riser(C["panel"] - C["panel_draw"], 300, 6000, 50, 70), pan=pan * 0.5, gain=0.35)
+    add("fx", C["panel"] - 0.3, whoosh(0.4, 0.85, 250, 3200, -pan * 2, pan * 0.5), gain=0.6)
+    add("impact", C["panel"], impact(1.1, 2.4), pan=pan * 0.3, gain=0.9)
+    add("fx", C["panel"], zap(0.6) if side == "b" else fire(1.3), pan=pan, gain=0.5)
+
+
+team(BL, "b")
+team(RD, "r")
+# the drop: full groove from the first line-up until the face-off
+groove(DROP, cues["faceoff"])
+ostinato(DROP, GAP0, 0.75)
+pads(DROP, GAP0, 0.5, 0.42)
+add("impact", DROP, braam(26, 3.0, 1.0, 0.8), gain=0.6)
+
+# --- ACT 4: face-off, tension, silence
+FO = cues["faceoff"]
+add("drums", FO, taiko(46, 0.8, 1.8, 1.2), gain=0.9)
 for z in cues["zaps"]:
     add("fx", z, zap(0.35), pan=rng.uniform(-0.4, 0.4), gain=0.5)
-roll_t = W
-k = 0
+    add("impact", z, impact(0.3, 0.8), gain=0.2)
+roll_t, k = FO + 0.5, 0
 while roll_t < GAP0 - 0.01:
-    p = (roll_t - W) / (GAP0 - W)
+    p = (roll_t - FO) / (GAP0 - FO)
     add("drums", roll_t, snare(0.4, 1.0), pan=0.2 * np.sin(k), gain=0.25 + 0.55 * p)
-    roll_t += STEP * 2 if p < 0.4 else (STEP if p < 0.75 else STEP / 2)
+    if k % 4 == 0:
+        add("drums", roll_t, taiko(54, 0.4, 1.2), gain=0.4 + 0.4 * p)
+    roll_t += STEP * 2 if p < 0.45 else (STEP if p < 0.8 else STEP / 2)
     k += 1
-add("swell", W, riser(GAP0 - W, 250, 9000, 45, 81), gain=0.55)
+add("swell", FO, riser(GAP0 - FO, 250, 9000, 45, 81), gain=0.55)
 add("swell", VS - 0.8, reverse_swell(0.8), gain=0.6)
 
-# VS — the big one
+# --- ACT 5: VS
 add("impact", VS, impact(1.6, 3.5), gain=1.1)
 add("impact", VS, thunder(3.5), gain=0.7)
 add("impact", VS, braam(26, 3.2, 1.0, 1.0), gain=0.85)
@@ -459,22 +488,43 @@ groove(VS, FINAL - 0.02, 1.12)
 ostinato(VS, FINAL - 0.02, 0.8)
 pads(VS, FINAL, 0.6, 0.5)
 
-add("fx", cues["banner"] - 0.4, whoosh(0.5, 0.8, 300, 3800, 0.9, -0.2), gain=0.6)
-add("impact", cues["banner"], impact(1.0, 2.2), gain=0.8)
-J = cues["jam"]
-for k in range(6):
-    add("tick", J + k * BEAT / 2, tick(2400 if k % 2 == 0 else 1700), pan=0.3 if k % 2 == 0 else -0.3, gain=0.35)
-add("fx", J, bell(74, 2.6), gain=0.3)
-add("fx", cues["tag_bottom"] - 0.3, whoosh(0.45, 0.75, 1200, 6000, -0.7, 0.7), gain=0.35)
-add("fx", cues["tag_bottom"], shimmer(0.9, 86), gain=0.15)
+# --- ACT 6: FRIENDLY (taiko per letter, climbing) + MATCH (fire, last letter = big hit)
+for i in range(8):
+    tl = cues["friendly"] + i * cues["friendly_step"]
+    add("drums", tl, taiko(58 + i * 7, 0.35, 1.2, 1.1), pan=(-0.5 + i / 7), gain=0.75)
+    add("impact", tl, impact(0.35, 1.0), gain=0.22)
+add("swell", cues["match"] - 0.6, riser(0.6, 500, 9000, 62, 86), gain=0.35)
+for i in range(4):
+    add("fx", cues["match"] + i * cues["match_step"], fire(0.4), pan=-0.4 + 0.25 * i, gain=0.35)
+add("impact", MH, impact(1.3), gain=1.0)
+add("impact", MH, braam(26, 2.6, 1.0, 0.8), gain=0.65)
+add("fx", MH + 0.03, fire(1.2), pan=0.2, gain=0.5)
+
+# --- ACT 7: banner, clock, details
+BN = cues["banner"]
+add("fx", BN - 0.3, whoosh(0.4, 0.8, 300, 3800, 0.9, -0.2), gain=0.6)
+add("impact", BN, impact(1.0, 2.2), gain=0.8)
+for i in range(7):
+    add("fx", cues["banner_letters"] + i * cues["banner_step"], brush(), pan=-0.5 + i / 6, gain=0.45)
+t, k = cues["clock"], 0
+while t < cues["jam"] - 0.02:          # clock spins: ticks accelerate
+    add("tick", t, tick(2400 if k % 2 == 0 else 1700), pan=0.3 if k % 2 == 0 else -0.3, gain=0.35)
+    p = (t - cues["clock"]) / (cues["jam"] - cues["clock"])
+    t += 0.16 - 0.11 * p
+    k += 1
+add("fx", cues["jam"], bell(74, 2.6), gain=0.32)
+typing(cues["jam"], cues["jam_step"], 12, 0.12, (3200, 2800))
+for i, tw in enumerate(cues["tag_words"]):
+    add("fx", tw, ping((81, 84, 86, 89)[i], 0.8), pan=-0.45 + 0.3 * i, gain=0.16)
+add("fx", cues["tag_words"][0] - 0.2, whoosh(0.4, 0.75, 1200, 6000, -0.7, 0.7), gain=0.3)
 for i, tl in enumerate(cues["lanes"]):
     add("fx", tl, ping((74, 77, 79, 81, 84)[i]), pan=-0.6 + 0.3 * i, gain=0.3)
     add("drums", tl, taiko(80 + i * 6, 0.25, 0.9, 1.2), pan=-0.6 + 0.3 * i, gain=0.5)
-add("fx", cues["footer"] - 0.2, shimmer(1.0, 81), gain=0.15)
-add("swell", FINAL - 1.6, riser(1.6, 400, 10000, 50, 86), gain=0.55)
+add("fx", cues["footer"] + 0.1, shimmer(1.0, 81), gain=0.15)
+add("swell", FINAL - 1.0, riser(1.0, 400, 10000, 50, 86), gain=0.55)
 add("swell", FINAL - 0.6, reverse_swell(0.6), gain=0.5)
 
-# FINAL
+# --- ACT 8: the full poster
 add("impact", FINAL, impact(1.8, 2.0), gain=1.15)
 add("impact", FINAL, braam(26, 2.0, 1.0, 1.0), gain=0.85)
 add("impact", FINAL, thunder(2.0), gain=0.45)
@@ -485,8 +535,7 @@ add("drums", FINAL, taiko(48, 0.9, 2.0, 1.2), gain=1.0)
 # ---------------------------------------------------------------- mix
 t_all = np.arange(N) / SR
 # sidechain: beds duck under hits
-hits = [s0, cues["mlbb"], M, cues["logo_blue"], cues["players_blue"], cues["logo_red"],
-        cues["players_red"], VS, cues["banner"], FINAL] + cues["letters"]
+hits = [s0, cues["mlbb"], BL["shield"], BL["panel"], RD["shield"], RD["panel"], VS, MH, BN, FINAL]
 duck = np.ones(N)
 for h in hits:
     m = t_all >= h
@@ -527,6 +576,9 @@ mix = dry + wet
 g = np.ones(N)
 gm = (t_all >= GAP0) & (t_all < VS)
 g[gm] = np.maximum(0.03, np.exp(-(t_all[gm] - GAP0) / 0.05))
+# short breath before the final hit so the poster lands harder
+gm = (t_all >= FINAL - 0.28) & (t_all < FINAL)
+g[gm] = np.maximum(0.2, np.exp(-(t_all[gm] - FINAL + 0.28) / 0.06))
 swell_wet = BUS["swell"] * GAINS["swell"]
 mix = mix * g + swell_wet * (1 - g)
 
