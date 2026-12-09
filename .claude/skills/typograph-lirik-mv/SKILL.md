@@ -107,6 +107,18 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
     dari durasi (sasaran 95% had), audio `-c:a copy` (lagu tidak berubah). 5.6 min lagu 4K → ~8.8 Mbps.
     Sahkan semula ffprobe + korelasi audio pada fail akhir.
 
+## TikTok / menegak (klip)
+
+- Projek berasingan (cth. `projects/<slug>-tiktok/`) dengan `assets` dan `lyrics` sebagai symlink ke
+  projek YouTube; `mv.config.json` sama tetapi `width 1080, height 1920`, `fps` ikut permintaan (cth. 50).
+- Lampu, glow, rim dan sapuan cahaya ikut saiz bingkai sendiri; letak editor dengan
+  `layout: {PIVOT_X: 360, PIVOT_Y: 900}` (baris di tengah atas, jauh dari butang TikTok di kanan bawah).
+- "Zoom ikut perkataan tapi nampak ~3 perkataan": `camera.lead: 270` (perkataan yang dinyanyi di kanan
+  tengah, perkataan sebelumnya di kiri) dan `camera.shots` lebih jauh daripada lalai
+  (medium -60, close 150, side 40, low 80, label 120, title 160). Semak dengan `snapshot`.
+- Klip: `render --start <a> --end <b> --fps 50`; pilih `a` pada downbeat sebelum vokal pertama
+  dan `b` sebelum vokal seterusnya; kemudian fade audio 0.03 s / 0.5 s (video `-c:v copy`).
+
 ## Perangkap yang sudah ditemui
 
 - Whisper pada lagu Melayu: halusinasi "Terima kasih kerana menonton" / "Sari kata oleh…" di bahagian

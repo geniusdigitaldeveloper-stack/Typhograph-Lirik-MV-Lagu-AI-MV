@@ -19,6 +19,11 @@ const timing = JSON.parse(fs.readFileSync(path.join(dir, cfg.timing), "utf8")).l
 const beats = JSON.parse(fs.readFileSync(path.join(dir, cfg.beats), "utf8"));
 
 const W = cfg.width ?? 1920, H = cfg.height ?? 1080, FPS = cfg.fps ?? 30;
+// frame dressing (lights, glows, rim, sweeps) is laid out for 1920x1080 and follows the frame size;
+// the editor itself is placed by layout.PIVOT_X / PIVOT_Y (vertical: see SKILL.md "TikTok / menegak")
+const KX = W / 1920, KY = H / 1080, rx_ = (v) => Math.round(v * KX), ry_ = (v) => Math.round(v * KY);
+const BEAM_W = Math.round(1200 * Math.max(0.75, KX)), BEAM_H = Math.round(1600 * Math.max(1, KY * 0.8));
+const SPIN = Math.max(2400, Math.ceil(Math.hypot(W, H)) + 100);
 const DUR = cfg.duration;
 const THEME = cfg.theme ?? "gelap";
 const CERAH = THEME === "cerah";
@@ -234,6 +239,7 @@ if (CERAH) { // deeper beam colours that read on a light studio (make_lights.py 
   const BC = [["deepblue", "amber"], ["amber", "white"], ["white", "deepblue"], ["deepblue", "amber"], ["amber", "deepblue"], ["white", "amber"], ["amber", "white"]];
   BEAMS.forEach((b, i) => { b.c = BC[i]; });
 }
+BEAMS.forEach((b) => { b.x = rx_(b.x); if (b.y > 0) b.y = H + b.y - 1080; });
 const LZ = Array.from({ length: 8 }, (_, i) => r3(-56 + (112 * i) / 7)); // laser fan angles
 const LZ_COLS = ["green", "cyan", "pink", "blue"];
 const fx = { wins: [], shake: [], flash: [], beam: [], laser: [], cues: [], colour: [], sweeps: [], wash: [], beamMoves: [], laserMoves: [] };
@@ -414,7 +420,7 @@ for (const k in TR) { // no overlapping tweens on a track: a newer key cuts the 
 const PAR = { far: [0.07, 0.03, 0.12], mid: [0.14, 0.06, 0.3], near: [0.22, 0.1, 0.55] };
 const fyMax = Math.max(...TR.fy.map((k) => k[3]));
 const parallax = Object.fromEntries(Object.entries(PAR).map(([n, [kx, ky, kz]]) => [n, {
-  h: Math.ceil(1700 + fyMax * ky + 120),
+  h: Math.ceil(H + 620 + fyMax * ky + 120),
   bx: TR.fx.map(([t, d, e, v]) => [t, d, e, r3(-(v - 700) * kx)]),
   by: TR.fy.map(([t, d, e, v]) => [t, d, e, r3(-v * ky)]),
   bz: TR.z.map(([t, d, e, v]) => [t, d, e, r3(1 + Math.max(0, sOf(v) - 0.7) * kz)]),
@@ -638,7 +644,7 @@ ${colorCss}
 .tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(27,35,51,.08);margin-right:30px;overflow:hidden}
 #tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.blue},${PAL.cyan});transform-origin:0 50%}
 #ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 55%,rgba(140,155,180,.36) 100%)}
-#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:1520px}
+#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:${H + 440}px}
 #fx-sweep i{position:absolute;inset:0;transform:skewX(-24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(10,92,255,.05) 38%,rgba(255,255,255,.55) 50%,rgba(10,92,255,.05) 62%,rgba(255,255,255,0))}
 #fx-ring{position:absolute;left:${S.PIVOT_X - 300}px;top:${S.PIVOT_Y + 20 - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid rgba(10,92,255,.85);
   box-shadow:0 0 30px rgba(10,92,255,.45),inset 0 0 30px rgba(10,92,255,.3);opacity:0}
@@ -654,7 +660,7 @@ ${colorCss}
 #fx-rim .rf{position:absolute;inset:0;background:var(--rc);opacity:.2}
 #fx-rim .rl{padding:6px;box-sizing:border-box;opacity:1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#fx-rim .rim-spin{position:absolute;left:-240px;top:-660px;width:2400px;height:2400px;
+#fx-rim .rim-spin{position:absolute;left:${Math.round(W / 2 - SPIN / 2)}px;top:${Math.round(H / 2 - SPIN / 2)}px;width:${SPIN}px;height:${SPIN}px;
   background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--rc) 66deg,#ffffff 78deg,rgba(0,0,0,0) 82deg,rgba(0,0,0,0) 180deg,${PAL.pink} 246deg,#ffffff 258deg,rgba(0,0,0,0) 262deg)}
 #fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--rc) 45%,transparent) 0%,rgba(0,0,0,0) 100%)}
@@ -707,7 +713,7 @@ ${colorCss}
 .tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(255,255,255,.08);margin-right:30px;overflow:hidden}
 #tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.green},${PAL.cyan});transform-origin:0 50%}
 #ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 45%,rgba(2,4,10,.72) 100%)}
-#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:1520px}
+#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:${H + 440}px}
 #fx-sweep i{position:absolute;inset:0;transform:skewX(-24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,220,255,.10) 40%,rgba(235,245,255,.26) 50%,rgba(190,220,255,.10) 60%,rgba(255,255,255,0))}
 #fx-ring{position:absolute;left:${S.PIVOT_X - 300}px;top:${S.PIVOT_Y + 20 - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid rgba(210,232,255,.92);
   box-shadow:0 0 40px rgba(110,180,255,.85),inset 0 0 40px rgba(110,180,255,.6);opacity:0}
@@ -723,7 +729,7 @@ ${colorCss}
 #fx-rim .rf{position:absolute;inset:0;background:var(--rc);opacity:.5}
 #fx-rim .rl{padding:6px;box-sizing:border-box;opacity:1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#fx-rim .rim-spin{position:absolute;left:-240px;top:-660px;width:2400px;height:2400px;
+#fx-rim .rim-spin{position:absolute;left:${Math.round(W / 2 - SPIN / 2)}px;top:${Math.round(H / 2 - SPIN / 2)}px;width:${SPIN}px;height:${SPIN}px;
   background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--rc) 66deg,#fff 78deg,rgba(0,0,0,0) 82deg,rgba(0,0,0,0) 180deg,${PAL.pink} 246deg,#fff 258deg,rgba(0,0,0,0) 262deg)}
 #fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 0%,var(--rc) 18%,rgba(0,0,0,0) 100%)}
@@ -755,8 +761,8 @@ ${termHtml}
 ${rimP ? `  <div id="fx-rim" data-layout-ignore>
     <div class="rb" id="rim-b" data-layout-ignore><div class="rf" data-layout-ignore></div><div class="rim-spin" data-layout-ignore></div></div>
     <div class="rl" data-layout-ignore><div class="rim-spin" data-layout-ignore></div></div>
-    <div class="ck" id="rim-c0" style="left:0;top:0" data-layout-ignore></div><div class="ck" id="rim-c1" style="left:1920px;top:0" data-layout-ignore></div>
-    <div class="ck" id="rim-c2" style="left:0;top:1080px" data-layout-ignore></div><div class="ck" id="rim-c3" style="left:1920px;top:1080px" data-layout-ignore></div>
+    <div class="ck" id="rim-c0" style="left:0;top:0" data-layout-ignore></div><div class="ck" id="rim-c1" style="left:${W}px;top:0" data-layout-ignore></div>
+    <div class="ck" id="rim-c2" style="left:0;top:${H}px" data-layout-ignore></div><div class="ck" id="rim-c3" style="left:${W}px;top:${H}px" data-layout-ignore></div>
   </div>
 ` : ""}  <div id="fx-flash" data-layout-ignore></div>
   <div id="ed-fade" data-layout-ignore></div>
@@ -883,7 +889,7 @@ for (const [t, c] of F.wash) {
   tl.set("#fx-edge-i", { "--lc": c }, t - 0.02);
   tl.fromTo("#fx-edge-i", { opacity: 1 }, { opacity: 0.42, duration: 1.2, ease: "power2.out", immediateRender: false }, t - 0.02);
 }
-for (const t of F.sweeps) tl.fromTo("#fx-sweep", { x: 0 }, { x: 3900, duration: 1.15, ease: "power1.inOut", immediateRender: false }, t);
+for (const t of F.sweeps) tl.fromTo("#fx-sweep", { x: 0 }, { x: ${W + 1980}, duration: 1.15, ease: "power1.inOut", immediateRender: false }, t);
 for (const [t, x, y, r] of F.shake) { // jolt -> rebound -> settle, all inside one eighth note (0.2 s)
   tl.set(stage, { x, y, rotation: r }, t - 0.01);
   tl.to(stage, { x: -x * 0.5, y: -y * 0.5, rotation: -r * 0.5, duration: 0.055, ease: "sine.inOut" }, t + 0.025);
@@ -981,25 +987,25 @@ const bgHtml = `<template>
 #bg-base{position:absolute;inset:0;background:${BGT.base}}${BGT.tint ? `
 #bg-tint{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,#b9c4d2 0%,#d0d8e3 50%,#e3e8ef 100%)}` : ""}
 .glow{position:absolute;border-radius:50%;opacity:0}
-#bg-g1{left:120px;top:80px;width:1100px;height:900px;background:radial-gradient(circle,${BGT.g[0]},rgba(0,0,0,0) 65%)}
-#bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,${BGT.g[1]},rgba(0,0,0,0) 65%)}
-#bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,${BGT.g[2]},rgba(0,0,0,0) 65%)}
-#bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,${BGT.g[3]},rgba(0,0,0,0) 65%)}
+#bg-g1{left:${rx_(120)}px;top:${ry_(80)}px;width:${rx_(1100)}px;height:${ry_(900)}px;background:radial-gradient(circle,${BGT.g[0]},rgba(0,0,0,0) 65%)}
+#bg-g2{left:${rx_(900)}px;top:${ry_(200)}px;width:${rx_(1000)}px;height:${ry_(900)}px;background:radial-gradient(circle,${BGT.g[1]},rgba(0,0,0,0) 65%)}
+#bg-g3{left:${rx_(200)}px;top:${ry_(300)}px;width:${rx_(1200)}px;height:${ry_(900)}px;background:radial-gradient(circle,${BGT.g[2]},rgba(0,0,0,0) 65%)}
+#bg-g4{left:${rx_(800)}px;top:${ry_(60)}px;width:${rx_(1100)}px;height:${ry_(1000)}px;background:radial-gradient(circle,${BGT.g[3]},rgba(0,0,0,0) 65%)}
 #bg-shake{position:absolute;inset:0}
 #bg-bok{position:absolute;inset:0}
 #bg-wash{position:absolute;inset:0;opacity:0;--wc:${PAL.blue}}
-#bg-wash-i{position:absolute;left:-220px;top:-300px;width:2360px;height:1150px;opacity:${BGT.washI[1]};background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
+#bg-wash-i{position:absolute;left:${rx_(-220)}px;top:${ry_(-300)}px;width:${W + rx_(440)}px;height:${ry_(1150)}px;opacity:${BGT.washI[1]};background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
 #bg-lights{position:absolute;inset:0;opacity:0;mix-blend-mode:${BGT.blend}}
 #bg-beams{position:absolute;inset:0;opacity:.55}
-.beam{position:absolute;width:1200px;height:1600px;margin-left:-600px;transform-origin:600px 0}
-.beam .ba,.beam .bb{position:absolute;left:0;top:0;width:1200px;height:1600px;background-size:100% 100%}
+.beam{position:absolute;width:${BEAM_W}px;height:${BEAM_H}px;margin-left:-${BEAM_W / 2}px;transform-origin:${BEAM_W / 2}px 0}
+.beam .ba,.beam .bb{position:absolute;left:0;top:0;width:${BEAM_W}px;height:${BEAM_H}px;background-size:100% 100%}
 .beam .bb{opacity:0}
 #bg-lasers{position:absolute;inset:0;opacity:0}
-.lz{position:absolute;left:960px;top:-30px;width:4px;height:2000px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
+.lz{position:absolute;left:${W / 2}px;top:-30px;width:4px;height:${Math.max(2000, H + 400)}px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
 #bg-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:${BGT.flash}}
 .bz{position:absolute;inset:0;transform-origin:50% 50%}
 .bl,.bx{position:absolute;left:0;top:0;width:0;height:0}
-.by{position:absolute;left:-460px;top:-340px;width:2920px}
+.by{position:absolute;left:-460px;top:-340px;width:${W + 1000}px}
 .bt{position:absolute;inset:0;background-size:2300px 1400px;background-repeat:repeat}
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>

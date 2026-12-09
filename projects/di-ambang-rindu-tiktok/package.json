@@ -1,0 +1,12 @@
+{
+  "name": "di-ambang-rindu-tiktok",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../.claude/skills/typograph-lirik-mv/scripts/build_mv.mjs .",
+    "dev": "npx --yes hyperframes@0.10.23 preview",
+    "check": "npx --yes hyperframes@0.10.23 check",
+    "render:tiktok": "HYPERFRAMES_RENDER_DETACHED=1 npx --yes hyperframes@0.10.23 render --start 82.25 --end 184.25 --fps 50 --quality looks -o renders/tiktok_raw.mp4",
+    "fade": "ffmpeg -y -i renders/tiktok_raw.mp4 -c:v copy -af afade=t=in:d=0.03,afade=t=out:st=101.5:d=0.5 -c:a aac -b:a 192k -movflags +faststart renders/di-ambang-rindu_tiktok_1080x1920_50fps.mp4"
+  }
+}

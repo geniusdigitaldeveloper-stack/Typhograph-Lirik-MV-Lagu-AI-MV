@@ -1,0 +1,224 @@
+{
+  "title": "DI AMBANG RINDU",
+  "slug": "di-ambang-rindu-tiktok",
+  "theme": "cerah",
+  "audio": "assets/song.mp3",
+  "duration": 337.512,
+  "fps": 50,
+  "width": 1080,
+  "height": 1920,
+  "clip": {
+    "start": 82.25,
+    "end": 184.25,
+    "note": "pre-chorus (baris 18 // pre-chorus) hingga hujung instrumental, sebelum 'Bunga' (baris 37)"
+  },
+  "layout": {
+    "PIVOT_X": 360,
+    "PIVOT_Y": 900
+  },
+  "camera": {
+    "lead": 270,
+    "shots": {
+      "medium": {
+        "z": -60,
+        "r": [
+          18,
+          -14,
+          -7
+        ]
+      },
+      "close": {
+        "z": 150,
+        "r": [
+          13,
+          -9,
+          -4
+        ]
+      },
+      "side": {
+        "z": 40,
+        "r": [
+          16,
+          -22,
+          -8.5
+        ]
+      },
+      "low": {
+        "z": 80,
+        "r": [
+          24,
+          -15,
+          -10
+        ]
+      },
+      "label": {
+        "z": 120,
+        "r": [
+          15,
+          -12,
+          -6
+        ]
+      },
+      "title": {
+        "z": 160,
+        "r": [
+          14,
+          -11,
+          -5
+        ]
+      }
+    }
+  },
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "font": {
+    "family": "Plex",
+    "bold": "assets/fonts/IBMPlexMono-700.woff2",
+    "regular": "assets/fonts/IBMPlexMono-400i.woff2",
+    "regularStyle": "italic",
+    "ui": "assets/fonts/IBMPlexMono-500.woff2",
+    "asc": 1.025,
+    "desc": 0.275
+  },
+  "header": {
+    "file": "di-ambang-rindu.ts",
+    "import": [
+      "rindu",
+      "kenangan"
+    ],
+    "from": "./hati",
+    "object": "rindu",
+    "call": "mula"
+  },
+  "instrumentalGap": 10,
+  "popupEvery": 3,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "cinta",
+    "berubah",
+    "kasih",
+    "indah",
+    "harapan",
+    "kenangan",
+    "waktu",
+    "kalbu",
+    "bahagia",
+    "doaku",
+    "kembali",
+    "memiliki",
+    "menyayangimu",
+    "kehilanganmu",
+    "kisah",
+    "kasihmu",
+    "rindu",
+    "sunyi",
+    "sisiku"
+  ],
+  "syntax": {
+    "blue": [
+      "senyuman",
+      "senyum",
+      "cinta",
+      "hati",
+      "duka",
+      "langit",
+      "kasih",
+      "harapan",
+      "kenangan",
+      "namamu",
+      "kalbu",
+      "bahagia",
+      "doaku",
+      "bunga",
+      "perasaan",
+      "rinduku",
+      "takdir",
+      "kisah",
+      "kasihmu",
+      "rindu"
+    ],
+    "amber": [
+      "yang",
+      "dan",
+      "di",
+      "namun",
+      "lalu",
+      "biar",
+      "hanya",
+      "betapa",
+      "mengapa",
+      "saat",
+      "bersama",
+      "biarpun",
+      "tetap",
+      "dalam",
+      "jika",
+      "seakan",
+      "tidak",
+      "takkan",
+      "kerana",
+      "bukan",
+      "cukuplah",
+      "walau",
+      "andainya",
+      "akan",
+      "sebagai",
+      "biarlah",
+      "semoga"
+    ],
+    "teal": [
+      "ku",
+      "kita",
+      "kau",
+      "aku"
+    ],
+    "green": [
+      "kuingat",
+      "menghiasi",
+      "berlalu",
+      "tinggal",
+      "menemani",
+      "berjanji",
+      "mengubah",
+      "memisahkan",
+      "pendam",
+      "terluka",
+      "mengerti",
+      "berubah",
+      "bertaut",
+      "pergi",
+      "membawa",
+      "mengiringimu",
+      "gugur",
+      "berganti",
+      "kupinta",
+      "kembali",
+      "memiliki",
+      "menyayangimu",
+      "kehilanganmu",
+      "mengizinkan",
+      "bertemu",
+      "kusimpan",
+      "berakhir",
+      "menjadi"
+    ],
+    "orange": [
+      "hari",
+      "kini",
+      "waktu",
+      "dahulu",
+      "sehidup",
+      "semati",
+      "dua",
+      "segala",
+      "terus",
+      "sentiasa",
+      "musim",
+      "silih",
+      "pernah",
+      "akhirnya",
+      "lagi",
+      "sebuah"
+    ]
+  }
+}
