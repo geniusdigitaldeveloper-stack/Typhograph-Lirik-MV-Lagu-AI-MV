@@ -6,4 +6,6 @@ condong 3D (warna syntax, kursor, bar kaca bercahaya, pantulan, bokeh), dibina d
 
 - Skill Claude Code: [`.claude/skills/typograph-lirik-mv/`](.claude/skills/typograph-lirik-mv/SKILL.md)
   — sebut "Typograph" atau "Tipografi" untuk guna gaya ini.
-- Projek: [`projects/kau-milik-hatiku/`](projects/kau-milik-hatiku/README.md)
+- Projek:
+  - [`projects/kau-milik-hatiku/`](projects/kau-milik-hatiku/README.md) — tema gelap
+  - [`projects/di-ambang-rindu/`](projects/di-ambang-rindu/README.md) — tema cerah (light mode)

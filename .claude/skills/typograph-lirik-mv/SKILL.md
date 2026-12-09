@@ -46,6 +46,13 @@ Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `referenc
 10. **Tunjuk dulu, render kemudian**: (a) jadual contoh timing, (b) preview 15–20 s bahagian verse
    masuk chorus (`render --start --end`). **Jangan render penuh** sehingga pengguna setuju.
 11. Saiz YouTube 1920×1080 @30fps (gaya sama dengan rujukan menegak; hanya saiz berbeza).
+12. **Tema** (`mv.config.json` → `"theme"`): `"gelap"` (lalai: editor gelap, neon, bokeh) atau
+   `"cerah"` (light mode: dakwat gelap + biru/oren/teal/hijau atas studio putih, jalur baris aktif,
+   garis bawah dilukis ikut nyanyian, grid editor, kod kabur di latar; chorus: studio jadi kelabu
+   keluli supaya lampu nampak). Bila pengguna minta "latar cerah" / "gaya lain" → `cerah`, tetap
+   **tipografi gaya coding**. Pengguna MENOLAK: rupa feminin (pink, bunga, kelopak, pastel) dan
+   **kartun/ilustrasi** (pemandangan, bukit, hujan lukisan, kilat). Lagu jiwang ≠ bunga; kekalkan
+   abstrak (kod, grid, cahaya). Kalau ragu, tunjuk satu snapshot dulu.
 
 ## Aliran kerja
 
@@ -67,16 +74,24 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
    Lirik yang tiada dalam teks diberi → tanya pengguna, jangan tambah sendiri.
 5. **Forced alignment** (masa sebenar): tulis `chunks.json` (tetingkap audio + julat baris), kemudian
    `python -I $SK/force_align.py vocals16k.wav lirik.txt chunks.json $P/lyrics/fa_words.json`.
-6. **Timing + semakan**: `python -I $SK/build_timing.py lirik.txt fa_words.json vocals16k.wav $P/lyrics [L28=246.4]`
+6. **Timing + semakan**: `python -I $SK/build_timing.py lirik.txt fa_words.json vocals16k.wav $P/lyrics [L28=246.4] ["21-24=Verse 3"]`
    → `timing.json` + `SEMAK-TIMING.md`. **Tunjuk jadual ini kepada pengguna dulu.**
+   Rangkap tanpa tajuk selepas `(Chorus)` dikira Chorus oleh parser; kalau melodi rangkap itu
+   sebenarnya verse (`python -I $SK/compare_stanzas.py lirik.txt fa_words.json vocals.wav inst.wav`:
+   jurang pic ≤ ~2.5 semiton = melodi sama), tetapkan `a-b=Nama` (teks lirik tidak berubah, hanya
+   label/jenis bahagian) dan beritahu pengguna.
 7. **Beat/seksyen**: `npx hyperframes audio song.mp3 --only bpm,beats,downbeats,sections --json` → `$P/lyrics/beats.json`
    (`{bpm, beats, downbeats, sections, duration}`).
 8. **Bokeh + lampu**: `python -I $SK/make_bokeh.py $P/assets/bokeh` (6 PNG; jangan guna puluhan div
    radial-gradient) dan `python -I $SK/make_lights.py $P/assets/lights` (kon lampu pentas, 5 warna).
+   Tema `cerah`: `python -I $SK/make_codebg.py $P/assets/fonts/IBMPlexMono-500.woff2 $P/assets/codebg`
+   (kod kabur 3 kedalaman, ganti bokeh) dan `make_lights.py $P/assets/lights "deepblue=#1f6fff,amber=#ff8a1f"`
+   (pancaran warna pekat yang nampak atas latar terang; `white` sudah ada).
    **Hentakan muzik**: `python -I $SK/detect_hits.py inst.wav $P/lyrics/beats.json $P/lyrics/hits.json`
    (lag grid beat vs dram sebenar + kekuatan kick/snare setiap 1/8 beat — saiz gegaran & denyut lampu).
-9. **Jana komposisi**: `node $SK/build_mv.mjs $P` (baca `mv.config.json`: tajuk, leksikon warna syntax,
-   `chorusKeywords`, durasi). Fon: `assets/fonts/JetBrainsMono-{400,700}.woff2` (subset Latin — elak ♪ ▶ █).
+9. **Jana komposisi**: `node $SK/build_mv.mjs $P` (baca `mv.config.json`: tajuk, tema, leksikon warna syntax,
+   `chorusKeywords`, durasi, `header` kod pembuka). Fon: `assets/fonts/JetBrainsMono-{400,700}.woff2` (subset Latin — elak ♪ ▶ █);
+   fon lain melalui `"font"` (mesti monospace, advance 0.6 em — cth. IBM Plex Mono dari `npm pack @fontsource/ibm-plex-mono`).
 10. **Semak**: `npx hyperframes lint`, `check --json` (mesti `ok: true`), `snapshot --at ...` dan lihat PNG.
 11. **Preview**: `npx hyperframes render --start <a> --end <a+20> --quality looks -o renders/preview_*.mp4`
     (untuk lampu chorus: mula ~7 s sebelum chorus supaya peralihan tenang → "drop" kelihatan)

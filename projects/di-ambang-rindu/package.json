@@ -1,0 +1,13 @@
+{
+  "name": "di-ambang-rindu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../.claude/skills/typograph-lirik-mv/scripts/build_mv.mjs .",
+    "dev": "npx --yes hyperframes@0.10.23 preview",
+    "check": "npx --yes hyperframes@0.10.23 check",
+    "preview:chorus": "npx --yes hyperframes@0.10.23 render --start 103 --end 123 --quality looks -o renders/preview_pre-chorus-ke-chorus_103-123s.mp4",
+    "render:final": "npx --yes hyperframes@0.10.23 render --quality delivery -o renders/di-ambang-rindu_final_1920x1080.mp4",
+    "render:4k": "npx --yes hyperframes@0.10.23 render --resolution 4k --fps 30 --quality delivery -o renders/di-ambang-rindu_final_4K_3840x2160_30fps.mp4"
+  }
+}

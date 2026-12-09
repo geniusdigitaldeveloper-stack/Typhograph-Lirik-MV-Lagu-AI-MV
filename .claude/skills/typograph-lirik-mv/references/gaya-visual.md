@@ -152,3 +152,22 @@ ia tidak bergegar — ia "bingkai" skrin):
 Setiap perkataan: mula = onset vokal − 0.06 s; tempoh = min(tempoh nyanyian, n/13 s), sekurang-kurangnya
 n/28 s; huruf dibahagi sama rata. Verse: `opacity 0→1, y 16→0, 0.2 s power2.out`.
 Chorus: `opacity 0→1, scale 1.6→1, 0.18 s` (keyword: pop back.out).
+
+## Tema `cerah` (light mode) — `"theme": "cerah"`
+
+Tipografi gaya coding yang sama (kamera, taipan ikut vokal, chorus, lampu bingkai), tetapi editor
+**light mode** dalam studio terang. Dibuat untuk "Di Ambang Rindu" selepas pengguna menolak rupa
+feminin (pink/bunga) dan kartun (pemandangan dilukis): kekal abstrak — kod, grid, cahaya.
+
+| Perkara | Nilai |
+|---|---|
+| Fon | IBM Plex Mono 700 (lirik), 400 italic (komen), 500 (UI popup/terminal) — `"font"` dalam config |
+| Warna | dakwat `#1b2333`; biru `#0050e6` (kata emosi); oren `#cc4a06` (kata kunci); teal `#08786f` (ganti nama); hijau `#1f7f35` (kata kerja); amber `#a85f00` (masa); tanda baca `#8a6400`. Nama peranan `amber`/`teal`/`ink` boleh guna dalam leksikon |
+| Teks | bayang terapung `0 16px 18px rgba(20,40,90,.17)` + garis putih 1px; keyword chorus: glow warna sendiri 42% (`color-mix`) |
+| Baris aktif | jalur biru lut sinar di **belakang** teks (−14 px, tinggi kotak+28) + penanda 6 px warna aksen di gutter |
+| Garis bawah | `#ed-uline` 5 px warna perkataan, `scaleX` ikut kursor (dilukis semasa perkataan dinyanyi, tarik balik bila baris tukar) |
+| Grid | `#ed-grid` dalam satah kertas: garisan antara baris (setiap 150 px) + lajur setiap 4 aksara + garis gutter biru, topeng radial; ikut baris aktif |
+| Latar | `#f8fafc → #e5eaf1`; kod kabur 3 lapisan (`make_codebg.py`: 24/40/96 px, blur 2.2/4/12) parallax seperti bokeh; 4 glow lembut biru/cyan/oren/teal |
+| Chorus | `#bg-tint` kelabu keluli (`#b9c4d2 → #e3e8ef`, 0.92) naik semasa pre-roll; pancaran `deepblue`/`amber`/`white` campuran normal; kilat = white-out |
+| Bingkai | sama seperti gelap tetapi jalur `.rf` 0.2, sinaran sudut warna 45%, tepi warna 0.28 |
+| Fade | dari/ke `#f5f7fa` (putih), bukan hitam |

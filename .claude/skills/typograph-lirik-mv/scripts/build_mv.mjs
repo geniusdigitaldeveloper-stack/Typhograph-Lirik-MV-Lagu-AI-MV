@@ -2,8 +2,12 @@
 // Typograph / Tipografi lyric MV generator for HyperFrames.
 // Turns mv.config.json + lyrics/timing.json + lyrics/beats.json into
 //   index.html, compositions/bg.html, compositions/editor.html
-// Style: a dark code editor tilted in 3D; each lyric line is typed on the active line as the
-// vocal sings it (syntax colours, caret, glass highlight bar, light streak, reflection, bokeh).
+// Style: a code editor tilted in 3D; each lyric line is typed on the active line as the
+// vocal sings it (syntax colours, caret, highlight bar, light streak, reflection, background).
+// Themes (mv.config.json "theme"):
+//   "gelap" (default) dark editor room: neon syntax on navy, glass shelf bar, bokeh lights
+//   "cerah" light-mode editor in a bright studio: ink + bold syntax on white, active-line band
+//           with an underline drawn as the words are sung, editor grid, out-of-focus code behind
 //
 // Usage: node build_mv.mjs <project-dir>
 import fs from "node:fs";
@@ -16,18 +20,35 @@ const beats = JSON.parse(fs.readFileSync(path.join(dir, cfg.beats), "utf8"));
 
 const W = cfg.width ?? 1920, H = cfg.height ?? 1080, FPS = cfg.fps ?? 30;
 const DUR = cfg.duration;
+const THEME = cfg.theme ?? "gelap";
+const CERAH = THEME === "cerah";
+const FONT = { // the lyric font must be monospaced with a 0.6 em advance (caret / camera maths)
+  family: "JBM", bold: "assets/fonts/JetBrainsMono-700.woff2", regular: "assets/fonts/JetBrainsMono-400.woff2",
+  regularStyle: "normal", asc: 1.02, desc: 0.3, ...(cfg.font || {}),
+};
 const S = { // layout (paper px) — the whole look scales from FS
   FS: 80, LH: 150, BOX: 100, PIVOT_X: 760, PIVOT_Y: 560, CAM_X: 560, CARET_MAX: 900,
   ...(cfg.layout || {}),
 };
 const ADV = 0.6; // JetBrains Mono advance = 600/1000 em
-S.BASE = Math.round(((S.BOX - S.FS * 1.32) / 2 + S.FS * 1.02) * 10) / 10; // text baseline in a row
+S.BASE = Math.round(((S.BOX - S.FS * (FONT.asc + FONT.desc)) / 2 + S.FS * FONT.asc) * 10) / 10; // text baseline in a row
 const KW_SCALE = cfg.keywordScale ?? 1.34;
-const PAL = {
+// colour roles keep the dark theme's key names (white = base text, pink = keywords, purple =
+// pronouns, green = verbs, orange = time words, yellow = punctuation); the light theme maps them to
+// ink and bold, darker hues (no pink / purple) and adds role names usable in the lexicon.
+const PAL = CERAH ? {
+  white: "#1b2333", blue: "#0050e6", cyan: "#007a99", pink: "#cc4a06", purple: "#08786f",
+  green: "#1f7f35", orange: "#a85f00", yellow: "#8a6400", comment: "#6f7b91",
+  ink: "#1b2333", amber: "#cc4a06", teal: "#08786f", ...(cfg.palette || {}),
+} : {
   white: "#eef3ff", blue: "#4fb8ff", cyan: "#45e3f2", pink: "#ff5fa2", purple: "#b78cff",
   green: "#5ff0a2", orange: "#ffa552", yellow: "#ffd54f", comment: "#5d6a8c", ...(cfg.palette || {}),
 };
-const ROW_ACCENTS = cfg.rowAccents ?? ["blue", "pink", "green", "purple", "orange", "cyan"];
+const ROW_ACCENTS = cfg.rowAccents ?? (CERAH ? ["blue", "pink", "purple", "cyan", "orange", "green"] : ["blue", "pink", "green", "purple", "orange", "cyan"]);
+// theme numbers used by the editor timeline (line numbers, where the bar / light line sit in a row)
+const TH = CERAH
+  ? { lnOn: "#33415e", lnOff: "#a3adbf", barDy: -14, streakDy: S.BASE + 14, halo: [0.24, 0.08] }
+  : { lnOn: "#a9b8de", lnOff: "#46506b", barDy: S.BASE + 4, streakDy: S.BASE + 4, halo: [0.6, 0.32] };
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -53,11 +74,12 @@ const tok = (text, cls) => ({ text, cls });
 const first = timing[0].start;
 // --- intro header (instrumental): code that is not lyrics ---
 const hdr = cfg.header ?? {};
+const H_IMPORT = (hdr.import ?? ["beat"]).join(", "), H_FROM = hdr.from ?? "./beat", H_OBJ = hdr.object ?? "beat", H_CALL = hdr.call ?? "load";
 const introRows = [
-  { at: 1.15, cps: 17, tokens: [tok("import", "pink"), tok(" "), tok("{", "yellow"), tok(" beat ", "white"), tok("}", "yellow"), tok(" "), tok("from", "pink"), tok(" "), tok('"./beat"', "green"), tok(";", "white")] },
+  { at: 1.15, cps: 17, tokens: [tok("import", "pink"), tok(" "), tok("{", "yellow"), tok(` ${H_IMPORT} `, "white"), tok("}", "yellow"), tok(" "), tok("from", "pink"), tok(" "), tok(`"${H_FROM}"`, "green"), tok(";", "white")] },
   { at: 4.2, cps: 15, tokens: [tok(`// ${hdr.file ?? "lirik.ts"} — mula`, "comment")] },
   { at: 7.1, cps: 9, title: true, tokens: [tok("const", "pink"), tok(" "), tok("tajuk", "blue"), tok(" = ", "white"), tok(`"${cfg.title}"`, "orange"), tok(";", "white")] },
-  { at: 15.3, cps: 13, popupAt: "beat.", tokens: [tok("const", "pink"), tok(" "), tok("lagu", "blue"), tok(" = ", "white"), tok("await", "pink"), tok(" "), tok("beat", "white"), tok(".", "white"), tok("load", "green"), tok("()", "yellow"), tok(";", "white")] },
+  { at: 15.3, cps: 13, popupAt: true, tokens: [tok("const", "pink"), tok(" "), tok("lagu", "blue"), tok(" = ", "white"), tok("await", "pink"), tok(" "), tok(H_OBJ, "white"), tok(".", "white"), tok(H_CALL, "green"), tok("()", "yellow"), tok(";", "white")] },
 ];
 for (const ir of introRows) {
   const row = addRow({ type: "code", act: ir.at - 0.35, kind: "intro", tokens: ir.tokens, charT: [], title: ir.title });
@@ -208,6 +230,10 @@ const BEAMS = [
   { x: -40, y: 1150, c: ["pink", "cyan"], open: [214, 240], closed: 222 },
   { x: 1960, y: 1150, c: ["cyan", "pink"], open: [146, 120], closed: 138 },
 ];
+if (CERAH) { // deeper beam colours that read on a light studio (make_lights.py deepblue/amber/teal)
+  const BC = [["deepblue", "amber"], ["amber", "white"], ["white", "deepblue"], ["deepblue", "amber"], ["amber", "deepblue"], ["white", "amber"], ["amber", "white"]];
+  BEAMS.forEach((b, i) => { b.c = BC[i]; });
+}
 const LZ = Array.from({ length: 8 }, (_, i) => r3(-56 + (112 * i) / 7)); // laser fan angles
 const LZ_COLS = ["green", "cyan", "pink", "blue"];
 const fx = { wins: [], shake: [], flash: [], beam: [], laser: [], cues: [], colour: [], sweeps: [], wash: [], beamMoves: [], laserMoves: [] };
@@ -417,7 +443,7 @@ const popups = [];
 {
   const hdrRow = rows.find((r) => r.popupAfter);
   if (hdrRow) {
-    const idx = hdrRow.tokens.slice(0, hdrRow.tokens.findIndex((t) => t.text === "load")).reduce((a, t) => a + t.text.replace(/ /g, "").length, 0);
+    const idx = hdrRow.tokens.slice(0, hdrRow.tokens.findIndex((t) => t.text === H_CALL)).reduce((a, t) => a + t.text.replace(/ /g, "").length, 0);
     const t = hdrRow.charT[idx - 1];
     popups.push({ row: hdrRow.n, x: hdrRow.charX[idx - 1] + 10, y: hdrRow.y, show: r3(t + 0.05), hide: r3(hdrRow.charT[hdrRow.charT.length - 3] + 0.1), items: POP_SETS[0], sel: [[t + 0.05, 0]] });
   }
@@ -548,15 +574,92 @@ const P = {
   titlePulses: beats.downbeats.filter((t) => t > 9.5 && t < 15).map(r3),
   fx: { wins: fx.wins, shake: fx.shake, cues: fx.cues, sweeps: fx.sweeps, wash: fx.wash },
   rim: rimP,
+  th: { ...TH, cerah: CERAH },
 };
 
-const fontFace = `@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-display:block}
-@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-400.woff2") format("woff2");font-weight:400;font-display:block}`;
+const fontFace = `@font-face{font-family:"${FONT.family}";src:url("${FONT.bold}") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"${FONT.family}";src:url("${FONT.regular}") format("woff2");font-weight:400;${FONT.regularStyle !== "normal" ? `font-style:${FONT.regularStyle};` : ""}font-display:block}${FONT.ui ? `
+@font-face{font-family:"${FONT.family}";src:url("${FONT.ui}") format("woff2");font-weight:400;font-style:normal;font-display:block}` : ""}`;
 
-const editorHtml = `<template>
-<style>
-${fontFace}
-#root{position:absolute;inset:0;overflow:hidden;font-family:"JBM",monospace;font-weight:700;font-variant-ligatures:none}
+const EDITOR_CSS = CERAH ? `#root{position:absolute;inset:0;overflow:hidden;font-family:"${FONT.family}",monospace;font-weight:700;font-variant-ligatures:none}
+#ed-stage{position:absolute;inset:0;perspective:1700px;perspective-origin:${S.PIVOT_X}px ${S.PIVOT_Y - 60}px}
+#ed-punch{position:absolute;left:${S.PIVOT_X}px;top:${S.PIVOT_Y}px;width:0;height:0;transform-style:preserve-3d}
+#ed-cam{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#ed-rig{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#ed-paper{position:absolute;left:0;top:0;width:0;height:0;--acc:${PAL.blue}}
+#ed-grid{position:absolute;left:-560px;top:0;width:4600px;height:${S.LH * 11}px;
+  background-image:linear-gradient(to right,rgba(0,0,0,0) 520px,rgba(10,92,255,.22) 520px,rgba(10,92,255,.22) 523px,rgba(0,0,0,0) 523px),
+    linear-gradient(to bottom,rgba(27,35,51,.075) 0,rgba(27,35,51,.075) 2px,rgba(0,0,0,0) 2px),
+    linear-gradient(to right,rgba(27,35,51,.05) 0,rgba(27,35,51,.05) 2px,rgba(0,0,0,0) 2px);
+  background-size:100% 100%,100% ${S.LH}px,${S.FS * ADV * 4}px 100%;
+  background-position:0 0,0 ${S.BOX + (S.LH - S.BOX) / 2}px,${560 % (S.FS * ADV * 4)}px 0;background-repeat:no-repeat,repeat,repeat;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 35%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 35%,rgba(0,0,0,0) 100%)}
+.row{position:absolute;left:0;height:${S.BOX}px;width:2400px;opacity:0}
+.ln{position:absolute;left:-150px;top:0;width:96px;text-align:right;font-size:${S.FS * 0.46}px;line-height:${S.BOX}px;color:${TH.lnOff};font-weight:400}
+.code{position:absolute;left:0;top:0;height:${S.BOX}px;line-height:${S.BOX}px;font-size:${S.FS}px;white-space:pre;
+  -webkit-box-reflect:below -30px linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.13));}
+.code i{display:inline-block;font-style:normal;line-height:0;text-shadow:0 1px 0 rgba(255,255,255,.9),0 16px 18px rgba(20,40,90,.17);opacity:0}
+.code .w{display:inline-block;line-height:0}
+.code .w.big{font-size:${KW_SCALE}em}
+.code .w.big i{text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 20px color-mix(in srgb,currentColor 42%,transparent),0 18px 22px rgba(20,40,90,.2)}
+.code i.c-comment{text-shadow:none;font-weight:400;font-style:${FONT.regularStyle}}
+.row.k-gap .code i.c-comment,.row.k-inst .code i.c-comment,.row.k-outro .code i.c-comment{color:#4a5a78;text-shadow:0 12px 14px rgba(20,40,90,.12)}
+.row.title .c-orange{text-shadow:0 0 18px color-mix(in srgb,currentColor 40%,transparent),0 16px 20px rgba(20,40,90,.18)}
+${colorCss}
+#ed-bar{position:absolute;left:-220px;top:0;width:3300px;height:${S.BOX + 28}px;
+  background:linear-gradient(90deg,rgba(10,92,255,.11),rgba(10,92,255,.06) 35%,rgba(10,92,255,.025));
+  border-top:1px solid rgba(10,92,255,.18);border-bottom:1px solid rgba(10,92,255,.18)}
+#ed-bar::before{content:"";position:absolute;left:176px;top:0;width:6px;height:100%;background:var(--acc)}
+#ed-barflash{position:absolute;left:0;top:-1px;width:100%;height:3px;background:var(--acc);box-shadow:0 0 16px var(--acc);opacity:0}
+#ed-uline{position:absolute;left:0;top:0;width:1px;height:5px;margin-top:-2.5px;transform-origin:0 50%;background:var(--acc);opacity:.92}
+#ed-streak{position:absolute;left:0;top:0;width:0;height:0}
+#ed-streak .core{position:absolute;left:-34px;top:-8px;width:68px;height:16px;border-radius:50%;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,#ffffff 0%,var(--acc) 38%,rgba(0,0,0,0) 100%)}
+#ed-streak .spill{position:absolute;left:-620px;top:6px;width:1240px;height:220px;
+  background:radial-gradient(ellipse 50% 100% at 50% 0%,var(--acc) 0%,rgba(0,0,0,0) 100%);opacity:.1}
+#ed-streak .halo{position:absolute;left:-220px;top:-120px;width:440px;height:170px;border-radius:50%;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--acc) 0%,rgba(0,0,0,0) 100%);opacity:.08}
+#ed-caret{position:absolute;left:0;top:0;width:7px;height:${S.FS * 0.98}px;background:var(--acc);border-radius:2px;
+  box-shadow:0 0 12px color-mix(in srgb,var(--acc) 55%,transparent);opacity:0}
+.pop{position:absolute;width:360px;padding:8px 0;background:rgba(255,255,255,.97);border:1px solid #d3dae6;border-radius:10px;
+  box-shadow:0 18px 40px rgba(20,40,90,.16);font-size:28px;font-weight:400;font-style:normal;color:#2a3550;opacity:0}
+.pi{position:relative;height:44px;line-height:44px;padding-left:62px;white-space:pre}
+.ico{position:absolute;left:16px;top:9px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:5px;font-size:18px;font-weight:700;color:#fff}
+.ico.fn{background:${PAL.pink}}.ico.pr{background:${PAL.blue}}
+.psel{position:absolute;left:4px;top:8px;width:352px;height:44px;border-radius:6px;background:rgba(10,92,255,.1);border:1px solid rgba(10,92,255,.35)}
+#ed-mini{position:absolute;left:${MINI_X}px;top:0;width:300px;height:1420px;opacity:0}
+#ed-minis{position:absolute;left:0;top:0;width:300px;height:1420px}
+.mb{position:absolute;height:9px;border-radius:5px;opacity:.62}
+#ed-mscan{position:absolute;left:-20px;top:0;width:340px;height:120px;background:linear-gradient(180deg,rgba(10,92,255,0),rgba(10,92,255,.14),rgba(10,92,255,0))}
+#term{position:absolute;left:-200px;width:2200px;height:560px;background:rgba(255,255,255,.9);border-top:2px solid #c9d3e2;box-shadow:0 -12px 40px rgba(20,40,90,.08);opacity:0;font-size:40px;font-weight:400;font-style:normal}
+.ttabs{height:84px;line-height:84px;padding-left:60px;font-size:26px;letter-spacing:.12em;color:#8792a6}
+.ttabs span{margin-right:56px}.ttabs .on{color:#1b2333;border-bottom:3px solid ${PAL.blue};padding-bottom:10px}
+.tline{height:80px;line-height:80px;padding-left:60px;color:#1b2333;white-space:pre;opacity:0}
+.tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(27,35,51,.08);margin-right:30px;overflow:hidden}
+#tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.blue},${PAL.cyan});transform-origin:0 50%}
+#ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 55%,rgba(140,155,180,.36) 100%)}
+#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:1520px}
+#fx-sweep i{position:absolute;inset:0;transform:skewX(-24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(10,92,255,.05) 38%,rgba(255,255,255,.55) 50%,rgba(10,92,255,.05) 62%,rgba(255,255,255,0))}
+#fx-ring{position:absolute;left:${S.PIVOT_X - 300}px;top:${S.PIVOT_Y + 20 - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid rgba(10,92,255,.85);
+  box-shadow:0 0 30px rgba(10,92,255,.45),inset 0 0 30px rgba(10,92,255,.3);opacity:0}
+#fx-flare{position:absolute;left:-340px;top:${S.PIVOT_Y + 20 - 45}px;width:2600px;height:90px;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.95) 0%,rgba(10,92,255,.5) 7%,rgba(10,92,255,.12) 30%,rgba(0,0,0,0) 70%)}
+#fx-edge{position:absolute;inset:0;opacity:0}
+#fx-edge-i{position:absolute;inset:0;--lc:${PAL.blue};opacity:.28;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 50%,var(--lc) 150%)}
+#fx-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 42% 52%,rgba(255,255,255,.98) 0%,rgba(244,248,255,.9) 45%,rgba(225,236,252,.6) 80%,rgba(255,255,255,.3) 100%)}
+#fx-rim{position:absolute;inset:0;opacity:0;--rc:${PAL.blue}}
+#fx-rim .rb,#fx-rim .rl{position:absolute;inset:0;overflow:hidden}
+#fx-rim .rb{opacity:.45;-webkit-mask-image:linear-gradient(to right,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000);
+  mask-image:linear-gradient(to right,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000),linear-gradient(to bottom,#000,rgba(0,0,0,0) ${RIM?.band ?? 140}px,rgba(0,0,0,0) calc(100% - ${RIM?.band ?? 140}px),#000)}
+#fx-rim .rf{position:absolute;inset:0;background:var(--rc);opacity:.2}
+#fx-rim .rl{padding:6px;box-sizing:border-box;opacity:1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#fx-rim .rim-spin{position:absolute;left:-240px;top:-660px;width:2400px;height:2400px;
+  background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--rc) 66deg,#ffffff 78deg,rgba(0,0,0,0) 82deg,rgba(0,0,0,0) 180deg,${PAL.pink} 246deg,#ffffff 258deg,rgba(0,0,0,0) 262deg)}
+#fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--rc) 45%,transparent) 0%,rgba(0,0,0,0) 100%)}
+#ed-fade{position:absolute;inset:0;background:#f5f7fa}
+` : `#root{position:absolute;inset:0;overflow:hidden;font-family:"${FONT.family}",monospace;font-weight:700;font-variant-ligatures:none}
 #ed-stage{position:absolute;inset:0;perspective:1700px;perspective-origin:${S.PIVOT_X}px ${S.PIVOT_Y - 60}px}
 #ed-punch{position:absolute;left:${S.PIVOT_X}px;top:${S.PIVOT_Y}px;width:0;height:0;transform-style:preserve-3d}
 #ed-cam{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
@@ -625,14 +728,18 @@ ${colorCss}
 #fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 0%,var(--rc) 18%,rgba(0,0,0,0) 100%)}
 #ed-fade{position:absolute;inset:0;background:#000}
-</style>
+`;
+const editorHtml = `<template>
+<style>
+${fontFace}
+${EDITOR_CSS}</style>
 <div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
   <div id="ed-stage">
     <div id="ed-punch"><div id="ed-cam"><div id="ed-rig">
       <div id="ed-paper">
         <div id="ed-mini"><div id="ed-minis">${minimapBars}</div><div id="ed-mscan"></div></div>
-        <div id="ed-bar"><div id="ed-barflash"></div></div>
-${rows.map(rowHtml).join("\n")}
+${CERAH ? `        <div id="ed-grid" data-layout-ignore></div>\n` : ""}        <div id="ed-bar"><div id="ed-barflash"></div></div>
+${CERAH ? `        <div id="ed-uline" data-layout-ignore></div>\n` : ""}${rows.map(rowHtml).join("\n")}
         <div id="ed-streak"><div class="spill"></div><div class="halo"></div><div class="core"></div></div>
         <div id="ed-caret"></div>
 ${popupHtml}
@@ -687,10 +794,10 @@ const bar = q("#ed-bar");
 for (const r of P.rows) {
   const el = q("#r" + r.n), ln = q("#r" + r.n + "n");
   tl.fromTo(el, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, r.act);
-  tl.set(ln, { color: "#a9b8de" }, r.act);
+  tl.set(ln, { color: P.th.lnOn }, r.act);
   tl.set(paper, { "--acc": r.acc }, r.act);
-  tl.to(bar, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
-  tl.set(ln, { color: "#46506b" }, r.prevAt);
+  tl.to(bar, { y: r.y + P.th.barDy, duration: 0.55, ease: "power3.inOut" }, r.act);
+  tl.set(ln, { color: P.th.lnOff }, r.prevAt);
   tl.set(el, { filter: "blur(0px)" }, r.act);
   tl.to(el, { opacity: r.type === "lyric" ? 0.42 : 0.3, filter: "blur(1.2px)", duration: 0.4 }, r.prevAt);
   tl.to(el, { opacity: 0.1, filter: "blur(3.5px)", duration: 0.5 }, r.oldAt);
@@ -712,7 +819,16 @@ for (const [t, x, y] of P.caret) tl.set(caret, { x: x + 3, y: y + S.BASE - S.FS 
 for (const [t, o] of P.blink) tl.set(caret, { opacity: o }, t);
 const streak = q("#ed-streak");
 for (const [t, d, x] of P.streak) tl.to(streak, { x: x, duration: d, ease: "none" }, t);
-for (const r of P.rows) tl.to(streak, { y: r.y + S.BASE + 4, duration: 0.55, ease: "power3.inOut" }, r.act);
+for (const r of P.rows) tl.to(streak, { y: r.y + P.th.streakDy, duration: 0.55, ease: "power3.inOut" }, r.act);
+if (P.th.cerah) { // light theme: the underline is drawn under the words as they are sung; the editor grid follows the line
+  const ul = q("#ed-uline"), grid = q("#ed-grid");
+  for (const [t, d, x] of P.streak) tl.to(ul, { scaleX: Math.max(1, x), duration: d, ease: "none" }, t);
+  for (const r of P.rows) {
+    tl.to(ul, { y: r.y + P.th.streakDy, duration: 0.55, ease: "power3.inOut" }, r.act);
+    tl.to(grid, { y: r.y - 5 * S.LH, duration: 0.55, ease: "power3.inOut" }, r.act);
+  }
+  tl.to(ul, { opacity: 0, duration: 0.6 }, P.termAt);
+}
 
 // chorus: beat punches, bar flash, keyword breathing
 for (const t of P.punches) {
@@ -721,7 +837,7 @@ for (const t of P.punches) {
   tl.to(punch, { scale: 1, duration: drop ? 1.1 : 0.5, ease: "power2.out" }, t);
   tl.fromTo("#ed-barflash", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, t - 0.03);
 }
-for (const t of P.halfBeats) tl.fromTo("#ed-streak .halo", { opacity: 0.6 }, { opacity: 0.32, duration: 0.35, ease: "power1.out", immediateRender: false }, t - 0.03);
+for (const t of P.halfBeats) tl.fromTo("#ed-streak .halo", { opacity: P.th.halo[0] }, { opacity: P.th.halo[1], duration: 0.35, ease: "power1.out", immediateRender: false }, t - 0.03);
 for (const [id, ts] of P.kwPulse) {
   const w = q("#" + id);
   for (const t of ts) { tl.set(w, { scale: 1.1, transformOrigin: "50% 60%" }, t - 0.03); tl.to(w, { scale: 1, duration: 0.45, ease: "power2.out" }, t); }
@@ -824,7 +940,22 @@ const BOK = [ // [layer, drift x, drift y, twinkle period, opacity]
 ];
 // ambient lighting outside the chorus: a few beams sweep slowly (4 bars), pump gently on strong
 // downbeats; the top wash takes the colour of each verse line. Chorus windows take over from this.
-const AMB = LIGHTS?.ambient ?? 0.32;
+// background look per theme: dark room with bokeh, or a bright studio with out-of-focus code
+// (make_codebg.py) that turns steel-grey in the chorus so the stage lights read on it
+const BGT = CERAH ? {
+  base: "linear-gradient(180deg,#fbfcfe 0%,#f1f4f8 55%,#e5eaf1 100%)",
+  g: ["rgba(10,92,255,.11)", "rgba(0,147,184,.09)", "rgba(232,89,12,.08)", "rgba(11,143,134,.09)"],
+  blend: "normal", washI: [0.3, 0.16], img: (n, v) => `assets/codebg/code-${n}-${v}.png`, breath: [0.9, 1],
+  flash: "radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.95) 0%,rgba(240,246,255,.6) 45%,rgba(255,255,255,0) 80%)",
+  lv: { 0: [1, 0.8, 0.15, 0.5], 1: [1, 0.4, 0.9, 0.8], 2: [0.5, 0.3, 1, 0.6] }, tint: 0.92, amb: 0.22,
+} : {
+  base: "radial-gradient(ellipse at 42% 46%,#131b33 0%,#0a0f1f 45%,#04060c 100%)",
+  g: ["rgba(60,130,255,.30)", "rgba(40,210,230,.20)", "rgba(255,80,160,.22)", "rgba(160,110,255,.26)"],
+  blend: "screen", washI: [0.72, 0.42], img: (n, v) => `assets/bokeh/bokeh-${n}-${v}.png`, breath: [0.82, 1],
+  flash: "radial-gradient(ellipse at 50% 40%,rgba(200,225,255,.85) 0%,rgba(110,160,255,.35) 40%,rgba(0,0,0,0) 75%)",
+  lv: { 0: [1, 1, 0, 0.25], 1: [1, 0.4, 0.9, 0.8], 2: [0.5, 0.3, 0.4, 1] }, tint: 0, amb: 0.32,
+};
+const AMB = LIGHTS?.ambient ?? BGT.amb;
 const nearChorus = (t, pad = 1.6) => fx.wins.some(([a, , e]) => t > a - pad && t < e + pad);
 const ambMoves = [], ambPulse = [], ambWash = [];
 if (LIGHTS) {
@@ -836,7 +967,7 @@ if (LIGHTS) {
   });
   for (const r of lyricRows) if (r.kind !== "chorus") ambWash.push([r3(r.act), PAL[r.acc]]);
 }
-const bgP = { DUR, moods, punches, BOK, AMB, ambMoves, ambPulse, ambWash, termAt, par: parallax,
+const bgP = { DUR, moods, punches, BOK, AMB, ambMoves, ambPulse, ambWash, termAt, par: parallax, lv: BGT.lv, washI: BGT.washI, breath: BGT.breath, tint: BGT.tint,
   fx: { ...fx, cues: undefined, sweeps: undefined, shake: fx.shake.map(([t, x, y, r]) => [t, r3(x * 0.45), r3(y * 0.45), r3(r * 0.45)]),
     BEAMS: BEAMS.map((b) => ({ open: b.open, closed: b.closed })), LZ } };
 const beamHtml = BEAMS.map((b, i) => `      <div class="beam" id="bm${i}" style="left:${b.x}px;top:${b.y}px"><div class="ba" style="background-image:url(assets/lights/beam-${b.c[0]}.png)"></div><div class="bb" style="background-image:url(assets/lights/beam-${b.c[1]}.png)"></div></div>`).join("\n");
@@ -847,31 +978,32 @@ const laserHtml = LZ.map((_, i) => {
 const bgHtml = `<template>
 <style>
 #root{position:absolute;inset:0;overflow:hidden}
-#bg-base{position:absolute;inset:0;background:radial-gradient(ellipse at 42% 46%,#131b33 0%,#0a0f1f 45%,#04060c 100%)}
+#bg-base{position:absolute;inset:0;background:${BGT.base}}${BGT.tint ? `
+#bg-tint{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,#b9c4d2 0%,#d0d8e3 50%,#e3e8ef 100%)}` : ""}
 .glow{position:absolute;border-radius:50%;opacity:0}
-#bg-g1{left:120px;top:80px;width:1100px;height:900px;background:radial-gradient(circle,rgba(60,130,255,.30),rgba(0,0,0,0) 65%)}
-#bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,rgba(40,210,230,.20),rgba(0,0,0,0) 65%)}
-#bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
-#bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
+#bg-g1{left:120px;top:80px;width:1100px;height:900px;background:radial-gradient(circle,${BGT.g[0]},rgba(0,0,0,0) 65%)}
+#bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,${BGT.g[1]},rgba(0,0,0,0) 65%)}
+#bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,${BGT.g[2]},rgba(0,0,0,0) 65%)}
+#bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,${BGT.g[3]},rgba(0,0,0,0) 65%)}
 #bg-shake{position:absolute;inset:0}
 #bg-bok{position:absolute;inset:0}
 #bg-wash{position:absolute;inset:0;opacity:0;--wc:${PAL.blue}}
-#bg-wash-i{position:absolute;left:-220px;top:-300px;width:2360px;height:1150px;opacity:.42;background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
-#bg-lights{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
+#bg-wash-i{position:absolute;left:-220px;top:-300px;width:2360px;height:1150px;opacity:${BGT.washI[1]};background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
+#bg-lights{position:absolute;inset:0;opacity:0;mix-blend-mode:${BGT.blend}}
 #bg-beams{position:absolute;inset:0;opacity:.55}
 .beam{position:absolute;width:1200px;height:1600px;margin-left:-600px;transform-origin:600px 0}
 .beam .ba,.beam .bb{position:absolute;left:0;top:0;width:1200px;height:1600px;background-size:100% 100%}
 .beam .bb{opacity:0}
 #bg-lasers{position:absolute;inset:0;opacity:0}
 .lz{position:absolute;left:960px;top:-30px;width:4px;height:2000px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
-#bg-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 40%,rgba(200,225,255,.85) 0%,rgba(110,160,255,.35) 40%,rgba(0,0,0,0) 75%)}
+#bg-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:${BGT.flash}}
 .bz{position:absolute;inset:0;transform-origin:50% 50%}
 .bl,.bx{position:absolute;left:0;top:0;width:0;height:0}
 .by{position:absolute;left:-460px;top:-340px;width:2920px}
 .bt{position:absolute;inset:0;background-size:2300px 1400px;background-repeat:repeat}
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
-  <div id="bg-base" data-layout-ignore></div>
+  <div id="bg-base" data-layout-ignore></div>${BGT.tint ? `\n  <div id="bg-tint" data-layout-ignore></div>` : ""}
   <div id="bg-shake" data-layout-ignore>
   <div class="glow" id="bg-g1"></div><div class="glow" id="bg-g2"></div><div class="glow" id="bg-g3"></div><div class="glow" id="bg-g4"></div>
   <div id="bg-wash" data-layout-ignore><div id="bg-wash-i" data-layout-ignore></div></div>
@@ -884,7 +1016,7 @@ ${laserHtml}
     </div>
   </div>
   <div id="bg-bok">
-${BOK.map(([n]) => `    <div class="bz" id="bz-${n}"><div class="bl" id="bl-${n}"><div class="bx" id="bx-${n}"><div class="by" id="by-${n}" style="height:${parallax[n].h}px"><div class="bt" id="bk-${n}-a" style="background-image:url(assets/bokeh/bokeh-${n}-a.png)"></div><div class="bt" id="bk-${n}-b" style="background-image:url(assets/bokeh/bokeh-${n}-b.png)"></div></div></div></div></div>`).join("\n")}
+${BOK.map(([n]) => `    <div class="bz" id="bz-${n}"><div class="bl" id="bl-${n}"><div class="bx" id="bx-${n}"><div class="by" id="by-${n}" style="height:${parallax[n].h}px"><div class="bt" id="bk-${n}-a" style="background-image:url(${BGT.img(n, "a")})"></div><div class="bt" id="bk-${n}-b" style="background-image:url(${BGT.img(n, "b")})"></div></div></div></div></div>`).join("\n")}
   </div>
   <div id="bg-flash" data-layout-ignore></div>
   </div>
@@ -915,14 +1047,14 @@ g.forEach((id, i) => {
   for (let t = 0, k = 0; t < P.DUR; t += 9, k++) tl.to(id, { x: ((k + i) % 2 ? 1 : -1) * (60 + i * 20), y: ((k + i) % 3 - 1) * 50, duration: 9, ease: "sine.inOut" }, t);
 });
 // moods: 0 cool (blue/cyan), 1 chorus (blue/pink/violet), 2 bridge (violet)
-const lv = { 0: [1, 1, 0, 0.25], 1: [1, 0.4, 0.9, 0.8], 2: [0.5, 0.3, 0.4, 1] };
+const lv = P.lv;
 tl.to(g[0], { opacity: 0.8, duration: 6 }, 0.5); tl.to(g[1], { opacity: 0.6, duration: 6 }, 0.5);
 for (const [t, m] of P.moods) g.forEach((id, i) => tl.to(id, { opacity: lv[m][i], duration: 2.2, ease: "sine.inOut" }, t));
 // chorus downbeats: the light field breathes
-tl.set("#bg-bok", { opacity: 0.82, transformOrigin: "50% 50%" }, 0);
+tl.set("#bg-bok", { opacity: P.breath[0], transformOrigin: "50% 50%" }, 0);
 for (const t of P.punches) {
-  tl.set("#bg-bok", { scale: 1.035, opacity: 1 }, t - 0.03);
-  tl.to("#bg-bok", { scale: 1, opacity: 0.82, duration: 0.6, ease: "power2.out" }, t);
+  tl.set("#bg-bok", { scale: 1.035, opacity: P.breath[1] }, t - 0.03);
+  tl.to("#bg-bok", { scale: 1, opacity: P.breath[0], duration: 0.6, ease: "power2.out" }, t);
 }
 // chorus: stage lights (beams + lasers + colour wash + flashes behind the text) and camera shake
 const F = P.fx;
@@ -946,6 +1078,10 @@ for (const [a, drop, end] of F.wins) {
   tl.to("#bg-lights", { opacity: P.AMB, duration: 1.6, ease: "sine.inOut" }, end);
   tl.to("#bg-wash", { opacity: 1, duration: drop - a + 0.3, ease: "power1.in" }, a);
   tl.to("#bg-wash", { opacity: 0.55, duration: 1.6, ease: "sine.inOut" }, end);
+  if (P.tint) { // light theme: the studio dims to steel grey for the chorus, so the beams read
+    tl.to("#bg-tint", { opacity: P.tint, duration: drop - a, ease: "power1.in" }, a);
+    tl.to("#bg-tint", { opacity: 0, duration: 1.8, ease: "sine.inOut" }, end);
+  }
   tl.fromTo("#bg-flash", { opacity: 0.9 }, { opacity: 0, duration: 1.0, ease: "power2.out", immediateRender: false }, drop);
   F.BEAMS.forEach((b, i) => tl.to("#bm" + i, { rotation: b.open[0], duration: 1.4, ease: "sine.inOut" }, end));
 }
@@ -954,7 +1090,7 @@ for (const [t, dur, spread, off] of F.laserMoves) F.LZ.forEach((phi, i) => tl.to
 for (const [t, k] of F.colour) tl.to("#bg-beams .bb", { opacity: k, duration: 0.35, ease: "power1.inOut" }, t);
 for (const [t, c] of F.wash) {
   tl.to("#bg-wash", { "--wc": c, duration: 0.3, ease: "power1.out" }, t - 0.02);
-  tl.fromTo("#bg-wash-i", { opacity: 0.72 }, { opacity: 0.42, duration: 1.2, ease: "power2.out", immediateRender: false }, t - 0.02);
+  tl.fromTo("#bg-wash-i", { opacity: P.washI[0] }, { opacity: P.washI[1], duration: 1.2, ease: "power2.out", immediateRender: false }, t - 0.02);
 }
 for (const [t, v, d] of F.beam) tl.fromTo("#bg-beams", { opacity: v }, { opacity: 0.55, duration: d, ease: "power2.out", immediateRender: false }, t - 0.01);
 for (const [t, v, d] of F.laser) tl.fromTo("#bg-lasers", { opacity: v }, { opacity: 0.1, duration: d, ease: "power2.out", immediateRender: false }, t - 0.01);
@@ -983,7 +1119,7 @@ const indexHtml = `<!doctype html>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
-      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #05070e; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: ${CERAH ? "#f5f7fa" : "#05070e"}; }
     </style>
   </head>
   <body>

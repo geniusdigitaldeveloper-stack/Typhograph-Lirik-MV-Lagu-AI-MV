@@ -23,6 +23,10 @@ Whisper lebih awal 0.3–2.3 s pada kata seperti *seluruh, bahagia, sepanjang, s
 4. `build_timing.py` → `timing.json` + `SEMAK-TIMING.md`:
    - **SEMAK**: perkataan skor < 0.45 (dengar sekali), atau baris tanpa onset vokal jelas.
    - **INFO**: nota akhir dipegang (`Lnn=saat`, anggaran dari tenaga vokal).
+   - `a-b=Nama` (cth. `"21-24=Verse 3"`): tetapkan bahagian rangkap yang lembaran lirik biarkan
+     terbuka. Untuk tahu melodi mana, bandingkan kontur pic (librosa pyin, 60 titik/baris) antara
+     rangkap: beza median < ~2.5 semiton = melodi sama. "Di Ambang Rindu": rangkap "Bunga yang
+     gugur…" (selepas instrumental, bawah `(Chorus)`) = melodi verse (3.4 vs 6.8 ke chorus).
 5. Tunjuk jadual kepada pengguna sebelum membina visual; terima pembetulan masa secara manual
    dengan mengedit `timing.json` (medan `words[].start`).
 

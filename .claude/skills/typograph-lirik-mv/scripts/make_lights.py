@@ -6,8 +6,9 @@ apex, coloured body, wide faint haze, a little smoke texture along its length. T
 each image at 2x (1200x1600) and rotates it around the apex, with mix-blend-mode: screen, so
 sweeping beams cost one image each instead of stacks of CSS gradients and filters.
 
-Usage: python3 -I make_lights.py <out_dir>
+Usage: python3 -I make_lights.py <out_dir> [name=#hex,name=#hex ...]
 Writes beam-blue.png, beam-pink.png, beam-purple.png, beam-cyan.png, beam-white.png
+(plus any extra colours given, e.g. gold=#ffc65c,coral=#ff7a59 for the "cerah" theme)
 """
 import sys
 
@@ -17,6 +18,8 @@ from PIL import Image
 OUT = sys.argv[1]
 W, H = 600, 800  # shown at 2x
 COLS = {"blue": "#4fb8ff", "pink": "#ff5fa2", "purple": "#b78cff", "cyan": "#45e3f2", "white": "#dfeaff"}
+if len(sys.argv) > 2:
+    COLS.update(dict(kv.split("=") for kv in sys.argv[2].split(",") if "=" in kv))
 
 
 def hex2rgb(h):
