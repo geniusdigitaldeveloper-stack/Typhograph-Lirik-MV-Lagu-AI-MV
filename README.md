@@ -7,3 +7,5 @@ condong 3D (warna syntax, kursor, bar kaca bercahaya, pantulan, bokeh), dibina d
 - Skill Claude Code: [`.claude/skills/typograph-lirik-mv/`](.claude/skills/typograph-lirik-mv/SKILL.md)
   — sebut "Typograph" atau "Tipografi" untuk guna gaya ini.
 - Projek: [`projects/kau-milik-hatiku/`](projects/kau-milik-hatiku/README.md)
+- Projek: [`projects/friendly-match-camar/`](projects/friendly-match-camar/README.md) — poster
+  "Friendly Match" (Budak Camar vs Warden Camar) dihidupkan jadi video 30 s dengan muzik epic battle.

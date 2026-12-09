@@ -1,0 +1,443 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;background:#02040a}
+#pm-cam,#pm-hand,#pm-shake,#pm-world{position:absolute;left:0;top:0;width:1080px;height:1350px}
+#pm-cam{transform-origin:0 0}
+#pm-hand,#pm-shake{transform-origin:540px 675px}
+.ly,.halo,.letter,.sweep,.ring,.bp,.em,.fog,.gl,.flare{position:absolute;display:block}
+.halo{mix-blend-mode:screen;opacity:0}
+.letter{background-image:url(assets/layers/friendly.png);background-size:100% 100%;opacity:0}
+.sweep{mix-blend-mode:screen;overflow:hidden;-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:0}
+.sb{position:absolute;left:0;top:-20%;width:38%;height:140%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95) 50%,rgba(255,255,255,0))}
+.ring,.bp,.em,.gl{background-size:100% 100%;opacity:0;mix-blend-mode:screen}
+.fog{background-size:100% 100%;opacity:.0;mix-blend-mode:screen}
+.flare{width:1400px;height:120px;background:url(assets/fx/flare.png) center/100% 100%;mix-blend-mode:screen;opacity:0}
+.bolts{position:absolute;left:0;top:0;width:1080px;height:1350px;mix-blend-mode:screen;overflow:visible}
+.full{position:absolute;left:0;top:0;width:1080px;height:1350px}
+#pm-shade{background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(2,4,12,.55) 40%,rgba(2,4,12,.8) 75%,rgba(2,4,12,.7) 100%)}
+#pm-dim{opacity:0}
+.flash{opacity:0;mix-blend-mode:screen}
+.streak{position:absolute;left:0;top:-200px;width:260px;height:1750px;opacity:0;mix-blend-mode:screen}
+.rim{position:absolute;top:0;width:90px;height:1350px;opacity:.35;mix-blend-mode:screen}
+#pm-vig{background:radial-gradient(ellipse 75% 68% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+</style>
+
+<div id="root" data-composition-id="poster" data-width="1080" data-height="1350" data-layout-allow-overflow data-layout-allow-overlap>
+ <div id="pm-cam" data-layout-ignore><div id="pm-hand" data-layout-ignore><div id="pm-shake" data-layout-ignore>
+  <div id="pm-world" data-layout-ignore>
+   <img id="pm-plate" class="ly" src="assets/layers/plate.jpg" alt="" style="left:0;top:0;width:1080px;height:1350px;z-index:0">
+   <div id="pm-shade" class="full" style="z-index:1"></div>
+   <div id="pm-fogb" class="fog" style="left:-260px;top:520px;width:1400px;height:700px;z-index:2;background-image:url(assets/fx/fog-b.png)"></div>
+   <div id="pm-fogr" class="fog" style="left:-60px;top:560px;width:1400px;height:700px;z-index:2;background-image:url(assets/fx/fog-r.png)"></div>
+   <div id="pm-gb" class="gl" style="left:-120px;top:300px;width:700px;height:700px;z-index:3;background-image:url(assets/fx/glow-b.png)"></div>
+   <div id="pm-go" class="gl" style="left:520px;top:300px;width:700px;height:700px;z-index:3;background-image:url(assets/fx/glow-o.png)"></div>
+   <img id="pm-hero_blue" class="ly" src="assets/layers/hero_blue.png" alt="" style="left:52px;top:427px;width:445px;height:396px;z-index:20">
+   <img id="pm-hero_red" class="ly" src="assets/layers/hero_red.png" alt="" style="left:603px;top:440px;width:477px;height:383px;z-index:20">
+   <img id="pm-logo_blue-halo" class="halo" src="assets/fx/logo_blue-halo.png" alt="" style="left:-25px;top:189px;width:311px;height:422px;z-index:29"><img id="pm-logo_blue" class="ly" src="assets/layers/logo_blue.png" alt="" style="left:35px;top:249px;width:191px;height:302px;z-index:30">
+   <img id="pm-logo_red-halo" class="halo" src="assets/fx/logo_red-halo.png" alt="" style="left:799px;top:186px;width:322px;height:424px;z-index:29"><img id="pm-logo_red" class="ly" src="assets/layers/logo_red.png" alt="" style="left:859px;top:246px;width:202px;height:304px;z-index:30">
+   <svg id="pm-bolts-back" class="bolts" viewBox="0 0 1080 1350" style="z-index:35"><g id="pm-b-seam0" opacity="0"></g><g id="pm-b-seam1" opacity="0"></g><g id="pm-b-seam2" opacity="0"></g><g id="pm-b-blue0" opacity="0"></g><g id="pm-b-blue1" opacity="0"></g><g id="pm-b-blue2" opacity="0"></g></svg>
+   <img id="pm-players_blue" class="ly" src="assets/layers/players_blue.png" alt="" style="left:0px;top:586px;width:476px;height:426px;z-index:40">
+   <img id="pm-players_red" class="ly" src="assets/layers/players_red.png" alt="" style="left:597px;top:596px;width:483px;height:416px;z-index:40">
+   <img id="pm-vs-halo" class="halo" src="assets/fx/vs-halo.png" alt="" style="left:369px;top:507px;width:349px;height:374px;z-index:49"><img id="pm-vs" class="ly" src="assets/layers/vs.png" alt="" style="left:429px;top:567px;width:229px;height:254px;z-index:50">
+   <svg id="pm-bolts-vs" class="bolts" viewBox="0 0 1080 1350" style="z-index:52"><g id="pm-b-vs0" opacity="0"></g><g id="pm-b-vs1" opacity="0"></g><g id="pm-b-vs2" opacity="0"></g><g id="pm-b-vs3" opacity="0"></g></svg>
+   <img id="pm-logo_mlbb-halo" class="halo" src="assets/fx/logo_mlbb-halo.png" alt="" style="left:266px;top:-32px;width:527px;height:262px;z-index:69"><img id="pm-logo_mlbb" class="ly" src="assets/layers/logo_mlbb.png" alt="" style="left:326px;top:28px;width:407px;height:142px;z-index:70">
+   <img id="pm-tag_top" class="ly" src="assets/layers/tag_top.png" alt="" style="left:248px;top:173px;width:592px;height:69px;z-index:70">
+   <img id="pm-friendly-halo" class="halo" src="assets/fx/friendly-halo.png" alt="" style="left:196px;top:156px;width:735px;height:284px;z-index:59">
+   <div id="pm-fl0" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(-360.64px 0px, 112.36px 0px, 73px 164px, -400px 164px);transform-origin:56.2px 82px"></div>
+<div id="pm-fl1" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(112.36px 0px, 196.36px 0px, 157px 164px, 73px 164px);transform-origin:134.7px 82px"></div>
+<div id="pm-fl2" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(196.36px 0px, 230.36px 0px, 191px 164px, 157px 164px);transform-origin:193.7px 82px"></div>
+<div id="pm-fl3" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(230.36px 0px, 306.36px 0px, 267px 164px, 191px 164px);transform-origin:248.7px 82px"></div>
+<div id="pm-fl4" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(306.36px 0px, 391.36px 0px, 352px 164px, 267px 164px);transform-origin:329.2px 82px"></div>
+<div id="pm-fl5" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(391.36px 0px, 474.36px 0px, 435px 164px, 352px 164px);transform-origin:413.2px 82px"></div>
+<div id="pm-fl6" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(474.36px 0px, 521.36px 0px, 482px 164px, 435px 164px);transform-origin:478.2px 82px"></div>
+<div id="pm-fl7" class="letter" style="left:256px;top:216px;width:615px;height:164px;z-index:60;clip-path:polygon(521.36px 0px, 1054.36px 0px, 1015px 164px, 482px 164px);transform-origin:553.2px 82px"></div>
+
+   <img id="pm-match-halo" class="halo" src="assets/fx/match-halo.png" alt="" style="left:253px;top:272px;width:647px;height:305px;z-index:59"><img id="pm-match" class="ly" src="assets/layers/match.png" alt="" style="left:313px;top:332px;width:527px;height:185px;z-index:60">
+   <img id="pm-banner-halo" class="halo" src="assets/fx/banner-halo.png" alt="" style="left:67px;top:910px;width:930px;height:279px;z-index:59"><img id="pm-banner" class="ly" src="assets/layers/banner.png" alt="" style="left:127px;top:970px;width:810px;height:159px;z-index:60">
+   <img id="pm-jam" class="ly" src="assets/layers/jam.png" alt="" style="left:320px;top:1103px;width:447px;height:57px;z-index:70">
+   <img id="pm-tag_bottom" class="ly" src="assets/layers/tag_bottom.png" alt="" style="left:233px;top:1174px;width:606px;height:16px;z-index:70">
+   <img id="pm-lane0-halo" class="halo" src="assets/fx/lane0-halo.png" alt="" style="left:253px;top:1179px;width:133px;height:123px;z-index:69"><img id="pm-lane0" class="ly" src="assets/layers/lane0.png" alt="" style="left:283px;top:1209px;width:73px;height:63px;z-index:70">
+   <img id="pm-lane1-halo" class="halo" src="assets/fx/lane1-halo.png" alt="" style="left:372px;top:1180px;width:123px;height:122px;z-index:69"><img id="pm-lane1" class="ly" src="assets/layers/lane1.png" alt="" style="left:402px;top:1210px;width:63px;height:62px;z-index:70">
+   <img id="pm-lane2-halo" class="halo" src="assets/fx/lane2-halo.png" alt="" style="left:488px;top:1180px;width:102px;height:132px;z-index:69"><img id="pm-lane2" class="ly" src="assets/layers/lane2.png" alt="" style="left:518px;top:1210px;width:42px;height:72px;z-index:70">
+   <img id="pm-lane3-halo" class="halo" src="assets/fx/lane3-halo.png" alt="" style="left:591px;top:1180px;width:112px;height:122px;z-index:69"><img id="pm-lane3" class="ly" src="assets/layers/lane3.png" alt="" style="left:621px;top:1210px;width:52px;height:62px;z-index:70">
+   <img id="pm-lane4-halo" class="halo" src="assets/fx/lane4-halo.png" alt="" style="left:703px;top:1180px;width:99px;height:122px;z-index:69"><img id="pm-lane4" class="ly" src="assets/layers/lane4.png" alt="" style="left:733px;top:1210px;width:39px;height:62px;z-index:70">
+   <img id="pm-footer" class="ly" src="assets/layers/footer.png" alt="" style="left:294px;top:1305px;width:494px;height:17px;z-index:70">
+   <img id="pm-poster" class="ly" src="assets/layers/poster.jpg" alt="" style="left:0;top:0;width:1080px;height:1350px;z-index:80">
+   <div id="pm-sw-mlbb" class="sweep" style="left:326px;top:28px;width:407px;height:142px;z-index:85;-webkit-mask-image:url(assets/layers/logo_mlbb.png);mask-image:url(assets/layers/logo_mlbb.png)"><div id="pm-sb-mlbb" class="sb"></div></div><div id="pm-sw-fr" class="sweep" style="left:256px;top:216px;width:615px;height:164px;z-index:85;-webkit-mask-image:url(assets/layers/friendly.png);mask-image:url(assets/layers/friendly.png)"><div id="pm-sb-fr" class="sb"></div></div><div id="pm-sw-mt" class="sweep" style="left:313px;top:332px;width:527px;height:185px;z-index:85;-webkit-mask-image:url(assets/layers/match.png);mask-image:url(assets/layers/match.png)"><div id="pm-sb-mt" class="sb"></div></div>
+   <div id="pm-sw-lb" class="sweep" style="left:35px;top:249px;width:191px;height:302px;z-index:85;-webkit-mask-image:url(assets/layers/logo_blue.png);mask-image:url(assets/layers/logo_blue.png)"><div id="pm-sb-lb" class="sb"></div></div><div id="pm-sw-lr" class="sweep" style="left:859px;top:246px;width:202px;height:304px;z-index:85;-webkit-mask-image:url(assets/layers/logo_red.png);mask-image:url(assets/layers/logo_red.png)"><div id="pm-sb-lr" class="sb"></div></div><div id="pm-sw-vs" class="sweep" style="left:429px;top:567px;width:229px;height:254px;z-index:85;-webkit-mask-image:url(assets/layers/vs.png);mask-image:url(assets/layers/vs.png)"><div id="pm-sb-vs" class="sb"></div></div>
+   <div id="pm-sw-ban" class="sweep" style="left:127px;top:970px;width:810px;height:159px;z-index:85;-webkit-mask-image:url(assets/layers/banner.png);mask-image:url(assets/layers/banner.png)"><div id="pm-sb-ban" class="sb"></div></div><div id="pm-sw-jam" class="sweep" style="left:320px;top:1103px;width:447px;height:57px;z-index:85;-webkit-mask-image:url(assets/layers/jam.png);mask-image:url(assets/layers/jam.png)"><div id="pm-sb-jam" class="sb"></div></div>
+   <div id="pm-ring-mlbb" class="ring" style="left:349.5px;top:-81px;width:360px;height:360px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div>
+   <div id="pm-ring-m1" class="ring" style="left:316.5px;top:164.5px;width:520px;height:520px;z-index:90;background-image:url(assets/fx/ring-o.png)"></div><div id="pm-ring-m2" class="ring" style="left:316.5px;top:164.5px;width:520px;height:520px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div>
+   <div id="pm-ring-lb" class="ring" style="left:-79.5px;top:190px;width:420px;height:420px;z-index:90;background-image:url(assets/fx/ring-b.png)"></div><div id="pm-ring-lr" class="ring" style="left:750px;top:188px;width:420px;height:420px;z-index:90;background-image:url(assets/fx/ring-o.png)"></div>
+   <div id="pm-ring-v1" class="ring" style="left:263.5px;top:414px;width:560px;height:560px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div><div id="pm-ring-v2" class="ring" style="left:263.5px;top:414px;width:560px;height:560px;z-index:90;background-image:url(assets/fx/ring-o.png)"></div><div id="pm-ring-v3" class="ring" style="left:263.5px;top:414px;width:560px;height:560px;z-index:90;background-image:url(assets/fx/ring-b.png)"></div>
+   <div id="pm-ring-ban" class="ring" style="left:182px;top:699.5px;width:700px;height:700px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div>
+   <div id="pm-ring-l0" class="ring" style="left:234.5px;top:1155.5px;width:170px;height:170px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div><div id="pm-ring-l1" class="ring" style="left:348.5px;top:1156px;width:170px;height:170px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div><div id="pm-ring-l2" class="ring" style="left:454px;top:1161px;width:170px;height:170px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div><div id="pm-ring-l3" class="ring" style="left:562px;top:1156px;width:170px;height:170px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div><div id="pm-ring-l4" class="ring" style="left:667.5px;top:1156px;width:170px;height:170px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div>
+   <div id="pm-ring-fin" class="ring" style="left:90px;top:-30px;width:900px;height:900px;z-index:90;background-image:url(assets/fx/ring-w.png)"></div>
+   <div id="pm-p-match0" class="bp" style="left:567px;top:415px;width:19px;height:19px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match1" class="bp" style="left:568px;top:416px;width:17px;height:17px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match2" class="bp" style="left:566px;top:414px;width:21px;height:21px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match3" class="bp" style="left:570px;top:418px;width:12px;height:12px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match4" class="bp" style="left:569px;top:417px;width:16px;height:16px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match5" class="bp" style="left:563px;top:411px;width:28px;height:28px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match6" class="bp" style="left:569px;top:417px;width:14px;height:14px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match7" class="bp" style="left:566px;top:414px;width:21px;height:21px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match8" class="bp" style="left:567px;top:415px;width:18px;height:18px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match9" class="bp" style="left:569px;top:417px;width:15px;height:15px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match10" class="bp" style="left:571px;top:419px;width:12px;height:12px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match11" class="bp" style="left:571px;top:419px;width:11px;height:11px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match12" class="bp" style="left:570px;top:418px;width:12px;height:12px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match13" class="bp" style="left:568px;top:416px;width:17px;height:17px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match14" class="bp" style="left:566px;top:414px;width:20px;height:20px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match15" class="bp" style="left:565px;top:413px;width:23px;height:23px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match16" class="bp" style="left:571px;top:419px;width:11px;height:11px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match17" class="bp" style="left:566px;top:414px;width:22px;height:22px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match18" class="bp" style="left:566px;top:414px;width:21px;height:21px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match19" class="bp" style="left:565px;top:413px;width:23px;height:23px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match20" class="bp" style="left:565px;top:413px;width:22px;height:22px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-match21" class="bp" style="left:566px;top:414px;width:20px;height:20px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-blue0" class="bp" style="left:122px;top:391px;width:18px;height:18px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue1" class="bp" style="left:120px;top:389px;width:22px;height:22px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue2" class="bp" style="left:122px;top:392px;width:16px;height:16px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue3" class="bp" style="left:118px;top:388px;width:24px;height:24px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue4" class="bp" style="left:121px;top:391px;width:19px;height:19px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue5" class="bp" style="left:117px;top:386px;width:27px;height:27px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue6" class="bp" style="left:119px;top:389px;width:22px;height:22px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue7" class="bp" style="left:124px;top:394px;width:13px;height:13px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue8" class="bp" style="left:118px;top:387px;width:25px;height:25px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue9" class="bp" style="left:119px;top:389px;width:23px;height:23px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue10" class="bp" style="left:117px;top:387px;width:26px;height:26px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue11" class="bp" style="left:117px;top:386px;width:28px;height:28px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue12" class="bp" style="left:123px;top:393px;width:14px;height:14px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue13" class="bp" style="left:122px;top:391px;width:17px;height:17px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue14" class="bp" style="left:119px;top:388px;width:23px;height:23px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-blue15" class="bp" style="left:121px;top:390px;width:19px;height:19px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-red0" class="bp" style="left:946px;top:384px;width:27px;height:27px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red1" class="bp" style="left:951px;top:389px;width:17px;height:17px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red2" class="bp" style="left:948px;top:386px;width:25px;height:25px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red3" class="bp" style="left:953px;top:391px;width:15px;height:15px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red4" class="bp" style="left:955px;top:393px;width:11px;height:11px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red5" class="bp" style="left:950px;top:388px;width:20px;height:20px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red6" class="bp" style="left:953px;top:391px;width:14px;height:14px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red7" class="bp" style="left:949px;top:387px;width:22px;height:22px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red8" class="bp" style="left:951px;top:389px;width:18px;height:18px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red9" class="bp" style="left:954px;top:392px;width:11px;height:11px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red10" class="bp" style="left:955px;top:393px;width:10px;height:10px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red11" class="bp" style="left:950px;top:388px;width:21px;height:21px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red12" class="bp" style="left:954px;top:392px;width:11px;height:11px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red13" class="bp" style="left:954px;top:392px;width:12px;height:12px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red14" class="bp" style="left:950px;top:388px;width:20px;height:20px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-red15" class="bp" style="left:952px;top:390px;width:15px;height:15px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs0" class="bp" style="left:535px;top:686px;width:17px;height:17px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs1" class="bp" style="left:530px;top:681px;width:26px;height:26px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs2" class="bp" style="left:538px;top:689px;width:10px;height:10px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs3" class="bp" style="left:534px;top:684px;width:19px;height:19px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs4" class="bp" style="left:535px;top:686px;width:16px;height:16px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs5" class="bp" style="left:532px;top:683px;width:22px;height:22px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs6" class="bp" style="left:535px;top:685px;width:18px;height:18px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs7" class="bp" style="left:536px;top:686px;width:16px;height:16px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs8" class="bp" style="left:530px;top:681px;width:27px;height:27px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs9" class="bp" style="left:534px;top:685px;width:18px;height:18px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs10" class="bp" style="left:530px;top:680px;width:28px;height:28px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs11" class="bp" style="left:535px;top:685px;width:17px;height:17px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs12" class="bp" style="left:531px;top:682px;width:25px;height:25px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs13" class="bp" style="left:534px;top:685px;width:19px;height:19px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs14" class="bp" style="left:533px;top:683px;width:21px;height:21px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs15" class="bp" style="left:530px;top:680px;width:28px;height:28px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs16" class="bp" style="left:534px;top:685px;width:18px;height:18px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs17" class="bp" style="left:533px;top:684px;width:20px;height:20px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs18" class="bp" style="left:535px;top:686px;width:16px;height:16px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs19" class="bp" style="left:534px;top:685px;width:18px;height:18px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs20" class="bp" style="left:536px;top:686px;width:15px;height:15px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs21" class="bp" style="left:534px;top:685px;width:19px;height:19px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs22" class="bp" style="left:533px;top:684px;width:20px;height:20px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs23" class="bp" style="left:530px;top:680px;width:27px;height:27px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-p-vs24" class="bp" style="left:533px;top:683px;width:22px;height:22px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-p-vs25" class="bp" style="left:530px;top:681px;width:27px;height:27px;background-image:url(assets/fx/ember-o.png)"></div>
+   <div id="pm-flare" class="flare" style="left:-156px;top:147.5px;z-index:91"></div>
+   <svg id="pm-bolts-front" class="bolts" viewBox="0 0 1080 1350" style="z-index:95"><g id="pm-b-strike0" opacity="0"></g><g id="pm-b-strike1" opacity="0"></g><g id="pm-b-strike2" opacity="0"></g></svg>
+  </div>
+ </div></div></div>
+ <div id="pm-dim" class="full" data-layout-ignore style="z-index:150;background:#000"></div>
+ <div id="pm-fog-front" class="fog" data-layout-ignore style="left:-200px;top:780px;width:1400px;height:700px;z-index:160;background-image:url(assets/fx/smoke.png)"></div>
+ <div id="pm-embers" class="full" data-layout-ignore style="z-index:170"><div id="pm-em0" class="em" style="left:24px;top:1360px;width:15.7px;height:15.7px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em1" class="em" style="left:551px;top:1360px;width:8.5px;height:8.5px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em2" class="em" style="left:30px;top:1360px;width:7.8px;height:7.8px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em3" class="em" style="left:161px;top:1360px;width:9.5px;height:9.5px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em4" class="em" style="left:812px;top:1360px;width:12.7px;height:12.7px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em5" class="em" style="left:397px;top:1360px;width:12.2px;height:12.2px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em6" class="em" style="left:314px;top:1360px;width:6.1px;height:6.1px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em7" class="em" style="left:698px;top:1360px;width:11.3px;height:11.3px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em8" class="em" style="left:317px;top:1360px;width:10.2px;height:10.2px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em9" class="em" style="left:354px;top:1360px;width:13.6px;height:13.6px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em10" class="em" style="left:263px;top:1360px;width:14.5px;height:14.5px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em11" class="em" style="left:20px;top:1360px;width:11.7px;height:11.7px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em12" class="em" style="left:551px;top:1360px;width:12.3px;height:12.3px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em13" class="em" style="left:452px;top:1360px;width:13.4px;height:13.4px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em14" class="em" style="left:20px;top:1360px;width:11.7px;height:11.7px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em15" class="em" style="left:721px;top:1360px;width:7.3px;height:7.3px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em16" class="em" style="left:609px;top:1360px;width:13.1px;height:13.1px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em17" class="em" style="left:650px;top:1360px;width:6.1px;height:6.1px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em18" class="em" style="left:948px;top:1360px;width:7.1px;height:7.1px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em19" class="em" style="left:10px;top:1360px;width:18.9px;height:18.9px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em20" class="em" style="left:1027px;top:1360px;width:17.4px;height:17.4px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em21" class="em" style="left:529px;top:1360px;width:14.0px;height:14.0px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em22" class="em" style="left:728px;top:1360px;width:16.4px;height:16.4px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em23" class="em" style="left:685px;top:1360px;width:12.0px;height:12.0px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em24" class="em" style="left:836px;top:1360px;width:9.2px;height:9.2px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em25" class="em" style="left:387px;top:1360px;width:17.3px;height:17.3px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em26" class="em" style="left:246px;top:1360px;width:15.1px;height:15.1px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em27" class="em" style="left:60px;top:1360px;width:9.0px;height:9.0px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em28" class="em" style="left:452px;top:1360px;width:14.7px;height:14.7px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em29" class="em" style="left:618px;top:1360px;width:7.1px;height:7.1px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em30" class="em" style="left:552px;top:1360px;width:7.9px;height:7.9px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em31" class="em" style="left:702px;top:1360px;width:17.6px;height:17.6px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em32" class="em" style="left:103px;top:1360px;width:12.5px;height:12.5px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em33" class="em" style="left:934px;top:1360px;width:13.1px;height:13.1px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em34" class="em" style="left:26px;top:1360px;width:13.5px;height:13.5px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em35" class="em" style="left:660px;top:1360px;width:16.4px;height:16.4px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em36" class="em" style="left:286px;top:1360px;width:7.0px;height:7.0px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em37" class="em" style="left:317px;top:1360px;width:13.6px;height:13.6px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em38" class="em" style="left:888px;top:1360px;width:18.3px;height:18.3px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em39" class="em" style="left:872px;top:1360px;width:13.4px;height:13.4px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em40" class="em" style="left:620px;top:1360px;width:17.4px;height:17.4px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em41" class="em" style="left:1027px;top:1360px;width:14.7px;height:14.7px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em42" class="em" style="left:583px;top:1360px;width:10.8px;height:10.8px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em43" class="em" style="left:298px;top:1360px;width:11.2px;height:11.2px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em44" class="em" style="left:904px;top:1360px;width:13.3px;height:13.3px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em45" class="em" style="left:1060px;top:1360px;width:9.4px;height:9.4px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em46" class="em" style="left:847px;top:1360px;width:15.0px;height:15.0px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em47" class="em" style="left:910px;top:1360px;width:11.8px;height:11.8px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em48" class="em" style="left:1028px;top:1360px;width:17.9px;height:17.9px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em49" class="em" style="left:932px;top:1360px;width:14.0px;height:14.0px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em50" class="em" style="left:961px;top:1360px;width:14.2px;height:14.2px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em51" class="em" style="left:557px;top:1360px;width:8.3px;height:8.3px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em52" class="em" style="left:608px;top:1360px;width:7.7px;height:7.7px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em53" class="em" style="left:267px;top:1360px;width:16.5px;height:16.5px;background-image:url(assets/fx/ember-b.png)"></div><div id="pm-em54" class="em" style="left:1040px;top:1360px;width:12.8px;height:12.8px;background-image:url(assets/fx/ember-o.png)"></div><div id="pm-em55" class="em" style="left:746px;top:1360px;width:13.2px;height:13.2px;background-image:url(assets/fx/ember-o.png)"></div></div>
+ <div id="pm-streak-b" class="streak" data-layout-ignore style="z-index:180;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(90,180,255,.55) 40%,rgba(235,248,255,.95) 50%,rgba(90,180,255,.55) 60%,rgba(0,0,0,0))"></div>
+ <div id="pm-streak-r" class="streak" data-layout-ignore style="z-index:180;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(255,110,40,.55) 40%,rgba(255,240,215,.95) 50%,rgba(255,110,40,.55) 60%,rgba(0,0,0,0))"></div>
+ <div id="pm-rim-l" class="rim" data-layout-ignore style="left:0;z-index:185;background:linear-gradient(90deg,rgba(60,160,255,.85),rgba(60,160,255,.25) 30%,rgba(0,0,0,0))"></div>
+ <div id="pm-rim-r" class="rim" data-layout-ignore style="right:0;z-index:185;background:linear-gradient(270deg,rgba(255,90,30,.85),rgba(255,90,30,.25) 30%,rgba(0,0,0,0))"></div>
+ <div id="pm-vig" class="full" data-layout-ignore style="z-index:190"></div>
+ <div id="pm-flash-b" class="full flash" data-layout-ignore style="z-index:195;background:radial-gradient(ellipse 70% 60% at 22% 45%,rgba(120,200,255,.95),rgba(40,120,255,.35) 45%,rgba(0,0,0,0) 80%)"></div>
+ <div id="pm-flash-o" class="full flash" data-layout-ignore style="z-index:195;background:radial-gradient(ellipse 70% 60% at 78% 45%,rgba(255,190,110,.95),rgba(255,90,20,.35) 45%,rgba(0,0,0,0) 80%)"></div>
+ <div id="pm-flash" class="full flash" data-layout-ignore style="z-index:196;background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(255,255,255,1),rgba(210,230,255,.75) 50%,rgba(120,160,255,.25) 85%)"></div>
+ <div id="pm-black" class="full" data-layout-ignore style="z-index:199;background:#000"></div>
+</div>
+<script>
+(function () {
+const D = {"W":1080,"H":1350,"DUR":30,"cues":{"bpm":120,"duration":30,"chords":[[4,"Dm"],[6,"Dm"],[8,"Bb"],[10,"F"],[12,"C"],[14,"Dm"],[16,"Bb"],[18,"Dm"],[20,"Bb"],[22,"F"],[24,"C"],[26,"Dm"],[28,"Dm"]],"strike":0,"mlbb":2,"tag_top":3.5,"letters":[4,4.25,4.5,4.75,5,5.25,5.5,5.75],"match":6,"whip_left":7.75,"logo_blue":8.5,"hero_blue":9,"players_blue":10,"whip_right":11.75,"logo_red":12.5,"hero_red":13,"players_red":14,"wide":16,"zaps":[16.25,16.8,17.2],"gap":17.6,"vs":18,"banner":20,"jam":21,"tag_bottom":22,"lanes":[24,24.5,25,25.5,26],"footer":26.5,"final":28},"man":{"players_blue":{"x":0,"y":586,"w":476,"h":426,"z":40},"players_red":{"x":597,"y":596,"w":483,"h":416,"z":40},"logo_blue":{"x":35,"y":249,"w":191,"h":302,"z":30},"logo_red":{"x":859,"y":246,"w":202,"h":304,"z":30},"vs":{"x":429,"y":567,"w":229,"h":254,"z":50},"friendly":{"x":256,"y":216,"w":615,"h":164,"z":60},"match":{"x":313,"y":332,"w":527,"h":185,"z":60},"logo_mlbb":{"x":326,"y":28,"w":407,"h":142,"z":70},"tag_top":{"x":248,"y":173,"w":592,"h":69,"z":70},"jam":{"x":320,"y":1103,"w":447,"h":57,"z":70},"tag_bottom":{"x":233,"y":1174,"w":606,"h":16,"z":70},"footer":{"x":294,"y":1305,"w":494,"h":17,"z":70},"lane0":{"x":283,"y":1209,"w":73,"h":63,"z":70},"lane1":{"x":402,"y":1210,"w":63,"h":62,"z":70},"lane2":{"x":518,"y":1210,"w":42,"h":72,"z":70},"lane3":{"x":621,"y":1210,"w":52,"h":62,"z":70},"lane4":{"x":733,"y":1210,"w":39,"h":62,"z":70},"banner":{"x":127,"y":970,"w":810,"h":159,"z":60},"hero_blue":{"x":52,"y":427,"w":445,"h":396,"z":20},"hero_red":{"x":603,"y":440,"w":477,"h":383,"z":20},"friendly-halo":{"x":196,"y":156,"w":735,"h":284},"match-halo":{"x":253,"y":272,"w":647,"h":305},"vs-halo":{"x":369,"y":507,"w":349,"h":374},"logo_blue-halo":{"x":-25,"y":189,"w":311,"h":422},"logo_red-halo":{"x":799,"y":186,"w":322,"h":424},"logo_mlbb-halo":{"x":266,"y":-32,"w":527,"h":262},"banner-halo":{"x":67,"y":910,"w":930,"h":279},"lane0-halo":{"x":253,"y":1179,"w":133,"h":123},"lane1-halo":{"x":372,"y":1180,"w":123,"h":122},"lane2-halo":{"x":488,"y":1180,"w":102,"h":132},"lane3-halo":{"x":591,"y":1180,"w":112,"h":122},"lane4-halo":{"x":703,"y":1180,"w":99,"h":122},"friendly_slices":[{"poly":[[-244.3,0],[37.7,0],[82,164],[-200,164]],"cx":0},{"poly":[[37.7,0],[79.7,0],[124,164],[82,164]],"cx":80.9},{"poly":[[79.7,0],[118.7,0],[163,164],[124,164]],"cx":121.4},{"poly":[[118.7,0],[239.7,0],[284,164],[163,164]],"cx":201.4},{"poly":[[239.7,0],[282.7,0],[327,164],[284,164]],"cx":283.4},{"poly":[[282.7,0],[496.7,0],[541,164],[327,164]],"cx":411.9},{"poly":[[496.7,0],[550.7,0],[595,164],[541,164]],"cx":545.9},{"poly":[[550.7,0],[816.7,0],[861,164],[595,164]],"cx":615}]},"BOLTS":{"strike":{"n":3,"a":[300,-40],"b":[430,720],"z":95,"w":1.3},"seam":{"n":3,"a":[592,405],"b":[470,1080],"z":35,"w":1},"blue":{"n":3,"a":[40,380],"b":[250,760],"z":35,"w":0.8},"vs":{"n":4,"a":[543.5,694],"b":null,"z":52,"w":0.9}},"EMB":[{"id":"pm-em0","x":23.643064368516207,"s":15.744094216264784,"d":3.9605150426737965,"dist":614.9253585189581,"drift":45.65514598041773,"off":3.5325939897447824},{"id":"pm-em1","x":551.3410754315555,"s":8.530456341337413,"d":5.1458418515510855,"dist":998.8130584964529,"drift":-0.5720881978049874,"off":2.75746180023998},{"id":"pm-em2","x":30.06592407822609,"s":7.824116847943515,"d":2.80953015955165,"dist":861.5987377567217,"drift":0.9221834037452936,"off":3.906193115748465},{"id":"pm-em3","x":161.41869509592652,"s":9.492635477799922,"d":2.9810995871201156,"dist":690.4282013094053,"drift":-39.47909367736429,"off":0.033031205646693707},{"id":"pm-em4","x":811.8015056103468,"s":12.664506259839982,"d":4.2969429064542055,"dist":769.0987228741869,"drift":-33.73120824806392,"off":2.391947344876826},{"id":"pm-em5","x":397.45512472465634,"s":12.210959748364985,"d":4.350558056309819,"dist":1002.5577677413821,"drift":-14.039889592677355,"off":0.4657127857208252},{"id":"pm-em6","x":314.40036529675126,"s":6.096079713199288,"d":5.205998426210135,"dist":623.548321374692,"drift":56.93913890514523,"off":1.955694243311882},{"id":"pm-em7","x":697.8798736259341,"s":11.273713344708085,"d":3.36502131735906,"dist":1053.3368332870305,"drift":48.64082286134362,"off":1.6555839460343122},{"id":"pm-em8","x":317.48865282163024,"s":10.167010380886495,"d":4.73285947125405,"dist":827.1176953334361,"drift":-12.49617988243699,"off":1.3527744906023145},{"id":"pm-em9","x":353.5477261058986,"s":13.63534335559234,"d":4.863146340847015,"dist":938.9981348998845,"drift":2.9610654758289456,"off":2.0746902832761407},{"id":"pm-em10","x":263.44137120991945,"s":14.526848040521145,"d":4.295384407415986,"dist":807.4798952229321,"drift":-6.265678834170103,"off":0.29909370746463537},{"id":"pm-em11","x":19.781179260462523,"s":11.675190773792565,"d":3.4669480657204987,"dist":877.5205374322832,"drift":-35.813975683413446,"off":1.2459499156102538},{"id":"pm-em12","x":551.3232704252005,"s":12.324651455506682,"d":4.882351805083454,"dist":1075.1734160864726,"drift":6.288215387612581,"off":2.3742701252922416},{"id":"pm-em13","x":452.1618989109993,"s":13.368269593454897,"d":5.376281126309186,"dist":758.3560639247298,"drift":-68.623988032341,"off":3.1708951434120536},{"id":"pm-em14","x":19.80376509949565,"s":11.70453960634768,"d":2.633242357056588,"dist":1191.2017229245976,"drift":-3.6776296887546778,"off":0.3354559922590852},{"id":"pm-em15","x":720.9233519248664,"s":7.300699921324849,"d":3.20218244753778,"dist":598.2698976341635,"drift":-33.86141742113978,"off":3.247839574702084},{"id":"pm-em16","x":608.6651938967407,"s":13.103147172369063,"d":5.268975008931011,"dist":940.367838582024,"drift":44.5118752727285,"off":2.4076647013425827},{"id":"pm-em17","x":650.0645213015378,"s":6.13824036763981,"d":3.2592543844133615,"dist":677.6381582161412,"drift":-4.647905952297151,"off":2.896388366818428},{"id":"pm-em18","x":948.4730885177851,"s":7.058478894177824,"d":3.1420277621597053,"dist":1160.4216699535027,"drift":-22.035514204762876,"off":2.182767990976572},{"id":"pm-em19","x":9.619088545441628,"s":18.93478078301996,"d":3.237361272610724,"dist":832.7053921902552,"drift":41.588817136362195,"off":0.4883398814126849},{"id":"pm-em20","x":1027.3414516448975,"s":17.367923319339752,"d":3.6766345016658306,"dist":751.1097254510969,"drift":19.308953154832125,"off":3.744325232692063},{"id":"pm-em21","x":528.9799640886486,"s":13.971354333683848,"d":2.8081763378344475,"dist":844.1833882546052,"drift":61.09787076711655,"off":1.956939386203885},{"id":"pm-em22","x":728.3164450339973,"s":16.405215141829103,"d":3.7766836313530803,"dist":1315.2389452140778,"drift":68.45302322879434,"off":3.4761990420520306},{"id":"pm-em23","x":685.4891608655453,"s":11.995892030652612,"d":3.9643579888157547,"dist":989.9115758901462,"drift":55.30487986281514,"off":2.853845394216478},{"id":"pm-em24","x":835.7979797385633,"s":9.153984519653022,"d":4.558272228948772,"dist":648.2157835690305,"drift":31.412432263605297,"off":1.18075717613101},{"id":"pm-em25","x":386.9462499022484,"s":17.278356729540974,"d":3.965123009402305,"dist":907.7885916782543,"drift":1.6039962880313396,"off":3.202297482639551},{"id":"pm-em26","x":246.2669187039137,"s":15.103293593041599,"d":3.1933357270434497,"dist":1299.228074341081,"drift":-27.325089601799846,"off":3.730067511089146},{"id":"pm-em27","x":60.04325496032834,"s":9.01035244204104,"d":3.9304626094177366,"dist":742.9069517413154,"drift":14.93551223538816,"off":1.1408890336751938},{"id":"pm-em28","x":452.45312485843897,"s":14.714309291914105,"d":4.313768636155873,"dist":689.8432094277814,"drift":-63.20157734211534,"off":1.9173561930656433},{"id":"pm-em29","x":618.1998573988676,"s":7.109312104526907,"d":3.1804098702967165,"dist":740.2491811057553,"drift":25.953583614900708,"off":0.07904769759625196},{"id":"pm-em30","x":552.1350231394172,"s":7.893660889472812,"d":5.216956116352231,"dist":999.8578575672582,"drift":-26.16177426185459,"off":2.9389068400487304},{"id":"pm-em31","x":702.3715665191412,"s":17.573639158159494,"d":3.6928907357156278,"dist":1132.422023131512,"drift":22.806863198056817,"off":3.9722094172611833},{"id":"pm-em32","x":102.65249237418175,"s":12.535121094901115,"d":5.191830043215305,"dist":1049.337260182947,"drift":24.924316280521452,"off":2.294964116998017},{"id":"pm-em33","x":933.5661269165576,"s":13.063569356687367,"d":5.205607179459184,"dist":1099.6812044503167,"drift":-36.224561650305986,"off":0.7575259990990162},{"id":"pm-em34","x":25.9057542309165,"s":13.482293424196541,"d":2.875436459016055,"dist":1040.7160686934367,"drift":27.34082748182118,"off":2.9216016102582216},{"id":"pm-em35","x":659.7118091583252,"s":16.35772569477558,"d":3.3366379008628426,"dist":1252.779358481057,"drift":-13.528499729000032,"off":3.0105387745425105},{"id":"pm-em36","x":286.4622325077653,"s":7.022188127506524,"d":3.222503744717687,"dist":966.7635249346495,"drift":-8.127565495669842,"off":2.0405208813026547},{"id":"pm-em37","x":316.78023425862193,"s":13.557740164920688,"d":3.0327357151545584,"dist":1071.8364544212818,"drift":42.158559705130756,"off":3.1488325260579586},{"id":"pm-em38","x":888.4102053754032,"s":18.256641539745033,"d":3.652721080929041,"dist":651.8888170132414,"drift":64.11803250201046,"off":3.9200119329616427},{"id":"pm-em39","x":871.5542098879814,"s":13.375838021747768,"d":3.8392946219071744,"dist":725.6964229978621,"drift":-16.146155106835067,"off":0.886112772859633},{"id":"pm-em40","x":620.2821683883667,"s":17.41005936684087,"d":4.274878160189838,"dist":906.5258389571682,"drift":-56.618121936917305,"off":0.5367126129567623},{"id":"pm-em41","x":1027.423701863736,"s":14.65677256975323,"d":3.79902773629874,"dist":732.6201412314549,"drift":-51.49655590299517,"off":2.4604616183787584},{"id":"pm-em42","x":583.2841563597322,"s":10.816022475715727,"d":3.1450655890628694,"dist":934.3313050549477,"drift":-34.73675203509629,"off":3.6777230026200414},{"id":"pm-em43","x":297.9518381692469,"s":11.232209974899888,"d":4.911423237994313,"dist":1075.9236687235534,"drift":-34.165182053111494,"off":0.8223466742783785},{"id":"pm-em44","x":903.7551528960466,"s":13.340194806456566,"d":3.108112683519721,"dist":793.9395511895418,"drift":33.75253459904343,"off":0.14752222690731287},{"id":"pm-em45","x":1059.655454363674,"s":9.371565864421427,"d":3.32595357298851,"dist":1166.386568727903,"drift":-25.968171725980937,"off":1.0648032212629914},{"id":"pm-em46","x":847.442057132721,"s":14.95187884150073,"d":2.8401802386157216,"dist":1135.4402782488614,"drift":28.024359298869967,"off":2.8190731797367334},{"id":"pm-em47","x":910.4307691939175,"s":11.775712484493852,"d":5.111333745997399,"dist":992.0402674237266,"drift":62.712433990091085,"off":3.124282388947904},{"id":"pm-em48","x":1027.7868189290166,"s":17.866297719068825,"d":4.755530130397528,"dist":739.5591734396294,"drift":-49.12632784806192,"off":0.7466644449159503},{"id":"pm-em49","x":932.3675390332937,"s":14.01110759889707,"d":5.25013326453045,"dist":1048.0147010367364,"drift":-2.3374714236706495,"off":3.1084301862865686},{"id":"pm-em50","x":961.4829816296697,"s":14.228335231542587,"d":5.385781082324684,"dist":685.9732282394543,"drift":-32.05410066526383,"off":2.169525023549795},{"id":"pm-em51","x":556.6761053167284,"s":8.322151933331043,"d":3.467919012065977,"dist":576.9514320092276,"drift":-62.37962557468563,"off":1.0709335086867213},{"id":"pm-em52","x":607.8869885019958,"s":7.67530072806403,"d":3.041817098297179,"dist":655.3854790469632,"drift":-57.64508412685245,"off":3.3748581083491445},{"id":"pm-em53","x":267.4156157299876,"s":16.459387069568038,"d":2.9597524397075174,"dist":692.8728734189644,"drift":-47.81454263255,"off":0.6368171302601695},{"id":"pm-em54","x":1039.9739990197122,"s":12.75548166455701,"d":4.342174134682864,"dist":965.7674964750186,"drift":68.7149821408093,"off":0.9863977767527103},{"id":"pm-em55","x":745.8995380625129,"s":13.228473981842399,"d":3.447217543050647,"dist":1137.0461003901437,"drift":9.229220682755113,"off":2.4347765864804387}],"BURSTS":{"match":{"c":[576.5,424.5],"col":"o","n":22,"t":6,"dist":[160,420]},"blue":{"c":[130.5,400],"col":"b","n":16,"t":8.5,"dist":[120,300]},"red":{"c":[960,398],"col":"o","n":16,"t":12.5,"dist":[120,300]},"vs":{"c":[543.5,694],"col":"m","n":26,"t":18,"dist":[180,520]}},"letterCx":[56.18,134.68,193.68,248.68,329.18,413.18,478.18,553.18],"C":{"players_blue":[238,799],"players_red":[838.5,804],"logo_blue":[130.5,400],"logo_red":[960,398],"vs":[543.5,694],"friendly":[563.5,298],"match":[576.5,424.5],"logo_mlbb":[529.5,99],"tag_top":[544,207.5],"jam":[543.5,1131.5],"tag_bottom":[536,1182],"footer":[541,1313.5],"lane0":[319.5,1240.5],"lane1":[433.5,1241],"lane2":[539,1246],"lane3":[647,1241],"lane4":[752.5,1241],"banner":[532,1049.5],"hero_blue":[274.5,625],"hero_red":[841.5,631.5],"friendly-halo":[563.5,298],"match-halo":[576.5,424.5],"vs-halo":[543.5,694],"logo_blue-halo":[130.5,400],"logo_red-halo":[960,398],"logo_mlbb-halo":[529.5,99],"banner-halo":[532,1049.5],"lane0-halo":[319.5,1240.5],"lane1-halo":[433.5,1241],"lane2-halo":[539,1246],"lane3-halo":[647,1241],"lane4-halo":[752.5,1241]}};
+const Q = D.cues, CC = D.C;
+const tl = gsap.timeline({ paused: true });
+function mulberry(a){return function(){a|=0;a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rnd = mulberry(4242);
+const NS = "http://www.w3.org/2000/svg";
+
+// ---------- lightning geometry (seeded, built once)
+function boltPts(a, b, rough, depth) {
+  let pts = [a, b];
+  let off = rough;
+  for (let d = 0; d < depth; d++) {
+    const np = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1];
+      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1;
+      const k = (rnd() - 0.5) * off;
+      np.push([mx - dy / L * k, my + dx / L * k], q);
+    }
+    pts = np; off *= 0.55;
+  }
+  return pts;
+}
+function addBolt(g, a, b, w, branches) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const main = boltPts(a, b, L * 0.32, 7);
+  const paths = [main];
+  for (let k = 0; k < branches; k++) {
+    const s = main[Math.floor(main.length * (0.2 + rnd() * 0.55))];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + (rnd() < 0.5 ? -1 : 1) * (0.4 + rnd() * 0.7);
+    const len = L * (0.18 + rnd() * 0.25);
+    paths.push(boltPts(s, [s[0] + Math.cos(ang) * len, s[1] + Math.sin(ang) * len], len * 0.4, 5));
+  }
+  const strokes = [[18 * w, "rgba(110,170,255,0.20)"], [7 * w, "rgba(150,205,255,0.55)"], [2.4 * w, "#ffffff"]];
+  paths.forEach((pts, pi) => {
+    const d = "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+    strokes.forEach(([sw, col]) => {
+      const el = document.createElementNS(NS, "path");
+      el.setAttribute("d", d); el.setAttribute("fill", "none"); el.setAttribute("stroke", col);
+      el.setAttribute("stroke-width", String(pi ? sw * 0.55 : sw));
+      el.setAttribute("stroke-linecap", "round"); el.setAttribute("stroke-linejoin", "round");
+      g.appendChild(el);
+    });
+  });
+}
+for (const [k, b] of Object.entries(D.BOLTS)) {
+  for (let i = 0; i < b.n; i++) {
+    const g = document.getElementById("pm-b-" + k + i);
+    if (k === "vs") {
+      const ang = (i / b.n) * Math.PI * 2 + 0.6 + rnd() * 0.5, r = 210 + rnd() * 120;
+      addBolt(g, b.a, [b.a[0] + Math.cos(ang) * r, b.a[1] + Math.sin(ang) * r], b.w, 1);
+    } else {
+      const j = (rnd() - 0.5) * 60;
+      addBolt(g, [b.a[0] + j, b.a[1]], [b.b[0] - j, b.b[1]], b.w, 2);
+    }
+  }
+}
+// flicker: list of [dt, variant] (-1 = off)
+const FL = [[0, 0], [0.035, -1], [0.07, 1], [0.11, 2], [0.15, -1], [0.19, 0], [0.26, -1]];
+function flick(set, n, t, pat, keep) {
+  pat = pat || FL;
+  for (const [dt, v] of pat)
+    for (let i = 0; i < n; i++) tl.set("#pm-b-" + set + i, { attr: { opacity: v === i || (keep && v >= 0) ? 1 : 0 } }, t + dt);
+}
+
+// ---------- camera: arrive at [cx, cy, zoom] at time t (from the previous key)
+function camAt(cx, cy, z) { return { x: 540 - cx * z, y: 675 - cy * z, scale: z }; }
+const CAM = [
+  [0, 290, 340, 2.1, "none"],
+  [1.55, 470, 348, 2.05, "sine.inOut"],
+  [1.95, 543, 368, 1.92, "power3.inOut"],
+  [3.3, 545, 362, 1.95, "sine.inOut"],
+  [3.75, 560, 440, 1.6, "power2.inOut"],
+  [5.95, 565, 425, 1.68, "sine.inOut"],
+  [6.0, 568, 425, 1.76, "power4.out"],
+  [7.6, 560, 490, 1.45, "power2.out"],
+  [8.05, 370, 560, 1.55, "power3.inOut"],
+  [10.0, 380, 600, 1.57, "sine.inOut"],
+  [11.6, 310, 690, 1.9, "power1.inOut"],
+  [12.05, 710, 560, 1.55, "power3.inOut"],
+  [14.0, 700, 600, 1.57, "sine.inOut"],
+  [15.6, 770, 690, 1.9, "power1.inOut"],
+  [16.4, 540, 640, 1.15, "power2.inOut"],
+  [17.6, 540, 680, 1.3, "sine.inOut"],
+  [18.0, 543, 694, 1.72, "power3.in"],
+  [19.5, 543, 700, 1.36, "power2.out"],
+  [20.0, 540, 850, 1.36, "power3.inOut"],
+  [21.0, 540, 842, 1.4, "sine.inOut"],
+  [24.0, 540, 895, 1.5, "sine.inOut"],
+  [26.0, 540, 908, 1.55, "sine.inOut"],
+  [27.85, 540, 675, 1.035, "power2.inOut"],
+  [28.0, 540, 675, 1.075, "power4.out"],
+  [28.6, 540, 675, 1.045, "power2.out"],
+  [30.0, 540, 668, 1.07, "sine.inOut"],
+];
+tl.set("#pm-cam", camAt(CAM[0][1], CAM[0][2], CAM[0][3]), 0);
+for (let i = 1; i < CAM.length; i++) {
+  const [t, cx, cy, z, ease] = CAM[i], t0 = CAM[i - 1][0];
+  tl.to("#pm-cam", Object.assign(camAt(cx, cy, z), { duration: t - t0, ease }), t0);
+}
+// handheld sway
+tl.fromTo("#pm-hand", { x: -2.5 }, { x: 2.5, duration: 1.7, ease: "sine.inOut", yoyo: true, repeat: 17 }, 0);
+tl.fromTo("#pm-hand", { y: -2 }, { y: 2, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: 12 }, 0);
+tl.fromTo("#pm-hand", { rotation: -0.12 }, { rotation: 0.12, duration: 2.9, ease: "sine.inOut", yoyo: true, repeat: 10 }, 0);
+
+// ---------- shakes: [t, amplitude px, length s]; sequences never overlap
+const SH = [[Q.strike + 0.03, 14, 0.4], [Q.mlbb, 9, 0.3]];
+Q.letters.forEach((t, i) => SH.push([t, 4 + i * 0.8, 0.2]));
+SH.push([Q.match, 24, 0.55], [Q.logo_blue, 14, 0.35], [Q.players_blue, 18, 0.4], [Q.logo_red, 14, 0.35],
+        [Q.players_red, 18, 0.4], [Q.zaps[0], 5, 0.2], [Q.zaps[1], 6, 0.2], [Q.zaps[2], 8, 0.25],
+        [Q.vs, 32, 0.7], [Q.banner, 14, 0.35], [Q.final, 9, 0.5]);
+Q.lanes.forEach((t) => SH.push([t, 4, 0.18]));
+SH.sort((a, b) => a[0] - b[0]);
+SH.forEach(([t, a, len], i) => {
+  const next = i + 1 < SH.length ? SH[i + 1][0] : D.DUR;
+  len = Math.min(len, next - t - 0.01);
+  const n = Math.max(2, Math.round(len / 0.06));
+  const keys = [];
+  for (let k = 0; k < n; k++) {
+    const f = Math.pow(1 - k / n, 1.6), ang = rnd() * Math.PI * 2;
+    keys.push([t + (k / n) * len, Math.cos(ang) * a * f, Math.sin(ang) * a * f, (rnd() - 0.5) * a * 0.06 * f]);
+  }
+  tl.set("#pm-shake", { x: keys[0][1], y: keys[0][2], rotation: keys[0][3] }, t);
+  for (let k = 1; k < keys.length; k++)
+    tl.to("#pm-shake", { x: keys[k][1], y: keys[k][2], rotation: keys[k][3], duration: keys[k][0] - keys[k - 1][0], ease: "sine.inOut" }, keys[k - 1][0]);
+  tl.to("#pm-shake", { x: 0, y: 0, rotation: 0, duration: len / n, ease: "sine.out" }, keys[keys.length - 1][0]);
+});
+
+// ---------- helpers
+function flash(sel, t, v, d) { tl.fromTo(sel, { opacity: v }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, t); }
+function ringAt(id, t, s1, d) { tl.fromTo("#pm-ring-" + id, { scale: 0.12, opacity: 1 }, { scale: s1, opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, t); }
+function slam(sel, t, from, d, ease) {
+  tl.fromTo(sel, Object.assign({ opacity: 0, scale: 1, x: 0, y: 0, rotation: 0 }, from),
+    { opacity: 1, scale: 1, x: 0, y: 0, rotation: 0, duration: d, ease: ease || "power3.in", immediateRender: false }, t - d);
+}
+function sweepAt(id, t, d) {
+  const el = document.getElementById("pm-sw-" + id);
+  const w = parseFloat(el.style.width);
+  tl.set(el, { opacity: 1 }, t);
+  tl.fromTo("#pm-sb-" + id, { x: -0.45 * w, skewX: -20 }, { x: 1.1 * w, skewX: -20, duration: d || 0.7, ease: "power2.inOut", immediateRender: false }, t);
+  tl.set(el, { opacity: 0 }, t + (d || 0.7));
+}
+function haloHit(n, t, peak, rest, d) { tl.fromTo("#pm-" + n + "-halo", { opacity: peak }, { opacity: rest, duration: d || 0.9, ease: "power2.out", immediateRender: false }, t); }
+function burst(k, dur) {
+  const b = D.BURSTS[k];
+  for (let i = 0; i < b.n; i++) {
+    const ang = rnd() * Math.PI * 2, r = b.dist[0] + rnd() * (b.dist[1] - b.dist[0]);
+    const d = (dur || 1.0) * (0.7 + rnd() * 0.6);
+    tl.fromTo("#pm-p-" + k + i, { x: 0, y: 0, opacity: 1, scale: 1.2 },
+      { x: Math.cos(ang) * r, y: Math.sin(ang) * r - 60 * rnd(), opacity: 0, scale: 0.3, duration: d, ease: "power2.out", immediateRender: false }, b.t);
+  }
+}
+// initial states
+tl.set(".ly:not(#pm-plate)", { opacity: 0 }, 0);
+tl.set("#pm-black", { opacity: 1 }, 0);
+tl.set("#pm-embers", { opacity: 0.35 }, 0);
+
+// ---------- 0. strike + sky
+tl.set("#pm-black", { opacity: 0 }, Q.strike + 0.03);
+flick("strike", 3, 0.92, [[0, 1], [0.04, -1], [0.08, 2], [0.13, -1]]);
+flash("#pm-flash", 0.92, 0.35, 0.3);
+flick("strike", 3, 1.48, [[0, 0], [0.05, -1], [0.09, 0], [0.12, -1]]);
+flash("#pm-flash", 1.48, 0.25, 0.25);
+flash("#pm-flash", Q.strike + 0.03, 1, 0.6);
+flick("strike", 3, Q.strike + 0.03, [[0, 0], [0.05, -1], [0.09, 1], [0.14, 0], [0.2, 2], [0.28, -1], [0.42, 1], [0.47, -1]], true);
+tl.fromTo("#pm-shade", { opacity: 0.8 }, { opacity: 0.65, duration: 7.5, ease: "none" }, 0);
+tl.to("#pm-shade", { opacity: 0.35, duration: 4, ease: "sine.inOut" }, 8);
+tl.to("#pm-shade", { opacity: 0, duration: 2, ease: "sine.inOut" }, 14.2);
+// fog drift (one long tween each)
+tl.fromTo("#pm-fogb", { x: -60, opacity: 0.0 }, { x: 140, opacity: 0.32, duration: 6, ease: "sine.inOut" }, 0);
+tl.to("#pm-fogb", { x: 260, opacity: 0.18, duration: 24, ease: "none" }, 6);
+tl.fromTo("#pm-fogr", { x: 60, opacity: 0.0 }, { x: -120, opacity: 0.3, duration: 6, ease: "sine.inOut" }, 0);
+tl.to("#pm-fogr", { x: -260, opacity: 0.18, duration: 24, ease: "none" }, 6);
+tl.fromTo("#pm-fog-front", { x: 0, opacity: 0.0 }, { x: -220, opacity: 0.22, duration: 10, ease: "sine.inOut" }, 0);
+tl.to("#pm-fog-front", { x: -60, opacity: 0.1, duration: 20, ease: "none" }, 10);
+
+// ---------- 2.0 MLBB logo
+slam("#pm-logo_mlbb", Q.mlbb, { scale: 2.4 }, 0.22);
+haloHit("logo_mlbb", Q.mlbb, 1, 0.3, 1.2);
+ringAt("mlbb", Q.mlbb, 2.4, 0.7);
+flash("#pm-flash", Q.mlbb, 0.35, 0.4);
+sweepAt("mlbb", Q.mlbb + 0.45, 0.75);
+
+// ---------- 3.5 tagline
+tl.fromTo("#pm-tag_top", { opacity: 1, clipPath: "inset(0% 50% 0% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.42, ease: "power2.out", immediateRender: false }, Q.tag_top - 0.12);
+tl.fromTo("#pm-flare", { opacity: 0, scaleX: 0.1 }, { opacity: 1, scaleX: 1.2, duration: 0.25, ease: "power2.out", immediateRender: false }, Q.tag_top - 0.12);
+tl.to("#pm-flare", { opacity: 0, scaleX: 1.6, duration: 0.5, ease: "power2.in" }, Q.tag_top + 0.13);
+
+// ---------- 4.0-5.5 FRIENDLY letter by letter
+Q.letters.forEach((t, i) => {
+  slam("#pm-fl" + i, t, { scale: 2.6, y: -26, rotation: -4 }, 0.16);
+  tl.fromTo("#pm-fl" + i, { filter: "brightness(2.6)" }, { filter: "brightness(1)", duration: 0.3, ease: "power2.out", immediateRender: false }, t);
+  flash("#pm-flash", t, 0.12, 0.2);
+});
+
+// ---------- 6.0 MATCH drop
+slam("#pm-match", Q.match, { scale: 3.2 }, 0.2, "power4.in");
+flash("#pm-flash", Q.match, 0.9, 0.7);
+flash("#pm-flash-o", Q.match + 0.05, 0.8, 1.0);
+ringAt("m1", Q.match, 3.4, 0.8); ringAt("m2", Q.match + 0.06, 2.6, 0.6);
+burst("match", 1.2);
+haloHit("match", Q.match, 1, 0.45, 0.48);
+haloHit("friendly", Q.match, 0.9, 0.3, 1.0);
+sweepAt("fr", Q.match + 0.55, 0.65); sweepAt("mt", Q.match + 0.7, 0.65);
+for (let t = Q.match + 0.5; t < Q.whip_left - 0.1; t += 0.5) {
+  tl.fromTo("#pm-match-halo", { opacity: 0.75 }, { opacity: 0.4, duration: 0.45, ease: "power2.out", immediateRender: false }, t);
+}
+
+// ---------- whips
+function whip(t, streak, dir) {
+  tl.fromTo("#pm-world", { filter: "blur(0px)" }, { filter: "blur(7px)", duration: 0.18, ease: "power2.in", immediateRender: false }, t - 0.12);
+  tl.to("#pm-world", { filter: "blur(0px)", duration: 0.22, ease: "power2.out" }, t + 0.08);
+  tl.fromTo(streak, { x: dir > 0 ? -300 : 1120, opacity: 1, skewX: -18 }, { x: dir > 0 ? 1120 : -300, opacity: 1, skewX: -18, duration: 0.36, ease: "power2.inOut", immediateRender: false }, t - 0.16);
+  tl.set(streak, { opacity: 0 }, t + 0.21);
+}
+whip(Q.whip_left + 0.05, "#pm-streak-b", -1);
+whip(Q.whip_right + 0.05, "#pm-streak-r", 1);
+
+// ---------- BLUE side
+slam("#pm-logo_blue", Q.logo_blue, { x: -280, scale: 1.8, rotation: -14 }, 0.26);
+haloHit("logo_blue", Q.logo_blue, 1, 0.4, 1.2);
+ringAt("lb", Q.logo_blue, 2.6, 0.7);
+flash("#pm-flash-b", Q.logo_blue, 0.85, 0.8);
+burst("blue", 0.9);
+flick("blue", 3, Q.logo_blue + 0.02);
+sweepAt("lb", Q.logo_blue + 0.4, 0.7);
+tl.fromTo("#pm-hero_blue", { opacity: 0, y: 70, scale: 1.08 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power2.out", immediateRender: false }, Q.hero_blue - 0.15);
+tl.fromTo("#pm-gb", { opacity: 0, scale: 0.6 }, { opacity: 0.85, scale: 1, duration: 0.8, ease: "power2.out", immediateRender: false }, Q.hero_blue - 0.15);
+flick("blue", 3, Q.hero_blue, [[0, 1], [0.05, -1], [0.09, 2], [0.15, -1]]);
+tl.fromTo("#pm-players_blue", { opacity: 1, x: -620 }, { x: 0, duration: 0.42, ease: "power3.in", immediateRender: false }, Q.players_blue - 0.42);
+tl.to("#pm-players_blue", { x: 16, duration: 0.07, ease: "power2.out" }, Q.players_blue);
+tl.to("#pm-players_blue", { x: 0, duration: 0.35, ease: "power2.out" }, Q.players_blue + 0.07);
+flash("#pm-flash-b", Q.players_blue, 0.6, 0.6);
+flash("#pm-flash", Q.players_blue, 0.3, 0.3);
+flick("blue", 3, Q.players_blue + 0.6, [[0, 2], [0.04, -1], [0.08, 0], [0.13, -1]]);
+flick("blue", 3, Q.players_blue + 1.25, [[0, 1], [0.05, -1]]);
+
+// ---------- RED side
+slam("#pm-logo_red", Q.logo_red, { x: 280, scale: 1.8, rotation: 14 }, 0.26);
+haloHit("logo_red", Q.logo_red, 1, 0.4, 1.2);
+ringAt("lr", Q.logo_red, 2.6, 0.7);
+flash("#pm-flash-o", Q.logo_red, 0.85, 0.8);
+burst("red", 0.9);
+sweepAt("lr", Q.logo_red + 0.4, 0.7);
+tl.fromTo("#pm-hero_red", { opacity: 0, y: 70, scale: 1.08 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power2.out", immediateRender: false }, Q.hero_red - 0.15);
+tl.fromTo("#pm-go", { opacity: 0, scale: 0.6 }, { opacity: 0.8, scale: 1, duration: 0.6, ease: "power2.out", immediateRender: false }, Q.hero_red - 0.15);
+// fire flicker on the red glow until the end
+{
+  let t = Q.hero_red + 0.5;
+  while (t < D.DUR - 0.2) {
+    const d = 0.09 + rnd() * 0.12;
+    tl.to("#pm-go", { opacity: 0.55 + rnd() * 0.4, duration: d, ease: "sine.inOut" }, t);
+    t += d;
+  }
+  t = Q.hero_blue + 0.7;
+  while (t < D.DUR - 0.2) {
+    const d = 0.18 + rnd() * 0.25;
+    tl.to("#pm-gb", { opacity: 0.55 + rnd() * 0.35, duration: d, ease: "sine.inOut" }, t);
+    t += d;
+  }
+}
+tl.fromTo("#pm-players_red", { opacity: 1, x: 620 }, { x: 0, duration: 0.42, ease: "power3.in", immediateRender: false }, Q.players_red - 0.42);
+tl.to("#pm-players_red", { x: -16, duration: 0.07, ease: "power2.out" }, Q.players_red);
+tl.to("#pm-players_red", { x: 0, duration: 0.35, ease: "power2.out" }, Q.players_red + 0.07);
+flash("#pm-flash-o", Q.players_red, 0.6, 0.6);
+flash("#pm-flash", Q.players_red, 0.3, 0.3);
+
+// ---------- build + gap
+Q.zaps.forEach((t, i) => { flick("seam", 3, t, [[0, i % 3], [0.04, -1], [0.08, (i + 1) % 3], [0.13, -1], [0.17, (i + 2) % 3], [0.24, -1]]); flash("#pm-flash", t, 0.18 + i * 0.06, 0.25); });
+tl.to("#pm-dim", { opacity: 0.25, duration: 1.2, ease: "power1.in" }, Q.wide + 0.4);
+tl.to("#pm-dim", { opacity: 0.72, duration: 0.08, ease: "power2.out" }, Q.gap);
+tl.set("#pm-dim", { opacity: 0 }, Q.vs);
+
+// ---------- 18.0 VS
+slam("#pm-vs", Q.vs, { scale: 4.2, rotation: -10 }, 0.22, "power4.in");
+flash("#pm-flash", Q.vs, 1, 0.9);
+flash("#pm-flash-b", Q.vs + 0.04, 0.7, 1.0);
+flash("#pm-flash-o", Q.vs + 0.04, 0.7, 1.0);
+ringAt("v1", Q.vs, 3.6, 0.8); ringAt("v2", Q.vs + 0.07, 3.0, 0.8); ringAt("v3", Q.vs + 0.14, 2.4, 0.8);
+burst("vs", 1.4);
+haloHit("vs", Q.vs, 1, 0.45, 1.4);
+flick("vs", 4, Q.vs + 0.02, [[0, 0], [0.05, 1], [0.1, 2], [0.15, 3], [0.2, -1], [0.3, 1], [0.36, -1], [0.5, 3], [0.55, -1]], true);
+flick("seam", 3, Q.vs + 0.02, [[0, 0], [0.06, 1], [0.12, -1], [0.2, 2], [0.3, -1], [0.62, 0], [0.68, -1]]);
+sweepAt("vs", Q.vs + 0.55, 0.6);
+tl.fromTo("#pm-players_blue", { x: -26 }, { x: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, Q.vs);
+tl.fromTo("#pm-players_red", { x: 26 }, { x: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, Q.vs);
+for (let t = Q.vs + 1.0; t < Q.banner - 0.3; t += 0.5)
+  tl.fromTo("#pm-vs-halo", { opacity: 0.8 }, { opacity: 0.4, duration: 0.45, ease: "power2.out", immediateRender: false }, t);
+flick("seam", 3, Q.vs + 1.25, [[0, 2], [0.05, -1], [0.09, 1], [0.14, -1]]);
+
+// ---------- 20.0 MALAM NI banner
+tl.fromTo("#pm-banner", { opacity: 1, x: -160, skewX: -14, clipPath: "inset(0% 100% 0% 0%)" },
+  { x: 0, skewX: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "power3.in", immediateRender: false }, Q.banner - 0.32);
+haloHit("banner", Q.banner, 0.9, 0.2, 1.0);
+flash("#pm-flash", Q.banner, 0.5, 0.5);
+flash("#pm-flash-b", Q.banner + 0.03, 0.4, 0.6); flash("#pm-flash-o", Q.banner + 0.03, 0.4, 0.6);
+ringAt("ban", Q.banner, 2.2, 0.7);
+sweepAt("ban", Q.banner + 0.5, 0.8);
+// ---------- 21.0 JAM
+tl.fromTo("#pm-jam", { opacity: 0, scaleX: 0.05 }, { opacity: 1, scaleX: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, Q.jam - 0.1);
+sweepAt("jam", Q.jam + 0.5, 0.7);
+// ---------- 22.0 tagline
+tl.fromTo("#pm-tag_bottom", { opacity: 1, clipPath: "inset(0% 50% 0% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power2.out", immediateRender: false }, Q.tag_bottom - 0.1);
+// ---------- lanes
+Q.lanes.forEach((t, i) => {
+  tl.fromTo("#pm-lane" + i, { opacity: 0, scale: 0, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(2.6)", immediateRender: false }, t - 0.06);
+  haloHit("lane" + i, t, 1, 0.25, 0.7);
+  ringAt("l" + i, t, 1.8, 0.5);
+});
+tl.fromTo("#pm-footer", { opacity: 1, clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.out", immediateRender: false }, Q.footer - 0.1);
+
+// ---------- 28.0 final lockup on the original poster
+tl.fromTo("#pm-poster", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none", immediateRender: false }, Q.final - 0.1);
+flash("#pm-flash", Q.final, 0.95, 0.9);
+flash("#pm-flash-b", Q.final + 0.04, 0.5, 1.0); flash("#pm-flash-o", Q.final + 0.04, 0.5, 1.0);
+ringAt("fin", Q.final, 2.2, 0.9);
+flick("strike", 3, Q.final, [[0, 1], [0.05, -1], [0.1, 2], [0.18, -1]]);
+sweepAt("fr", Q.final + 0.45, 0.7); sweepAt("mt", Q.final + 0.6, 0.7);
+sweepAt("mlbb", Q.final + 0.9, 0.6); sweepAt("lb", Q.final + 1.0, 0.6); sweepAt("lr", Q.final + 1.0, 0.6);
+// glow pulses on every beat over the finished poster
+["friendly", "match", "vs", "logo_blue", "logo_red", "banner"].forEach((n, k) => {
+  tl.set("#pm-" + n + "-halo", { opacity: 0 }, Q.final - 0.1);
+  for (let t = Q.final + 0.5; t < D.DUR - 0.3; t += 0.5)
+    tl.fromTo("#pm-" + n + "-halo", { opacity: 0.38 }, { opacity: 0.08, duration: 0.45, ease: "power2.out", immediateRender: false }, t);
+});
+
+// ---------- rim light: breathe in the intro, pulse on every beat once the drop hits
+tl.fromTo(".rim", { opacity: 0.1 }, { opacity: 0.4, duration: 5.9, ease: "sine.in", immediateRender: false }, 0.1);
+for (let t = Q.match; t < D.DUR - 0.3; t += 0.5) {
+  if (t >= Q.gap && t < Q.vs) continue;
+  const strong = Math.abs((t - Q.match) % 2) < 0.01;
+  tl.fromTo(".rim", { opacity: strong ? 1 : 0.75 }, { opacity: 0.35, duration: 0.45, ease: "power2.out", immediateRender: false }, t);
+}
+
+// ---------- embers (screen space, all seeded)
+for (const e of D.EMB) {
+  const reps = Math.ceil((D.DUR - e.off) / e.d);
+  tl.fromTo("#" + e.id, { y: 0, x: 0 }, { y: -e.dist, x: e.drift, duration: e.d, ease: "none", repeat: reps - 1, immediateRender: false }, e.off);
+  tl.fromTo("#" + e.id, { opacity: 0 }, { opacity: 0.95, duration: e.d / 2, ease: "sine.inOut", yoyo: true, repeat: reps * 2 - 1, immediateRender: false }, e.off);
+}
+tl.fromTo("#pm-embers", { opacity: 0.35 }, { opacity: 1, duration: 1.5, ease: "power2.out", immediateRender: false }, Q.match - 1.5);
+
+tl.set({}, {}, D.DUR);
+window.__timelines["poster"] = tl;
+})();
+</script>
+</template>
