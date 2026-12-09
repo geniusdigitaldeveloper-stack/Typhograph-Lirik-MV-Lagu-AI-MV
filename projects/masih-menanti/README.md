@@ -30,4 +30,5 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 npm run build && npm run check
 npx --yes hyperframes@0.10.23 render --start 99 --end 119 --quality looks -o renders/preview_pre-chorus-ke-chorus_99-119s.mp4
 HYPERFRAMES_RENDER_DETACHED=1 npm run render:4k   # hanya selepas preview diluluskan
+HYPERFRAMES_RENDER_DETACHED=1 npm run render:2k50 # 2K 2560x1440 50fps (versi yang dihantar)
 ```
