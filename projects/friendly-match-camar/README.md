@@ -47,7 +47,7 @@ Poster ini **tidak** dipotong-potong lalu digerakkan:
 | `scripts/assets.py` | tanda MLBB, 2 panel pemain, poster 1080×1350, dan semua tekstur yang dijana (api, lidah api, grunge, cahaya, kabus, gelang, bintang) |
 | `scripts/music.py` | muzik epic battle + SFX disintesis ikut `cues.json` |
 | `scripts/build.mjs` | jana `index.html` + `compositions/poster.html` (susun atur, huruf, kamera, kilat, gegaran) |
-| `assets/fonts/` | Kanit, Permanent Marker, Rajdhani, Teko (lesen OFL) |
+| `assets/fonts/` | Kanit, Rajdhani, Teko (lesen OFL), Permanent Marker (lesen Apache 2.0) |
 
 Poster asal (`assets/src/poster.jpg`) dan semua gambar yang diambil daripadanya (`assets/layers/`)
 **tidak** dikongsi dalam repo, sebab ada wajah pemain dan repo ini public. Muzik

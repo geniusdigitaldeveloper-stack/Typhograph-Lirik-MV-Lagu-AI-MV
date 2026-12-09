@@ -1,0 +1,13 @@
+{
+  "name": "friendly-match-camar-v2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "python -I scripts/assets.py assets/src/poster.jpg .",
+    "music": "python -I scripts/music.py cues.json assets/audio/epic-battle.wav",
+    "build": "node scripts/build.mjs",
+    "check": "npx --yes hyperframes@0.10.23 check",
+    "preview": "npx --yes hyperframes@0.10.23 render --quality draft -o renders/preview_friendly-match-v2_draft.mp4",
+    "render:final": "npx --yes hyperframes@0.10.23 render --quality delivery -o renders/friendly-match-v2_final_1080x1350.mp4"
+  }
+}

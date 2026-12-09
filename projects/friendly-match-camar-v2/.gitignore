@@ -1,0 +1,5 @@
+# poster asal, semua layer yang diambil daripadanya, dan senarai nama pemain — repo public
+assets/src/
+assets/layers/
+# dijana daripada assets/src/roster.json (mengandungi nama pemain)
+compositions/poster.html

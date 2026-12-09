@@ -1,0 +1,33 @@
+{
+  "bpm": 120,
+  "duration": 30,
+  "chords": [[0, "Dm"], [4, "Dm"], [6, "Bb"], [8, "Dm"], [10, "Bb"], [12, "F"], [14, "C"], [16, "Dm"], [18, "Bb"], [20, "F"], [22, "C"], [24, "Dm"], [26, "Bb"], [28, "Dm"]],
+  "teaser": [
+    {"text": "TONIGHT", "t": 0.25, "step": 0.125},
+    {"text": "MALAM NI", "t": 1.75, "step": 0.125},
+    {"text": "SQUAD VS SQUAD", "t": 2.75, "step": 0.0625}
+  ],
+  "strike": 1.5,
+  "header": 3.75,
+  "mlbb": 4.0,
+  "side_l": 4.5,
+  "side_r": 4.75,
+  "friendly": 5.0, "friendly_step": 0.125,
+  "match": 6.0, "match_step": 0.125,
+  "malam": 7.0, "malam_step": 0.125,
+  "drop": 8.0,
+  "blue": {"whip": 8.6, "draw": 8.75, "emblem": 9.25, "team": 9.5, "word1": 9.75, "word1_step": 0.125, "word2": 10.5, "word2_step": 0.125, "plate": 11.0},
+  "red": {"whip": 11.35, "draw": 11.5, "emblem": 12.0, "team": 12.25, "word1": 12.5, "word1_step": 0.125, "word2": 13.25, "word2_step": 0.125, "plate": 13.75},
+  "faceoff": 14.0,
+  "zaps": [14.5, 15.0, 15.25, 15.5],
+  "gap": 15.6,
+  "vs": 16.0,
+  "rows": [[17.0, 17.5], [18.0, 18.5], [19.0, 19.5], [20.0, 20.5], [21.0, 22.0]],
+  "special_reveal": 21.5,
+  "roster_done": 22.5,
+  "lanes": [23.0, 23.125, 23.25, 23.375, 23.5],
+  "bar": 23.75,
+  "items": [24.0, 24.5, 25.0],
+  "footer": 25.5,
+  "final": 28.0
+}

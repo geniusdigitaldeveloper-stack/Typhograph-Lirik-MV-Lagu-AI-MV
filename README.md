@@ -10,3 +10,5 @@ condong 3D (warna syntax, kursor, bar kaca bercahaya, pantulan, bokeh), dibina d
 - Projek: [`projects/friendly-match-camar/`](projects/friendly-match-camar/README.md) — poster
   "Friendly Match" (Budak Camar vs Warden Camar) dibina semula jadi motion graphic 30 s: tulisan
   huruf demi huruf, lencana dan VS dilukis, muzik epic battle.
+- Projek: [`projects/friendly-match-camar-v2/`](projects/friendly-match-camar-v2/README.md) — poster
+  barisan 5 vs 5: nama pemain masuk satu demi satu dengan bunyi pedang, slot misteri "Who's".
