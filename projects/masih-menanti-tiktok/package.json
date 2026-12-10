@@ -1,0 +1,10 @@
+{
+  "name": "masih-menanti-tiktok",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../.claude/skills/typograph-lirik-mv/scripts/build_mv.mjs .",
+    "check": "npx --yes hyperframes@0.10.23 check",
+    "render:tiktok": "npx --yes hyperframes@0.10.23 render --fps 50 --quality looks --start 81.9 --end 170.6 -o renders/tiktok_raw_1080x1920_50fps.mp4"
+  }
+}

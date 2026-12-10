@@ -131,3 +131,13 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
   eksplisit (`ellipse 50% 100% at …`) supaya gradien pudar tepat di tepi kotak.
 - Gegaran: setiap hentakan = jolt → lantun → reda dalam 0.18 s (muat dalam 1/8 beat, tiada tween
   bertindih); ambang kekuatan ≥ 0.42 supaya tidak menggeletar sepanjang masa (~1.4 gegaran/s).
+
+## Format menegak (TikTok 1080×1920)
+
+Buat projek berasingan (video YouTube kekal). Dalam `mv.config.json`: `width` 1080, `height` 1920,
+`fps` 50, `layout` `{FS:76, LH:138, BOX:96, PIVOT_X:540, PIVOT_Y:860}`, `wrapPx` 880 (baris lirik
+dipecah kepada baris seimbang, utamakan pecah selepas tanda baca), `camera` `{lead:0, follow:0.2,
+wideShift:0, shots:{...z lebih kecil}}`. Lampu, laser, EQ, rim dan latar ikut saiz bingkai (direka
+pada 1920×1080, diskala `SX`/`SY`). Output 1920×1080 tidak berubah. Contoh: `projects/masih-menanti-tiktok`.
+Klip: pre-chorus hingga habis chorus; jika ada instrumental selepas chorus, sertakan hingga habis;
+jika terus masuk verse, potong di hujung chorus. Render dengan `--start/--end`.

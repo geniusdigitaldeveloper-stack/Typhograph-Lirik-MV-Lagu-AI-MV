@@ -1,0 +1,246 @@
+{
+  "title": "MASIH MENANTI",
+  "slug": "masih-menanti-tiktok",
+  "audio": "assets/song.mp3",
+  "duration": 342.504,
+  "fps": 50,
+  "width": 1080,
+  "height": 1920,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "header": {
+    "file": "masih-menanti.ts"
+  },
+  "look": {
+    "flat": true,
+    "theme": "light-dusk-dark",
+    "bassFx": true,
+    "smooth": true,
+    "chorusZoom": true
+  },
+  "instrumentalGap": 10,
+  "popupEvery": 3,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "menanti",
+    "berharap",
+    "kembali",
+    "rindu",
+    "bersuara",
+    "pertama",
+    "mencintai",
+    "pergi",
+    "sepi",
+    "saksi",
+    "berganti",
+    "janji",
+    "doa",
+    "bahagia",
+    "selamanya",
+    "usia",
+    "cerita",
+    "lahir",
+    "hati"
+  ],
+  "syntax": {
+    "pink": [
+      "yang",
+      "walau",
+      "sedangkan",
+      "jika",
+      "namun",
+      "andai",
+      "pasti",
+      "kerana",
+      "takkan",
+      "tak",
+      "hingga",
+      "semoga",
+      "dalam",
+      "di",
+      "ini",
+      "pada",
+      "dengan",
+      "mengapa",
+      "bukan",
+      "saat",
+      "mungkin",
+      "biarlah",
+      "cukuplah",
+      "tanpa",
+      "tiada",
+      "benar"
+    ],
+    "purple": [
+      "ku",
+      "aku",
+      "kau",
+      "dirimu",
+      "kita",
+      "bayangmu",
+      "namamu",
+      "cintaku",
+      "hatiku"
+    ],
+    "blue": [
+      "kenangan",
+      "cinta",
+      "hati",
+      "rindu",
+      "setia",
+      "selamanya",
+      "mata",
+      "doa",
+      "bahagia",
+      "kisah",
+      "luka",
+      "ingatan",
+      "takdir",
+      "takdirnya",
+      "sepi",
+      "saksi",
+      "usia",
+      "cerita",
+      "janji",
+      "kehidupan",
+      "teman",
+      "benar-benar"
+    ],
+    "green": [
+      "simpan",
+      "mewarnai",
+      "menghilang",
+      "bertanya",
+      "menjadi",
+      "menyimpan",
+      "reda",
+      "menyebut",
+      "menanti",
+      "berharap",
+      "kembali",
+      "bersuara",
+      "mencintai",
+      "pergi",
+      "meninggalkan",
+      "berganti",
+      "menutup",
+      "menjelma",
+      "lalui",
+      "memisahkan",
+      "memaksanya",
+      "mengiringi",
+      "melupakanmu",
+      "mengenalmu",
+      "memiliki",
+      "hidup",
+      "titip",
+      "mengubah",
+      "lahir",
+      "mati",
+      "mampu",
+      "cuba",
+      "pernah",
+      "diam",
+      "jauh"
+    ],
+    "orange": [
+      "pertama",
+      "setiap",
+      "malam",
+      "waktu",
+      "hari",
+      "sisa",
+      "perjalanan",
+      "hujung",
+      "lagi",
+      "akhirnya",
+      "seluruh",
+      "masih",
+      "tetap",
+      "sendiri",
+      "air",
+      "tempat"
+    ]
+  },
+  "layout": {
+    "FS": 76,
+    "LH": 138,
+    "BOX": 96,
+    "PIVOT_X": 540,
+    "PIVOT_Y": 860
+  },
+  "wrapPx": 880,
+  "camera": {
+    "lead": 0,
+    "follow": 0.2,
+    "wideShift": 0,
+    "shots": {
+      "medium": {
+        "z": -40,
+        "r": [
+          0,
+          0,
+          0
+        ]
+      },
+      "close": {
+        "z": 60,
+        "r": [
+          0,
+          0,
+          0
+        ]
+      },
+      "side": {
+        "z": 0,
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "dy": -30
+      },
+      "low": {
+        "z": 30,
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "dy": 30
+      },
+      "code": {
+        "z": -40,
+        "r": [
+          0,
+          0,
+          0
+        ]
+      },
+      "label": {
+        "z": 100,
+        "r": [
+          0,
+          0,
+          0
+        ]
+      },
+      "title": {
+        "z": 150,
+        "r": [
+          0,
+          0,
+          0
+        ]
+      },
+      "wide": {
+        "z": -460,
+        "r": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

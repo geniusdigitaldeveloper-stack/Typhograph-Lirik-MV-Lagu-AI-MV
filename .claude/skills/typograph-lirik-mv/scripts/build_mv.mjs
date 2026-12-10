@@ -16,6 +16,8 @@ const beats = JSON.parse(fs.readFileSync(path.join(dir, cfg.beats), "utf8"));
 
 const W = cfg.width ?? 1920, H = cfg.height ?? 1080, FPS = cfg.fps ?? 30;
 const DUR = cfg.duration;
+const SX = W / 1920, SY = H / 1080; // frame-relative positions are designed on 1920x1080
+const X = (v) => Math.round(v * SX), Y = (v) => Math.round(v * SY);
 const S = { // layout (paper px) — the whole look scales from FS
   FS: 80, LH: 150, BOX: 100, PIVOT_X: 760, PIVOT_Y: 560, CAM_X: 560, CARET_MAX: 900,
   ...(cfg.layout || {}),
@@ -98,6 +100,33 @@ for (const ir of introRows) {
 }
 
 // --- lyrics, with section comments and instrumental notes in the gaps ---
+// wrapLine(L): word-index groups, one per row. Without cfg.wrapPx a line is one row. With it, the line
+// is split into the fewest rows that fit, balanced, preferring breaks after punctuation.
+function wrapLine(L) {
+  const idx = L.words.map((_, i) => i);
+  if (!cfg.wrapPx) return [idx];
+  const wpx = L.words.map((w) => { const { core, tail } = splitWord(w.text);
+    const big = L.kind === "chorus" && kwSet.has(core.toLowerCase());
+    return S.FS * ADV * (core.length * (big ? KW_SCALE : 1) + tail.length); });
+  const sp = S.FS * ADV, width = (a, b) => wpx.slice(a, b).reduce((x, y) => x + y, 0) + sp * (b - a - 1);
+  if (width(0, idx.length) <= cfg.wrapPx) return [idx];
+  let best = null;
+  const search = (from, parts) => {
+    if (from === idx.length) {
+      const ws = parts.map(([a, b]) => width(a, b));
+      const pun = parts.slice(0, -1).filter(([, b]) => /[,.;:!?]$/.test(L.words[b - 1].text)).length;
+      const cost = parts.length * 1e6 + Math.max(...ws) - Math.min(...ws) - 120 * pun;
+      if (!best || cost < best.cost) best = { cost, parts: parts.slice() };
+      return;
+    }
+    for (let b = from + 1; b <= idx.length; b++) {
+      if (width(from, b) > cfg.wrapPx && b > from + 1) break;
+      parts.push([from, b]); search(b, parts); parts.pop();
+    }
+  };
+  search(0, []);
+  return best.parts.map(([a, b]) => idx.slice(a, b));
+}
 const secLabel = (s) => `// ${s.toLowerCase()}`;
 const instrumentalGap = cfg.instrumentalGap ?? 10;
 let prevEnd = 19.4, prevSection = null, accentIdx = 0;
@@ -123,10 +152,12 @@ for (let i = 0; i < timing.length; i++) {
     codeTimes(r, cAt + 0.25, Math.max(12, label.length / Math.max(0.5, nextStartLead - cAt - 0.6)));
     prevSection = L.section;
   }
-  // lyric row
+  // lyric row(s): one row per line, or several when cfg.wrapPx is set (narrow / vertical frames)
   const acc = ROW_ACCENTS[accentIdx++ % ROW_ACCENTS.length];
-  const row = addRow({ type: "lyric", act: r3(L.start - 0.4), kind: L.kind, acc, line: L, charT: [], charMode: [], words: [] });
-  L.words.forEach((w, wi) => {
+  for (const part of wrapLine(L)) {
+  const pw0 = L.words[part[0]];
+  const row = addRow({ type: "lyric", act: r3(part[0] === 0 ? L.start - 0.4 : Math.max(L.words[part[0] - 1].start + 0.15, pw0.start - 0.32)), kind: L.kind, acc, line: L, charT: [], charMode: [], words: [] });
+  part.map((i) => [L.words[i], i - part[0]]).forEach(([w, wi]) => {
     const { core, tail } = splitWord(w.text);
     const cls = lex[core.toLowerCase()] ?? "white";
     const big = L.kind === "chorus" && kwSet.has(core.toLowerCase());
@@ -145,8 +176,9 @@ for (let i = 0; i < timing.length; i++) {
     }
     row.words.push({ start: r3(t0), end: r3(t0 + sp), big });
   });
-  prevEnd = L.end;
   lyricRows.push(row);
+  }
+  prevEnd = L.end;
 }
 // --- outro ---
 const lastL = timing[timing.length - 1];
@@ -232,13 +264,13 @@ const LCOLS = ["blue", "pink", "purple", "cyan"]; // wash / edge colour cycle, o
 // moving-head beams: 5 hung above the frame, 2 on the floor corners. rotation in deg, 0 = straight down.
 // open[0] / open[1] = the two ends of the sweep (they cross), closed = pre-roll (all aimed at the middle).
 const BEAMS = [
-  { x: 150, y: -60, c: ["blue", "pink"], open: [-34, -6], closed: -27 },
-  { x: 560, y: -70, c: ["pink", "purple"], open: [12, -28], closed: -14 },
-  { x: 960, y: -80, c: ["purple", "cyan"], open: [-20, 20], closed: 0 },
-  { x: 1360, y: -70, c: ["cyan", "blue"], open: [-12, 28], closed: 14 },
-  { x: 1770, y: -60, c: ["blue", "pink"], open: [34, 6], closed: 27 },
-  { x: -40, y: 1150, c: ["pink", "cyan"], open: [214, 240], closed: 222 },
-  { x: 1960, y: 1150, c: ["cyan", "pink"], open: [146, 120], closed: 138 },
+  { x: X(150), y: -60, c: ["blue", "pink"], open: [-34, -6], closed: -27 },
+  { x: X(560), y: -70, c: ["pink", "purple"], open: [12, -28], closed: -14 },
+  { x: X(960), y: -80, c: ["purple", "cyan"], open: [-20, 20], closed: 0 },
+  { x: X(1360), y: -70, c: ["cyan", "blue"], open: [-12, 28], closed: 14 },
+  { x: X(1770), y: -60, c: ["blue", "pink"], open: [34, 6], closed: 27 },
+  { x: X(-40), y: Y(1150), c: ["pink", "cyan"], open: [214, 240], closed: 222 },
+  { x: X(1960), y: Y(1150), c: ["cyan", "pink"], open: [146, 120], closed: 138 },
 ];
 const LZ = Array.from({ length: 8 }, (_, i) => r3(-56 + (112 * i) / 7)); // laser fan angles
 const LZ_COLS = ["green", "cyan", "pink", "blue"];
@@ -339,6 +371,7 @@ if (FLAT) Object.assign(SHOTS, { // straight-on: shots differ by distance and fr
   low: { z: 250, r: [0, 0, 0], dy: 42 }, code: { z: 20, r: [0, 0, 0] }, label: { z: 260, r: [0, 0, 0] },
   title: { z: 300, r: [0, 0, 0] }, wide: { z: -400, r: [0, 0, 0] }, ...(CAMCFG.shots || {}),
 });
+const FOLLOW = CAMCFG.follow ?? 1, WIDE_SHIFT = CAMCFG.wideShift ?? 140; // follow < 1: keep the whole row in frame
 const LEAD = CAMCFG.lead ?? 200; // the focused word sits this many px right of the pivot (≈ frame centre)
 const TR = { fx: [], fy: [], z: [], rx: [], ry: [], rz: [], bump: [] };
 const key = (t, dur, ease, v) => {
@@ -393,10 +426,10 @@ content.forEach((r, i) => {
   const s = sOf(shot.z), [rx, ry, rz] = shot.r;
   const pts = focusPoints(r);
   const fy = r.y + S.BOX / 2 + (shot.dy ?? 0);
-  const fxOf = (p) => (p.x0 + p.x1) / 2 - LEAD / s;
+  const fxOf = (p) => r.width / 2 + FOLLOW * ((p.x0 + p.x1) / 2 - r.width / 2) - LEAD / s;
   const ed = i === 0 ? 3.2 : zoomIn ? 0.75 : zoomOut ? 1.1 : MOVE[0]; // first line: long push-in from the opening wide
   if (zoomIn) { dive = false; key(r.act, ed, "expo.out", { fx: fxOf(pts[0]), fy, rx, ry, rz, z: shot.z + 160 }); }
-  else key(r.act, ed, zoomOut ? "power2.inOut" : MOVE[1], { fx: zoomOut ? r.width / 2 - 140 / s : fxOf(pts[0]), fy: zoomOut ? fy - S.LH : fy, rx, ry, rz, z: dive ? shot.z - 540 : shot.z });
+  else key(r.act, ed, zoomOut ? "power2.inOut" : MOVE[1], { fx: zoomOut ? r.width / 2 - WIDE_SHIFT / s : fxOf(pts[0]), fy: zoomOut ? fy - S.LH : fy, rx, ry, rz, z: dive ? shot.z - 540 : shot.z });
   const t0 = pts[0].t, tEnd = Math.max(...pts.map((p) => p.end));
   let zFrom = r.act + ed;
   if (dive) { // start wide, dive into the line over its first words
@@ -422,7 +455,7 @@ content.forEach((r, i) => {
   } else if (gap >= 0.9) {
     const wz = Math.min(shot.z - 430, -170), ws = sOf(wz);
     const pd = Math.min(1.4, gap - 0.15);
-    key(tEnd + 0.12, pd, "power2.inOut", { fx: r.width / 2 - 140 / ws, z: wz, rx: rx + 5, ry: ry - 6, rz: rz - 3.5 });
+    key(tEnd + 0.12, pd, "power2.inOut", { fx: r.width / 2 - WIDE_SHIFT / ws, z: wz, rx: rx + 5, ry: ry - 6, rz: rz - 3.5 });
     let t = tEnd + 0.12 + pd, k = 0;
     while (gap > 6 && nextAt - t > 2.4) {
       const d = Math.min(3.2, nextAt - t - 0.3), odd = k % 2;
@@ -452,7 +485,7 @@ for (const k in TR) { // no overlapping tweens on a track: a newer key cuts the 
 const PAR = { far: [0.07, 0.03, 0.12], mid: [0.14, 0.06, 0.3], near: [0.22, 0.1, 0.55] };
 const fyMax = Math.max(...TR.fy.map((k) => k[3]));
 const parallax = Object.fromEntries(Object.entries(PAR).map(([n, [kx, ky, kz]]) => [n, {
-  h: Math.ceil(1700 + fyMax * ky + 120),
+  h: Math.ceil(1700 + Math.max(0, H - 1080) + fyMax * ky + 120),
   bx: TR.fx.map(([t, d, e, v]) => [t, d, e, r3(-(v - 700) * kx)]),
   by: TR.fy.map(([t, d, e, v]) => [t, d, e, r3(-v * ky)]),
   bz: TR.z.map(([t, d, e, v]) => [t, d, e, r3(1 + Math.max(0, sOf(v) - 0.7) * kz)]),
@@ -710,7 +743,7 @@ ${colorCss}
 .tbar{display:inline-block;vertical-align:middle;width:900px;height:22px;border-radius:11px;background:rgba(255,255,255,.08);margin-right:30px;overflow:hidden}
 #tfill{width:100%;height:100%;background:linear-gradient(90deg,${PAL.green},${PAL.cyan});transform-origin:0 50%}
 #ed-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 52%,rgba(0,0,0,0) 45%,${THEMED ? "var(--vig)" : "rgba(2,4,10,.72)"} 100%)}
-#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:1520px}
+#fx-sweep{position:absolute;left:-1500px;top:-220px;width:760px;height:${H + 440}px}
 #fx-sweep i{position:absolute;inset:0;transform:skewX(-24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,220,255,.10) 40%,rgba(235,245,255,.26) 50%,rgba(190,220,255,.10) 60%,rgba(255,255,255,0))}
 #fx-ring{position:absolute;left:${S.PIVOT_X - 300}px;top:${S.PIVOT_Y + 20 - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid rgba(210,232,255,.92);
   box-shadow:0 0 40px rgba(110,180,255,.85),inset 0 0 40px rgba(110,180,255,.6);opacity:0}
@@ -726,7 +759,7 @@ ${colorCss}
 #fx-rim .rf{position:absolute;inset:0;background:var(--rc);opacity:.5}
 #fx-rim .rl{padding:6px;box-sizing:border-box;opacity:1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#fx-rim .rim-spin{position:absolute;left:-240px;top:-660px;width:2400px;height:2400px;
+#fx-rim .rim-spin{position:absolute;left:${W / 2 - 1200}px;top:${H / 2 - 1200}px;width:2400px;height:2400px;
   background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--rc) 66deg,#fff 78deg,rgba(0,0,0,0) 82deg,rgba(0,0,0,0) 180deg,${PAL.pink} 246deg,#fff 258deg,rgba(0,0,0,0) 262deg)}
 #fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 0%,var(--rc) 18%,rgba(0,0,0,0) 100%)}
@@ -755,8 +788,8 @@ ${termHtml}
 ${rimP ? `  <div id="fx-rim" data-layout-ignore>
     <div class="rb" id="rim-b" data-layout-ignore><div class="rf" data-layout-ignore></div><div class="rim-spin" data-layout-ignore></div></div>
     <div class="rl" data-layout-ignore><div class="rim-spin" data-layout-ignore></div></div>
-    <div class="ck" id="rim-c0" style="left:0;top:0" data-layout-ignore></div><div class="ck" id="rim-c1" style="left:1920px;top:0" data-layout-ignore></div>
-    <div class="ck" id="rim-c2" style="left:0;top:1080px" data-layout-ignore></div><div class="ck" id="rim-c3" style="left:1920px;top:1080px" data-layout-ignore></div>
+    <div class="ck" id="rim-c0" style="left:0;top:0" data-layout-ignore></div><div class="ck" id="rim-c1" style="left:${W}px;top:0" data-layout-ignore></div>
+    <div class="ck" id="rim-c2" style="left:0;top:${H}px" data-layout-ignore></div><div class="ck" id="rim-c3" style="left:${W}px;top:${H}px" data-layout-ignore></div>
   </div>
 ` : ""}  <div id="fx-flash" data-layout-ignore></div>
   <div id="ed-fade" data-layout-ignore></div>
@@ -983,36 +1016,37 @@ const laserHtml = LZ.map((_, i) => {
   const c = PAL[LZ_COLS[i % LZ_COLS.length]];
   return `      <div class="lz" id="lz${i}" style="background:linear-gradient(180deg,rgba(255,255,255,.95),${c} 5%,${c}00 86%);box-shadow:0 0 12px 1px ${c}"></div>`;
 }).join("\n");
+const BMW = Math.round(1200 * Math.max(0.75, Math.min(1, SX))), BMH = Math.round(1600 * Math.max(1, SY));
 const bgHtml = `<template>
 <style>
 #root{position:absolute;inset:0;overflow:hidden}
 #bg-base{position:absolute;inset:0;background:radial-gradient(ellipse at 42% 46%,#131b33 0%,#0a0f1f 45%,#04060c 100%)}
 .glow{position:absolute;border-radius:50%;opacity:0}
-#bg-g1{left:120px;top:80px;width:1100px;height:900px;background:radial-gradient(circle,rgba(60,130,255,.30),rgba(0,0,0,0) 65%)}
-#bg-g2{left:900px;top:200px;width:1000px;height:900px;background:radial-gradient(circle,rgba(40,210,230,.20),rgba(0,0,0,0) 65%)}
-#bg-g3{left:200px;top:300px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
-#bg-g4{left:800px;top:60px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
+#bg-g1{left:${X(120)}px;top:${Y(80)}px;width:1100px;height:900px;background:radial-gradient(circle,rgba(60,130,255,.30),rgba(0,0,0,0) 65%)}
+#bg-g2{left:${X(900)}px;top:${Y(200)}px;width:1000px;height:900px;background:radial-gradient(circle,rgba(40,210,230,.20),rgba(0,0,0,0) 65%)}
+#bg-g3{left:${X(200)}px;top:${Y(300)}px;width:1200px;height:900px;background:radial-gradient(circle,rgba(255,80,160,.22),rgba(0,0,0,0) 65%)}
+#bg-g4{left:${X(800)}px;top:${Y(60)}px;width:1100px;height:1000px;background:radial-gradient(circle,rgba(160,110,255,.26),rgba(0,0,0,0) 65%)}
 #bg-shake{position:absolute;inset:0}
 #bg-light{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 75% 70% at 46% 44%,#ffffff 0%,#f2f5fb 42%,#dfe6f2 78%,#cfd8ea 100%)}
 #bg-light i{position:absolute;border-radius:50%;opacity:.55}
-#bg-bass{position:absolute;left:-200px;top:420px;width:2320px;height:900px;opacity:0;
+#bg-bass{position:absolute;left:-200px;top:${H - 660}px;width:${W + 400}px;height:900px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 70%,rgba(90,150,255,.55) 0%,rgba(150,80,255,.22) 45%,rgba(0,0,0,0) 100%)}
-#bg-ring{position:absolute;left:560px;top:140px;width:800px;height:800px;border-radius:50%;opacity:0;
+#bg-ring{position:absolute;left:${W / 2 - 400}px;top:${H / 2 - 400}px;width:800px;height:800px;border-radius:50%;opacity:0;
   border:6px solid rgba(150,200,255,.9);box-shadow:0 0 60px rgba(90,160,255,.8),inset 0 0 60px rgba(90,160,255,.5)}
-#bg-eq{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0}
+#bg-eq{position:absolute;left:0;top:${H === 1080 ? "0" : H - 1080 + "px"};width:1920px;height:1080px;opacity:0${SX < 1 ? `;transform-origin:0 100%;transform:scale(${r3(SX)})` : ""}}
 #bg-eqh{position:absolute;left:300px;bottom:70px;width:660px;height:300px;-webkit-box-reflect:right 0}
 .eqb{position:absolute;bottom:0;width:30px;height:300px;border-radius:6px 6px 2px 2px;transform-origin:50% 100%;transform:scaleY(.06);
   background:linear-gradient(0deg,${PAL.blue} 0%,${PAL.purple} 55%,${PAL.pink} 100%);box-shadow:0 0 18px rgba(110,160,255,.55)}
 #bg-bok{position:absolute;inset:0}
 #bg-wash{position:absolute;inset:0;opacity:0;--wc:${PAL.blue}}
-#bg-wash-i{position:absolute;left:-220px;top:-300px;width:2360px;height:1150px;opacity:.42;background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
+#bg-wash-i{position:absolute;left:-220px;top:-300px;width:${W + 440}px;height:${Y(1150)}px;opacity:.42;background:radial-gradient(ellipse at 50% 0%,var(--wc) 0%,rgba(0,0,0,0) 70%)}
 #bg-lights{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
 #bg-beams{position:absolute;inset:0;opacity:.55}
-.beam{position:absolute;width:1200px;height:1600px;margin-left:-600px;transform-origin:600px 0}
-.beam .ba,.beam .bb{position:absolute;left:0;top:0;width:1200px;height:1600px;background-size:100% 100%}
+.beam{position:absolute;width:${BMW}px;height:${BMH}px;margin-left:-${BMW / 2}px;transform-origin:${BMW / 2}px 0}
+.beam .ba,.beam .bb{position:absolute;left:0;top:0;width:${BMW}px;height:${BMH}px;background-size:100% 100%}
 .beam .bb{opacity:0}
 #bg-lasers{position:absolute;inset:0;opacity:0}
-.lz{position:absolute;left:960px;top:-30px;width:4px;height:2000px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
+.lz{position:absolute;left:${W / 2}px;top:-30px;width:4px;height:${Math.round(2000 * Math.max(1, SY))}px;margin-left:-2px;transform-origin:2px 0;border-radius:2px}
 #bg-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 40%,rgba(200,225,255,.85) 0%,rgba(110,160,255,.35) 40%,rgba(0,0,0,0) 75%)}
 .bz{position:absolute;inset:0;transform-origin:50% 50%}
 .bl,.bx{position:absolute;left:0;top:0;width:0;height:0}
@@ -1021,7 +1055,7 @@ const bgHtml = `<template>
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
   <div id="bg-base" data-layout-ignore></div>
-${THEMED ? `  <div id="bg-light" data-layout-ignore><i style="left:-180px;top:-260px;width:1100px;height:900px;background:radial-gradient(circle,rgba(120,175,255,.45),rgba(255,255,255,0) 65%)"></i><i style="left:1050px;top:380px;width:1100px;height:900px;background:radial-gradient(circle,rgba(255,150,200,.32),rgba(255,255,255,0) 65%)"></i><i style="left:620px;top:-200px;width:900px;height:800px;background:radial-gradient(circle,rgba(180,150,255,.30),rgba(255,255,255,0) 65%)"></i></div>
+${THEMED ? `  <div id="bg-light" data-layout-ignore><i style="left:${X(-180)}px;top:${Y(-260)}px;width:1100px;height:900px;background:radial-gradient(circle,rgba(120,175,255,.45),rgba(255,255,255,0) 65%)"></i><i style="left:${X(1050)}px;top:${Y(380)}px;width:1100px;height:900px;background:radial-gradient(circle,rgba(255,150,200,.32),rgba(255,255,255,0) 65%)"></i><i style="left:${X(620)}px;top:${Y(-200)}px;width:900px;height:800px;background:radial-gradient(circle,rgba(180,150,255,.30),rgba(255,255,255,0) 65%)"></i></div>
 ` : ""}  <div id="bg-shake" data-layout-ignore>
   <div class="glow" id="bg-g1"></div><div class="glow" id="bg-g2"></div><div class="glow" id="bg-g3"></div><div class="glow" id="bg-g4"></div>
   <div id="bg-wash" data-layout-ignore><div id="bg-wash-i" data-layout-ignore></div></div>
