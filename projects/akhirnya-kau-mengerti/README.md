@@ -10,7 +10,7 @@ percikan partikel, dan lirik huruf besar gaya LCD/piksel hijau di tepi depan mej
 | `lyrics/lirik.txt` | lirik tepat seperti diberi |
 | `lyrics/SEMAK-TIMING.md` | jadual timing setiap baris + nota semakan |
 | `lyrics/timing.json` | masa setiap perkataan (MMS forced alignment pada stem vokal) |
-| `lyrics/fa_repeat_L13-16.json` | masa ulangan chorus 4:25–4:50 (belum dipaparkan, tunggu kebenaran) |
+| `lyrics/fa_repeat_L13-16.json` | masa ulangan chorus 4:25–4:50 (teks disalin dari L13–L16, dipaparkan melalui `repeats`) |
 | `lyrics/beats.json`, `lyrics/hits.json` | beat/downbeat + kekuatan kick/snare setiap 1/8 beat |
 | `assets/spectrum.js` | spectrum FFT sebenar lagu (96 jalur log, 50 baris/s) + tenaga bass, dari `make_spectrum.py` |
 | `mv.config.json` | tajuk, saiz, fps, `repeats` |

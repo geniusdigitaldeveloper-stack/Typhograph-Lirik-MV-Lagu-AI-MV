@@ -9,5 +9,95 @@
   "height": 1080,
   "timing": "lyrics/timing.json",
   "beats": "lyrics/beats.json",
-  "hits": "lyrics/hits.json"
+  "hits": "lyrics/hits.json",
+  "repeats": [
+    {
+      "of": "L13",
+      "kind": "chorus",
+      "section": "Chorus (ulangan)",
+      "words": [
+        [
+          265.581,
+          268.943
+        ],
+        [
+          269.163,
+          269.484
+        ],
+        [
+          269.584,
+          270.544
+        ]
+      ]
+    },
+    {
+      "of": "L14",
+      "kind": "chorus",
+      "section": "Chorus (ulangan)",
+      "words": [
+        [
+          272.446,
+          273.407
+        ],
+        [
+          273.647,
+          275.188
+        ],
+        [
+          275.328,
+          276.489
+        ],
+        [
+          276.589,
+          277.129
+        ]
+      ]
+    },
+    {
+      "of": "L15",
+      "kind": "chorus",
+      "section": "Chorus (ulangan)",
+      "words": [
+        [
+          279.031,
+          279.731
+        ],
+        [
+          279.871,
+          281.793
+        ],
+        [
+          282.033,
+          282.613
+        ],
+        [
+          282.713,
+          283.714
+        ]
+      ]
+    },
+    {
+      "of": "L16",
+      "kind": "chorus",
+      "section": "Chorus (ulangan)",
+      "words": [
+        [
+          285.616,
+          286.576
+        ],
+        [
+          286.837,
+          287.617
+        ],
+        [
+          288.398,
+          289.238
+        ],
+        [
+          289.719,
+          290.259
+        ]
+      ]
+    }
+  ]
 }

@@ -28,6 +28,10 @@
 | L26 | Final Chorus | 4:06.13 | 4:10.83 | Cinta ini tidak pernah pergi. | OK |  |
 | L27 | Final Chorus | 4:12.71 | 4:17.50 | Selagi nafas masih bernyawa, | OK |  |
 | L28 | Final Chorus | 4:19.28 | 4:23.98 | Kan kujaga cinta kita. | OK |  |
+| L13r | Chorus (ulangan) | 4:25.58 | 4:30.54 | Akhirnya kau mengerti, | OK |  |
+| L14r | Chorus (ulangan) | 4:32.45 | 4:37.13 | Kasihku lahir seikhlas hati. | OK |  |
+| L15r | Chorus (ulangan) | 4:39.03 | 4:43.71 | Bukan sekadar indah bicara, | OK |  |
+| L16r | Chorus (ulangan) | 4:45.62 | 4:50.26 | Tetapi setia menjaga cinta. | OK |  |
 
 ## Nota semakan
 
@@ -35,5 +39,5 @@
 - **L13 / L25 "Akhirnya"**: skor FA rendah kerana nota dipanjangkan (~1.7 s dan ~3.4 s), tetapi onset jatuh tepat pada naik tenaga vokal (1:50.9 dan 3:59.0). Masa dikekalkan.
 - **2:16–2:38** dan **3:33–3:59**: instrumental (tiada lirik). Spectrum, titisan cecair setiap downbeat dan partikel terus bergerak.
 - **L17–L24** ("Kini tiada lagi keraguan," → "Kini bersinar dengan bahagia."): dalam lirik, rangkap ini tiada label selepas `(Chorus)`, jadi dianggap **Chorus** (spectrum tinggi, gegaran, lebih banyak partikel). Kalau L21–L24 sepatutnya Bridge/Verse, jana semula dengan `S21-24=Bridge`.
-- **4:25.6–4:50.3 — ULANGAN tiada dalam teks lirik**: penyanyi mengulang L13–L16 ("Akhirnya kau mengerti," / "Kasihku lahir seikhlas hati." / "Bukan sekadar indah bicara," / "Tetapi setia menjaga cinta."). Masa sudah di-align (L13 4:25.58, L14 4:32.45, L15 4:39.03, L16 4:45.62). Belum dipaparkan: **perlu kebenaran pengguna** (`repeats` dalam `mv.config.json`).
+- **4:25.6–4:50.3 — ULANGAN chorus** (dinyanyi semula, tiada dalam teks lirik): atas arahan pengguna, teks **disalin tepat** dari L13–L16 (Whisper dengar baris yang sama) dan dipaparkan dengan masa nyanyian ulangan: L13 4:25.58, L14 4:32.45, L15 4:39.03, L16 4:45.62 (`repeats` dalam `mv.config.json`).
 - **4:50–5:04.6**: outro instrumental; tajuk dipaparkan semula.
