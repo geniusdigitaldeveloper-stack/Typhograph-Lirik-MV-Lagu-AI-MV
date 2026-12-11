@@ -1,0 +1,12 @@
+{
+  "name": "akhirnya-kau-mengerti",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../.claude/skills/typograph-lirik-mv/scripts/build_spectrum_mv.mjs .",
+    "dev": "npx --yes hyperframes@0.10.23 preview",
+    "check": "npx --yes hyperframes@0.10.23 check",
+    "render:preview": "npx --yes hyperframes@0.10.23 render --start 99 --end 118.5 --quality looks -o renders/preview_pre-chorus_chorus.mp4",
+    "render:final": "npx --yes hyperframes@0.10.23 render --quality delivery -o renders/akhirnya-kau-mengerti_final_1920x1080_50fps.mp4"
+  }
+}

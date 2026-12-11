@@ -67,6 +67,24 @@ Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]` atau bar
 `Final Chorus` / `Bridge`. Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
 `build_timing.py ... "S21-28=Verse 3"`.
 
+## Gaya alternatif: Audio Spectrum (Visualizer + Bass) — `"style": "spectrum"`
+
+Bila pengguna minta "Audio Spectrum", "visualizer + bass" atau beri video rujukan meja hitam + spectrum pink +
+muncung cecair (contoh: `projects/akhirnya-kau-mengerti`). Satu `<canvas>` dilukis dari masa (`hf-seek`):
+meja berkilat perspektif 3D sudut rendah (kamera di kanan memandang kiri, hujung kanan lebih dekat),
+spectrum FFT sebenar (garis nipis pink + pantulan), muncung di kiri mencetak huruf cecair (baring, diputar 180°
+supaya susunan conveyor konsisten; warna bertukar setiap baris) yang pecah jadi partikel di kanan, lirik
+VT323 hijau bercahaya di tepi depan meja (muncul ikut onset setiap perkataan) + pantulan. Chorus: spectrum
+lebih tinggi, lebih banyak partikel, gegaran kamera ikut `hits.json`. Instrumental: titisan cecair setiap downbeat.
+
+```bash
+python -I $SK/make_spectrum.py song44.wav $P/assets/spectrum.js --fps 50   # FFT, 96 jalur log
+node $SK/build_spectrum_mv.mjs $P     # index.html + assets/mvdata.js + assets/stage.js (spectrum_stage.js)
+```
+Fon `assets/fonts/VT323-Regular.ttf` (OFL). `mv.config.json`: `title`, `fps`, `duration`, pilihan `shots`,
+`geometry`, `liquid` (warna), `repeats` (`[{"of": "L13", "words": [[s, e], ...]}]` — ulangan lirik yang
+dinyanyi semula, hanya selepas pengguna setuju). Langkah timing, beat dan hits sama seperti di bawah.
+
 ## Aliran kerja
 
 ```bash

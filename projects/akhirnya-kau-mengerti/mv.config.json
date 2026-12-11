@@ -1,0 +1,13 @@
+{
+  "title": "AKHIRNYA KAU MENGERTI",
+  "slug": "akhirnya-kau-mengerti",
+  "style": "spectrum",
+  "audio": "assets/song.mp3",
+  "duration": 304.56,
+  "fps": 50,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "hits": "lyrics/hits.json"
+}
