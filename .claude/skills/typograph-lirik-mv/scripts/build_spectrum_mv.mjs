@@ -52,7 +52,7 @@ if (title && firstStart > 12) {
 lines.forEach((l, i) => {
   const next = lines[i + 1];
   captions.push({ text: l.text, words: l.words, show: l.words[0].start,
-    hide: r3(next ? Math.min(next.start + 0.25, l.end + 3.0) : l.end + 3.0) });
+    hide: r3(next ? Math.min(next.start - 0.02, l.end + 3.0) : l.end + 3.0) });
 });
 if (title && DUR - lastEnd > 8) {
   const t0 = lastEnd + 3.2, tw = title.split(/\s+/);
@@ -109,6 +109,7 @@ const MV = {
   liquid: cfg.liquid || [[120, 255, 70], [70, 150, 255], [255, 60, 170], [255, 150, 40], [170, 90, 255], [255, 225, 60]],
   caption: cfg.caption || { core: [128, 255, 64], glow: [90, 255, 40] },
   spectrumColour: cfg.spectrumColour || [255, 30, 110],
+  chorusOnsets: lines.filter((l) => l.kind === "chorus").map((l) => r3(l.start)),
   geometry: cfg.geometry || {}, shots, camKeys, chorus, dropSpans, plines, captions, chars,
   beats: beats.downbeats.map(r3), hits: hits.hits.filter((h) => h[0] >= 0),
 };

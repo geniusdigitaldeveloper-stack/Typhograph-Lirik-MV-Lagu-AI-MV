@@ -211,6 +211,12 @@
     SPR.glow = LIQ.map((col) => dotSprite(col, 64, 0.05));
     SPR.pinkGlow = dotSprite(PINK, 64, 0.05);
     SPR.white = dotSprite([255, 240, 250], 64, 0.05);
+    SPR.bokeh = (MV.wash || [[255, 40, 150], [150, 70, 255], [50, 150, 255], [255, 130, 40], [255, 40, 90], [90, 255, 160]]).map((col) => {
+      const r = 64, c = canvas(r * 2, r * 2), g = c.getContext("2d");
+      const gr = g.createRadialGradient(r, r, 0, r, r, r);
+      gr.addColorStop(0, rgba(col, 0.22)); gr.addColorStop(0.78, rgba(col, 0.3)); gr.addColorStop(0.9, rgba(mix(col, [255, 255, 255], 0.3), 0.55)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); return c;
+    });
     READY = true;
   }
 
@@ -401,6 +407,7 @@
     const r = specRow(t), N = G.specN;
     const hmax = G.specH * (0.75 + 0.35 * ch);
     const batches = 6, per = Math.ceil(N / batches);
+    const caps = [];
     ctx.globalCompositeOperation = "lighter";
     for (let pass = 0; pass < 2; pass++) {
       for (let bi = 0; bi < batches; bi++) {
@@ -414,6 +421,7 @@
           proj(x, 0, G.zSpec, A);
           proj(x, refl ? -h * 0.85 : h, G.zSpec, B);
           ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+          if (pass === 1 && !refl && ch > 0.05 && k % 2 === 0) { caps.push(B[0], B[1], B[2]); }
           wsum += A[2]; cnt++;
         }
         const sc = wsum / Math.max(1, cnt);
@@ -426,6 +434,11 @@
         }
         ctx.stroke();
       }
+    }
+    // white-hot peak caps in the chorus
+    for (let i = 0; i < caps.length; i += 3) {
+      const s = 3.2 * caps[i + 2] * 2.2;
+      ctx.globalAlpha = 0.6 * ch; ctx.drawImage(SPR.white, caps[i] - s, caps[i + 1] - s, s * 2, s * 2);
     }
     reset();
   }
@@ -579,7 +592,7 @@
     const z = G.zCap, y0 = G.capY;
     for (const c of caps) {
       if (t < c.show - 0.05 || t > c.hide + 0.05) continue;
-      const out = 1 - sstep((t - (c.hide - 0.35)) / 0.35);
+      const out = 1 - sstep((t - (c.hide - 0.3)) / 0.3);
       if (out <= 0.01) continue;
       for (const k of c.chars) {
         if (!k.ch || k.ch === " ") continue;
@@ -609,6 +622,216 @@
     reset();
   }
 
+
+  // ---------- scenery (whole song) and the chorus show ----------
+  const DB = MV.beats; // downbeats
+  const CH_ON = MV.chorusOnsets || []; // vocal onset of every chorus line
+  const DROPS = CH.map((c) => c[0] + 0.35); // first chorus line of each chorus block = the "drop"
+  const WASH = MV.wash || [[255, 40, 150], [150, 70, 255], [50, 150, 255], [255, 130, 40], [255, 40, 90], [90, 255, 160]];
+  function washAt(t, off = 0) {
+    const k = Math.max(0, bsearch(DB, t, (x) => x));
+    const u = DB.length ? sstep((t - DB[k]) / 0.3) : 1;
+    return mix(WASH[(k + off + WASH.length - 1) % WASH.length], WASH[(k + off) % WASH.length], u);
+  }
+  function pulseAt(list, t, dur) { // 1 at an event, decaying over dur
+    const i = bsearch(list, t, (x) => (Array.isArray(x) ? x[0] : x));
+    if (i < 0) return 0;
+    const e = Array.isArray(list[i]) ? list[i][0] : list[i];
+    return Math.exp(-(t - e) / dur);
+  }
+  const KICKT = KICKS.map((h) => h[0]);
+
+  const BOKEH = Array.from({ length: 34 }, (_, i) => ({
+    x: lerp(-3200, 4200, rnd(i, 11)), y: lerp(150, 2000, rnd(i, 12)), z: lerp(2600, 6500, rnd(i, 13)),
+    r: lerp(70, 260, rnd(i, 14)), sp: lerp(0.03, 0.12, rnd(i, 15)), ph: rnd(i, 16) * 6.28, c: i % 6,
+  }));
+  function drawBokeh(t, bass, ch) {
+    ctx.globalCompositeOperation = "lighter";
+    for (const b of BOKEH) {
+      proj(b.x + Math.sin(t * b.sp + b.ph) * 120, b.y + Math.cos(t * b.sp * 0.8 + b.ph) * 60, b.z, A);
+      if (A[3] < 100) continue;
+      const s = b.r * A[2] * (1 + 0.08 * bass);
+      if (A[0] < -s || A[0] > W + s || A[1] < -s || A[1] > H + s) continue;
+      ctx.globalAlpha = (0.16 + 0.06 * Math.sin(t * 0.6 + b.ph)) * (1 + 0.9 * ch) * (0.8 + 0.4 * bass);
+      ctx.drawImage(SPR.bokeh[b.c], A[0] - s, A[1] - s, s * 2, s * 2);
+    }
+    reset();
+  }
+
+  // giant circular spectrum in the sky behind the table
+  const RING = Object.assign({ x: 650, y: 600, z: 3000, r: 430, n: 144 }, (MV.geometry || {}).ring || {});
+  const RA = [0, 0, 0, 0];
+  function drawRing(t, bass, ch) {
+    const r = specRow(t);
+    proj(RING.x, RING.y, RING.z, RA);
+    const cx = RA[0], cy = RA[1], sc = RA[2];
+    const R = RING.r * sc * (1 + 0.1 * bass + 0.05 * ch), L = 360 * sc * (0.65 + 0.55 * ch);
+    const rot = t * 0.06;
+    const col = mix(PINK, washAt(t), 0.55 * ch);
+    ctx.globalCompositeOperation = "lighter";
+    // soft core glow
+    const gs = R * 1.7;
+    ctx.globalAlpha = 0.14 + 0.25 * bass * (0.5 + ch);
+    ctx.drawImage(SPR.pinkGlow, cx - gs, cy - gs, gs * 2, gs * 2);
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      for (let k = 0; k < RING.n; k++) {
+        const u = k / RING.n, m = u < 0.5 ? u * 2 : (1 - u) * 2; // mirrored: bass at top and bottom
+        const fb = m * (NB - 1) * 0.85, i0 = Math.floor(fb);
+        const v = lerp(r[i0], r[Math.min(NB - 1, i0 + 1)], fb - i0);
+        const a = rot + u * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+        const l = 6 * sc + Math.pow(v, 1.2) * L;
+        ctx.moveTo(cx + ca * R, cy + sa * R); ctx.lineTo(cx + ca * (R + l), cy + sa * (R + l));
+      }
+      ctx.strokeStyle = pass === 0 ? rgba(col, 0.1 + 0.12 * ch) : rgba(mix(col, [255, 255, 255], 0.15), 0.42 + 0.4 * ch);
+      ctx.lineWidth = (pass === 0 ? 9 : 3) * sc * 2.2;
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, Math.PI * 2);
+    ctx.strokeStyle = rgba(col, 0.32 + 0.3 * ch); ctx.lineWidth = 3 * sc * 2.2; ctx.stroke();
+    // shockwaves: kicks in the chorus, a big one on every drop
+    const wave = (t0, dur, amp, colr) => {
+      const tau = t - t0; if (tau < 0 || tau > dur) return;
+      const u = tau / dur, rr = R * (1 + 1.6 * Math.pow(u, 0.6));
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(colr, amp * (1 - u)); ctx.lineWidth = (14 * (1 - u) + 2) * sc * 2.2; ctx.stroke();
+    };
+    if (ch > 0.05) {
+      let k = bsearch(KICKS, t, (h) => h[0]);
+      for (; k >= 0 && t - KICKS[k][0] < 0.7; k--) wave(KICKS[k][0], 0.7, 0.5 * ch * KICKS[k][1], col);
+    }
+    for (const d of DROPS) wave(d, 1.4, 1, [255, 255, 255]);
+    reset();
+  }
+
+  // concert beams from fixtures above the frame
+  const FIX = Array.from({ length: 7 }, (_, i) => ({ x: lerp(-1300, 2500, i / 6), ph: rnd(i, 21) * 6.28, w: 0.35 + 0.3 * rnd(i, 22) }));
+  function drawBeams(t, bass, ch) {
+    const base = 0.06 + 0.26 * ch;
+    if (base < 0.01) return;
+    ctx.globalCompositeOperation = "lighter";
+    const beat = pulseAt(DB, t, 0.35) * ch;
+    FIX.forEach((f, i) => {
+      // verse: slow lazy sweep; chorus: wider, faster sweep
+      const sw = Math.sin(t * (0.25 + 0.55 * ch) * f.w * 2 + f.ph);
+      proj(f.x, 1700, 900, A);
+      proj(f.x + sw * (500 + 500 * ch), 0, lerp(-50, 700, rnd(i, 23)) + Math.cos(t * 0.3 + f.ph) * 150, B);
+      const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+      const w0 = 3, w1 = (55 + 25 * ch) * B[2] * 2.2;
+      const c = ch > 0.05 ? washAt(t, i) : [200, 170, 255];
+      const a = base * (0.55 + 0.45 * Math.sin(t * 0.7 + f.ph)) + beat * 0.25;
+      const g = ctx.createLinearGradient(A[0], A[1], B[0], B[1]);
+      g.addColorStop(0, rgba(c, Math.min(0.8, a * 1.1))); g.addColorStop(0.55, rgba(c, a * 0.3)); g.addColorStop(1, rgba(c, 0.02));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(A[0] + nx * w0, A[1] + ny * w0); ctx.lineTo(B[0] + nx * w1, B[1] + ny * w1);
+      ctx.lineTo(B[0] - nx * w1, B[1] - ny * w1); ctx.lineTo(A[0] - nx * w0, A[1] - ny * w0); ctx.closePath(); ctx.fill();
+      // pool of light where the beam lands
+      const s = w1 * 1.6;
+      ctx.globalAlpha = Math.min(0.5, a * 0.6);
+      ctx.setTransform(1, 0, 0, 0.3, 0, B[1] * 0.7); ctx.drawImage(SPR.white, B[0] - s, B[1] - s, s * 2, s * 2);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    });
+    reset();
+  }
+
+  // lasers fanning from behind the spectrum (chorus only)
+  function drawLasers(t, bass, ch) {
+    if (ch < 0.02) return;
+    ctx.globalCompositeOperation = "lighter";
+    const src = [[-200, 30, 1500], [1300, 30, 1500]];
+    const beat = pulseAt(DB, t, 0.4);
+    src.forEach(([x, y, z], si) => {
+      proj(x, y, z, A);
+      for (let k = 0; k < 7; k++) {
+        const a = -Math.PI / 2 + (k - 3) * 0.24 + 0.35 * Math.sin(t * 0.9 + si * 2 + k * 0.15) * (si ? -1 : 1);
+        const ex = A[0] + Math.cos(a) * 2400, ey = A[1] + Math.sin(a) * 2400;
+        const c = k % 2 ? [90, 255, 120] : washAt(t, si + k);
+        const al = ch * (0.25 + 0.4 * beat) * (0.7 + 0.3 * Math.sin(t * 3 + k));
+        ctx.strokeStyle = rgba(c, al * 0.18); ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = rgba(mix(c, [255, 255, 255], 0.4), al); ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+      const s = 60 + 50 * beat;
+      ctx.globalAlpha = ch * 0.8; ctx.drawImage(SPR.white, A[0] - s, A[1] - s, s * 2, s * 2); ctx.globalAlpha = 1;
+    });
+    reset();
+  }
+
+  // fireworks in the sky: every other downbeat inside a chorus, and a big one on every drop
+  const FW = [];
+  DB.forEach((d, i) => { const c = chorusAmtRaw(d); if (c > 0.9 && i % 2 === 0) FW.push({ t: d, i, big: false }); });
+  DROPS.forEach((d, i) => { FW.push({ t: d, i: 9000 + i, big: true }); FW.push({ t: d + 0.25, i: 9100 + i, big: true }); });
+  FW.sort((a, b) => a.t - b.t);
+  function chorusAmtRaw(t) { for (const [a, b] of CH) if (t >= a + 0.2 && t <= b - 0.5) return 1; return 0; }
+  function drawFireworks(t) {
+    let i = bsearch(FW, t, (f) => f.t);
+    ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+    for (; i >= 0 && t - FW[i].t < 2.2; i--) {
+      const f = FW[i], tau = t - f.t, life = 2.0;
+      const cx = lerp(-500, 2200, rnd(f.i, 31)), cy = lerp(650, 1050, rnd(f.i, 32)), cz = lerp(1500, 2500, rnd(f.i, 33));
+      const col = WASH[Math.floor(rnd(f.i, 34) * WASH.length)], n = f.big ? 80 : 56, sp = f.big ? 560 : 400;
+      const fade = Math.pow(1 - tau / life, 1.6);
+      // flash at the centre
+      if (tau < 0.25) { proj(cx, cy, cz, A); const s = (f.big ? 260 : 160) * A[2] * 2.2 * (1 - tau / 0.25); ctx.globalAlpha = 0.9; ctx.drawImage(SPR.white, A[0] - s, A[1] - s, s * 2, s * 2); ctx.globalAlpha = 1; }
+      for (let j = 0; j < n; j++) {
+        const th = rnd(f.i, j * 3 + 1) * Math.PI * 2, ph = Math.acos(2 * rnd(f.i, j * 3 + 2) - 1), v = sp * (0.75 + 0.25 * rnd(f.i, j * 3 + 3));
+        const dx = Math.sin(ph) * Math.cos(th), dy = Math.cos(ph), dz = Math.sin(ph) * Math.sin(th);
+        const e = (1 - Math.exp(-2.2 * tau)) / 2.2, e2 = (1 - Math.exp(-2.2 * Math.max(0, tau - 0.12))) / 2.2;
+        proj(cx + dx * v * e, cy + dy * v * e - 60 * tau * tau, cz + dz * v * e, A);
+        proj(cx + dx * v * e2, cy + dy * v * e2 - 60 * Math.max(0, tau - 0.12) ** 2, cz + dz * v * e2, B);
+        const tw = 0.75 + 0.25 * Math.sin(tau * 30 + j);
+        ctx.strokeStyle = rgba(col, 0.6 * fade * tw); ctx.lineWidth = 2.6 * A[2] * 2.2;
+        ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(A[0], A[1]); ctx.stroke();
+        const s = 5 * A[2] * 2.2; ctx.globalAlpha = fade * tw;
+        ctx.drawImage(SPR.spark[j % LIQ.length], A[0] - s, A[1] - s, s * 2, s * 2); ctx.globalAlpha = 1;
+      }
+    }
+    reset();
+  }
+
+  // neon grid on the table; in the chorus a light wave rolls towards the camera on every kick
+  function drawGrid(t, bass, ch) {
+    ctx.save(); topPath(); ctx.clip();
+    ctx.globalCompositeOperation = "lighter";
+    const col = mix([150, 60, 200], washAt(t), 0.5 * ch);
+    const waves = [];
+    if (ch > 0.05) { let k = bsearch(KICKS, t, (h) => h[0]); for (; k >= 0 && t - KICKS[k][0] < 0.6; k--) waves.push([3200 - (t - KICKS[k][0]) / 0.6 * 3400, KICKS[k][1] * ch]); }
+    for (let z = -100; z <= 3200; z += 160) {
+      let boost = 0; for (const [wz, a] of waves) boost += a * Math.exp(-(((z - wz) / 180) ** 2));
+      const far = 1 - z / 3400;
+      proj(-4000, 0, z, A); proj(4000, 0, z, B);
+      ctx.strokeStyle = rgba(mix(col, [255, 255, 255], 0.3 * boost), (0.05 + 0.04 * ch + 0.5 * boost) * far);
+      ctx.lineWidth = 1.2 + 2.5 * boost;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+    }
+    ctx.strokeStyle = rgba(col, 0.05 + 0.04 * ch); ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let x = -3000; x <= 4000; x += 260) { proj(x, 0, G.zEdge, A); proj(x, 0, 3400, B); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); }
+    ctx.stroke();
+    ctx.restore(); reset();
+  }
+
+  // haze band over the horizon + drop / line flashes
+  function drawHaze(t, bass, ch) {
+    proj(400, 0, 2600, A);
+    const c = mix([120, 40, 120], washAt(t), 0.6 * ch);
+    const g = ctx.createLinearGradient(0, A[1] - 380, 0, A[1] + 120);
+    g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.7, rgba(c, 0.1 + 0.12 * ch + 0.08 * bass)); g.addColorStop(1, rgba(c, 0));
+    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(0, A[1] - 380, W, 500); reset();
+  }
+  function drawFlash(t, ch) {
+    let f = 0; for (const d of DROPS) { const tau = t - d; if (tau >= -0.02 && tau < 0.9) f = Math.max(f, Math.exp(-Math.max(0, tau) / 0.18)); }
+    const lf = pulseAt(CH_ON, t, 0.22) * 0.35 * ch;
+    if (f + lf < 0.01) return;
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.7);
+    g.addColorStop(0, `rgba(255,240,250,${0.42 * f + lf * 0.4})`); g.addColorStop(1, "rgba(255,200,230,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    reset();
+  }
+
   function drawVignette(ch, bass) {
     const g = ctx.createRadialGradient(W / 2, H * 0.48, H * 0.35, W / 2, H * 0.5, H * 1.05);
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.72)");
@@ -623,17 +846,25 @@
     const bass = bassAt(t), ch = chorusAmt(t);
     const st = liquidState(t), col = currentColour(st);
     drawBackground(t, bass, ch);
+    drawBokeh(t, bass, ch);
+    drawRing(t, bass, ch);
+    drawFireworks(t);
+    drawLasers(t, bass, ch);
+    drawHaze(t, bass, ch);
     drawTable(t, bass, ch, col);
+    drawGrid(t, bass, ch);
     // reflections on the glossy table (clip to below the table top line is implicit: they point down)
     ctx.save(); topPath(); ctx.clip();
     drawSpectrum(t, bass, ch, true);
     ctx.restore();
+    drawBeams(t, bass, ch);
     drawSpectrum(t, bass, ch, false);
     drawLiquid(t, st, bass);
     drawNozzle(t, st, col, bass);
     drawParticles(t, ch);
     drawCaption(t, true);
     drawCaption(t, false);
+    drawFlash(t, ch);
     drawVignette(ch, bass);
   }
 
