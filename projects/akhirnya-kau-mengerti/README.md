@@ -28,5 +28,5 @@ Lagu **tidak** disimpan dalam repo. Letak fail asal di `assets/song.mp3` (304.56
 export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 npm run build && npm run check
 npm run render:preview   # 1:39–1:58.5, pre-chorus → chorus
-npm run render:final     # hanya selepas pengguna setuju
+npm run render:2k        # final 2560×1440 50fps, ~9.5 Mbps (< 400 MB)
 ```

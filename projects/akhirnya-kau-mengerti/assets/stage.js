@@ -9,7 +9,11 @@
   const MV = window.MV, SP = window.SPECTRUM;
   const W = MV.W, H = MV.H, SX = W / 1920, SY = H / 1080;
   const cv = document.getElementById("stage");
+  // draw at the capture's device pixel ratio (render --resolution 1440p / 4k) so the canvas stays sharp
+  const DPR = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   const ctx = cv.getContext("2d");
+  const setT = (a, b, c, d, e, f) => ctx.setTransform(a * DPR, b * DPR, c * DPR, d * DPR, e * DPR, f * DPR);
 
   // ---------- helpers ----------
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -318,11 +322,11 @@
     proj(ox + vx * hWorld, oy + vy * hWorld, oz + vz * hWorld, Cc);
     const a = (B[0] - A[0]) / wPx, b = (B[1] - A[1]) / wPx, c = -(Cc[0] - A[0]) / hPx, d = -(Cc[1] - A[1]) / hPx;
     const e = A[0] - a * spr.pad - c * spr.base, f = A[1] - b * spr.pad - d * spr.base;
-    ctx.setTransform(a, b, c, d, e, f);
+    setT(a, b, c, d, e, f);
     ctx.globalAlpha = alpha;
     ctx.drawImage(img || spr.c, 0, 0);
   }
-  function reset() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
+  function reset() { setT(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
 
   function drawBackground(t, bass, ch) {
     ctx.fillStyle = "#070406"; ctx.fillRect(0, 0, W, H);
@@ -389,11 +393,11 @@
     proj(G.specX0 + 260, 0, G.zSpec - 40, A);
     let s = (420 + 300 * bass) * A[2];
     ctx.globalAlpha = 0.18 + 0.4 * bass * (0.5 + 0.5 * ch);
-    ctx.setTransform(1, 0, 0, 0.32, 0, A[1] * 0.68); ctx.drawImage(SPR.pinkGlow, A[0] - s, A[1] - s, s * 2, s * 2);
+    setT(1, 0, 0, 0.32, 0, A[1] * 0.68); ctx.drawImage(SPR.pinkGlow, A[0] - s, A[1] - s, s * 2, s * 2);
     reset(); ctx.globalCompositeOperation = "lighter";
     proj(G.xDis, 0, G.zLq, A); s = (300 + 140 * bass) * A[2];
     ctx.globalAlpha = 0.22 + 0.25 * bass;
-    ctx.setTransform(1, 0, 0, 0.35, 0, A[1] * 0.65); ctx.drawImage(SPR.glow[lqCol], A[0] - s, A[1] - s, s * 2, s * 2);
+    setT(1, 0, 0, 0.35, 0, A[1] * 0.65); ctx.drawImage(SPR.glow[lqCol], A[0] - s, A[1] - s, s * 2, s * 2);
     reset();
     ctx.restore();
     // front edge highlight
@@ -729,8 +733,8 @@
       // pool of light where the beam lands
       const s = w1 * 1.6;
       ctx.globalAlpha = Math.min(0.5, a * 0.6);
-      ctx.setTransform(1, 0, 0, 0.3, 0, B[1] * 0.7); ctx.drawImage(SPR.white, B[0] - s, B[1] - s, s * 2, s * 2);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+      setT(1, 0, 0, 0.3, 0, B[1] * 0.7); ctx.drawImage(SPR.white, B[0] - s, B[1] - s, s * 2, s * 2);
+      setT(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     });
     reset();
   }
