@@ -1,0 +1,36 @@
+{
+  "title": "PERMATA CAMAR NADI KEJAYAAN",
+  "slug": "permata-camar",
+  "style": "pencil",
+  "audio": "assets/song.mp3",
+  "duration": 217.464,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "hits": "lyrics/hits.json",
+  "background": "#f6efe3",
+  "instrumentalGap": 8,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "permata", "camar", "sinar", "semangat", "martabat", "gemilang", "impian", "sejarah", "megah",
+    "kejayaan", "berwawasan", "hebat", "ilmu", "terbang", "tinggi"
+  ],
+  "look": {
+    "rim": 0.8,
+    "cardTitle": ["PERMATA CAMAR", "Nadi Kejayaan"],
+    "quote": "Mendidik dengan Kasih Sayang, Membentuk dengan Ilmu"
+  },
+  "images": [
+    { "id": "img-logo", "src": "assets/brand/logo-camar-strok.png" },
+    { "id": "img-calli", "src": "assets/brand/kaligrafi-camar.png" }
+  ],
+  "fonts": [
+    { "family": "Caveat", "file": "assets/fonts/Caveat-700.woff2", "weight": 700, "sample": "Langkah" },
+    { "family": "Caveat", "file": "assets/fonts/Caveat-600.woff2", "weight": 600, "sample": "kecil" },
+    { "family": "Playfair Display", "file": "assets/fonts/PlayfairDisplay-700.woff2", "weight": 700, "sample": "PERMATA" },
+    { "family": "Playfair Display", "file": "assets/fonts/PlayfairDisplay-500i.woff2", "weight": 500, "style": "italic", "sample": "Nadi" },
+    { "family": "Lora", "file": "assets/fonts/Lora-500i.woff2", "weight": 500, "style": "italic", "sample": "Mendidik" }
+  ]
+}

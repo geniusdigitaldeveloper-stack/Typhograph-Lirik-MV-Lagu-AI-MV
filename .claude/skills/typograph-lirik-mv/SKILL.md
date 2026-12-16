@@ -80,8 +80,8 @@ Bila pengguna minta "warna cerah pink", "pink", "bunga mawar" atau "kelopak bert
   (besar, kabur), letupan 22 kelopak dari tengah bingkai pada setiap drop. Setiap kelopak: jatuh (repeat),
   berayun (yoyo), berputar + kibas 3D. Ubah bilangan: `"petals": {"far": 22, "mid": 16, "shower": 18, "front": 5, "burst": 22}`.
 
-Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]` atau baris biasa `Pre-Chorus` /
-`Final Chorus` / `Bridge`. Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
+Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]`, baris biasa `Pre-Chorus` /
+`Final Chorus` / `Bridge` / `Rangkap 1`, atau label dengan nota dalam kurungan (`Bridge (Breakdown)`). Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
 `build_timing.py ... "S21-28=Verse 3"`.
 
 ## Gaya alternatif: Audio Spectrum (Visualizer + Bass) — `"style": "spectrum"`
@@ -101,6 +101,33 @@ node $SK/build_spectrum_mv.mjs $P     # index.html + assets/mvdata.js + assets/s
 Fon `assets/fonts/VT323-Regular.ttf` (OFL). `mv.config.json`: `title`, `fps`, `duration`, pilihan `shots`,
 `geometry`, `liquid` (warna), `repeats` (`[{"of": "L13", "words": [[s, e], ...]}]` — ulangan lirik yang
 dinyanyi semula, hanya selepas pengguna setuju). Langkah timing, beat dan hits sama seperti di bawah.
+
+## Gaya alternatif canvas: Islamik cerah (`"style": "islamic"`) dan pensel menulis (`"style": "pencil"`)
+
+Bila pengguna minta "bukan tipografi", "Islamic style", "cerah", "jangan mengumpat", atau "pensel
+menulis lirik" / "estetik" (contoh: `projects/la-takabbur`, `projects/permata-camar`). Satu `<canvas>`
+dilukis dari masa (`hf-seek`): `canvas_core.js` (kamera bertrek, beat/hits, chorus, lampu bingkai,
+susun atur perkataan) + `islamic_stage.js` atau `pencil_stage.js`.
+
+```bash
+python -I $SK/make_spectrum.py song44.wav $P/assets/spectrum.js --fps 30 --bands 48   # rosette / tenaga bass
+node $SK/build_canvas_mv.mjs $P     # index.html + assets/{mvdata,core,stage}.js
+```
+`mv.config.json`: `style`, `fonts` (`[{family, file, weight, style, sample}]`, woff2 OFL dari
+`cdn.jsdelivr.net/npm/@fontsource/...`), `chorusKeywords`, `look` (`rim`; pensel: `cardTitle`, `quote`),
+`images` (`[{id, src}]`, cth. logo `img-logo` + kaligrafi `img-calli`), `instrumentalGap`.
+
+- **islamic**: corak bintang 8, gerbang mihrab, tanglung, skyline masjid, rosette FFT, lirik serif
+  (Cormorant Garamond) muncul pada onset; babak siluet tanpa wajah "jangan mengumpat" (belon cakap →
+  tanda larangan → bintang emas) di bawah lirik dalam verse dan besar dalam instrumental bersama
+  petikan Al-Hujurat 49:12 / Luqman 31:18 (Amiri). Chorus: langit keemasan, sinar medalion, pancaran,
+  garis cahaya bercahaya (bukan `screen` — tak nampak atas latar cerah), kilat drop, cincin bintang 8.
+- **pencil**: kertas krim + cat air, kad jurnal bingkai emas; setiap perkataan ditulis pensel (klip
+  kiri→kanan sepanjang tempoh nyanyian, hujung pensel ikut huruf); lakaran tepi melukis sendiri;
+  camar terbang; kad logo intro/outro; keyword chorus dakwat maroon + pop selepas ditulis (berpaksi kiri).
+- Lampu chorus dilukis **sebelum** lirik supaya teks kekal tajam; baris sebelum pudar bersama baris
+  aktif bila instrumental panjang menyusul (`gapFade`).
+- `backOut(0)` boleh jadi −1e-16 → `createRadialGradient` jejari negatif = `page_error` dalam `check`.
 
 ## Aliran kerja
 

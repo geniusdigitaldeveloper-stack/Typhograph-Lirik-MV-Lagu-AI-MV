@@ -1,0 +1,1646 @@
+{
+ "source": "MMS forced alignment (torchaudio MMS_FA) on Demucs htdemucs vocal stem",
+ "lines": [
+  {
+   "id": "L01",
+   "section": "Intro",
+   "kind": "verse",
+   "text": "Oh... oh...",
+   "start": 1.722,
+   "end": 6.086,
+   "words": [
+    {
+     "text": "Oh...",
+     "start": 1.722,
+     "end": 2.643,
+     "score": 0.009
+    },
+    {
+     "text": "oh...",
+     "start": 4.565,
+     "end": 6.086,
+     "score": 0.003
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'Oh...' skor rendah 0.01 (ada onset, dengar sekali)",
+    "'oh...' skor 0.00, tiada onset jelas"
+   ]
+  },
+  {
+   "id": "L02",
+   "section": "Intro",
+   "kind": "verse",
+   "text": "Jangan sombong...",
+   "start": 6.106,
+   "end": 8.168,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 6.106,
+     "end": 6.807,
+     "score": 0.767
+    },
+    {
+     "text": "sombong...",
+     "start": 6.967,
+     "end": 8.168,
+     "score": 0.609
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L03",
+   "section": "Intro",
+   "kind": "verse",
+   "text": "Jangan alpa...",
+   "start": 10.631,
+   "end": 11.952,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 10.631,
+     "end": 11.331,
+     "score": 0.734
+    },
+    {
+     "text": "alpa...",
+     "start": 11.572,
+     "end": 11.952,
+     "score": 0.908
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L04",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Hari ini kau di puncak dunia,",
+   "start": 33.542,
+   "end": 36.823,
+   "words": [
+    {
+     "text": "Hari",
+     "start": 33.542,
+     "end": 34.002,
+     "score": 1.0
+    },
+    {
+     "text": "ini",
+     "start": 34.242,
+     "end": 34.602,
+     "score": 0.999
+    },
+    {
+     "text": "kau",
+     "start": 34.722,
+     "end": 34.963,
+     "score": 0.998
+    },
+    {
+     "text": "di",
+     "start": 35.023,
+     "end": 35.143,
+     "score": 0.996
+    },
+    {
+     "text": "puncak",
+     "start": 35.263,
+     "end": 35.863,
+     "score": 0.954
+    },
+    {
+     "text": "dunia,",
+     "start": 36.003,
+     "end": 36.823,
+     "score": 0.998
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L05",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Esok belum tentu masih di sana.",
+   "start": 37.624,
+   "end": 41.386,
+   "words": [
+    {
+     "text": "Esok",
+     "start": 37.624,
+     "end": 38.044,
+     "score": 0.962
+    },
+    {
+     "text": "belum",
+     "start": 38.124,
+     "end": 38.584,
+     "score": 0.819
+    },
+    {
+     "text": "tentu",
+     "start": 38.684,
+     "end": 39.085,
+     "score": 0.995
+    },
+    {
+     "text": "masih",
+     "start": 39.545,
+     "end": 40.405,
+     "score": 0.833
+    },
+    {
+     "text": "di",
+     "start": 40.505,
+     "end": 40.625,
+     "score": 0.971
+    },
+    {
+     "text": "sana.",
+     "start": 40.946,
+     "end": 41.386,
+     "score": 0.998
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L06",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Apa yang ada hanyalah pinjaman,",
+   "start": 42.146,
+   "end": 45.848,
+   "words": [
+    {
+     "text": "Apa",
+     "start": 42.146,
+     "end": 42.486,
+     "score": 0.998
+    },
+    {
+     "text": "yang",
+     "start": 42.646,
+     "end": 42.887,
+     "score": 0.945
+    },
+    {
+     "text": "ada",
+     "start": 43.047,
+     "end": 43.347,
+     "score": 0.999
+    },
+    {
+     "text": "hanyalah",
+     "start": 43.787,
+     "end": 44.527,
+     "score": 0.855
+    },
+    {
+     "text": "pinjaman,",
+     "start": 44.628,
+     "end": 45.848,
+     "score": 0.957
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L07",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Semuanya datang dengan izin Tuhan.",
+   "start": 46.008,
+   "end": 51.251,
+   "words": [
+    {
+     "text": "Semuanya",
+     "start": 46.008,
+     "end": 47.029,
+     "score": 0.925
+    },
+    {
+     "text": "datang",
+     "start": 47.189,
+     "end": 47.909,
+     "score": 0.99
+    },
+    {
+     "text": "dengan",
+     "start": 48.049,
+     "end": 48.95,
+     "score": 0.972
+    },
+    {
+     "text": "izin",
+     "start": 49.29,
+     "end": 49.83,
+     "score": 0.981
+    },
+    {
+     "text": "Tuhan.",
+     "start": 50.01,
+     "end": 51.251,
+     "score": 0.994
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L08",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Jangan kerana pujian manusia,",
+   "start": 51.691,
+   "end": 54.973,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 51.691,
+     "end": 52.171,
+     "score": 0.969
+    },
+    {
+     "text": "kerana",
+     "start": 52.271,
+     "end": 52.972,
+     "score": 0.957
+    },
+    {
+     "text": "pujian",
+     "start": 53.112,
+     "end": 53.892,
+     "score": 0.952
+    },
+    {
+     "text": "manusia,",
+     "start": 54.092,
+     "end": 54.973,
+     "score": 0.988
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L09",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Kau lupa asal kejadian kita.",
+   "start": 55.673,
+   "end": 59.495,
+   "words": [
+    {
+     "text": "Kau",
+     "start": 55.673,
+     "end": 55.913,
+     "score": 0.99
+    },
+    {
+     "text": "lupa",
+     "start": 55.973,
+     "end": 56.354,
+     "score": 0.981
+    },
+    {
+     "text": "asal",
+     "start": 56.614,
+     "end": 57.014,
+     "score": 0.993
+    },
+    {
+     "text": "kejadian",
+     "start": 57.114,
+     "end": 58.575,
+     "score": 0.964
+    },
+    {
+     "text": "kita.",
+     "start": 58.775,
+     "end": 59.495,
+     "score": 0.979
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L10",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Setinggi mana kaki melangkah,",
+   "start": 60.456,
+   "end": 64.218,
+   "words": [
+    {
+     "text": "Setinggi",
+     "start": 60.456,
+     "end": 61.176,
+     "score": 0.984
+    },
+    {
+     "text": "mana",
+     "start": 61.336,
+     "end": 61.756,
+     "score": 0.998
+    },
+    {
+     "text": "kaki",
+     "start": 62.177,
+     "end": 62.597,
+     "score": 0.855
+    },
+    {
+     "text": "melangkah,",
+     "start": 62.757,
+     "end": 64.218,
+     "score": 0.831
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L11",
+   "section": "Rangkap 1",
+   "kind": "verse",
+   "text": "Bumi tetap tempat berpijak.",
+   "start": 64.738,
+   "end": 68.88,
+   "words": [
+    {
+     "text": "Bumi",
+     "start": 64.738,
+     "end": 65.158,
+     "score": 0.972
+    },
+    {
+     "text": "tetap",
+     "start": 65.578,
+     "end": 66.559,
+     "score": 0.894
+    },
+    {
+     "text": "tempat",
+     "start": 66.719,
+     "end": 67.419,
+     "score": 0.994
+    },
+    {
+     "text": "berpijak.",
+     "start": 67.559,
+     "end": 68.88,
+     "score": 0.854
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L12",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Rendahkan hati, tinggikan budi,",
+   "start": 69.54,
+   "end": 73.062,
+   "words": [
+    {
+     "text": "Rendahkan",
+     "start": 69.54,
+     "end": 70.301,
+     "score": 0.483
+    },
+    {
+     "text": "hati,",
+     "start": 70.381,
+     "end": 70.781,
+     "score": 0.335
+    },
+    {
+     "text": "tinggikan",
+     "start": 71.801,
+     "end": 72.561,
+     "score": 0.976
+    },
+    {
+     "text": "budi,",
+     "start": 72.661,
+     "end": 73.062,
+     "score": 0.98
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'hati,' skor rendah 0.34 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L13",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Jangan biar ego menguasai diri.",
+   "start": 73.742,
+   "end": 77.283,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 73.742,
+     "end": 74.262,
+     "score": 0.951
+    },
+    {
+     "text": "biar",
+     "start": 74.362,
+     "end": 74.882,
+     "score": 0.906
+    },
+    {
+     "text": "ego",
+     "start": 75.022,
+     "end": 75.322,
+     "score": 0.864
+    },
+    {
+     "text": "menguasai",
+     "start": 75.502,
+     "end": 76.743,
+     "score": 0.909
+    },
+    {
+     "text": "diri.",
+     "start": 76.903,
+     "end": 77.283,
+     "score": 0.933
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L14",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Bila takbur mula bertapak,",
+   "start": 78.584,
+   "end": 82.405,
+   "words": [
+    {
+     "text": "Bila",
+     "start": 78.584,
+     "end": 78.984,
+     "score": 0.994
+    },
+    {
+     "text": "takbur",
+     "start": 79.144,
+     "end": 80.124,
+     "score": 0.768
+    },
+    {
+     "text": "mula",
+     "start": 80.284,
+     "end": 80.684,
+     "score": 0.967
+    },
+    {
+     "text": "bertapak,",
+     "start": 80.844,
+     "end": 82.405,
+     "score": 0.869
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L15",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Hilanglah damai, gelaplah langkah.",
+   "start": 82.805,
+   "end": 87.487,
+   "words": [
+    {
+     "text": "Hilanglah",
+     "start": 82.805,
+     "end": 83.605,
+     "score": 0.768
+    },
+    {
+     "text": "damai,",
+     "start": 83.665,
+     "end": 84.626,
+     "score": 0.99
+    },
+    {
+     "text": "gelaplah",
+     "start": 85.106,
+     "end": 86.066,
+     "score": 0.862
+    },
+    {
+     "text": "langkah.",
+     "start": 86.206,
+     "end": 87.487,
+     "score": 0.719
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L16",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Jangan sombong, wahai insan,",
+   "start": 87.627,
+   "end": 91.468,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 87.627,
+     "end": 88.327,
+     "score": 0.838
+    },
+    {
+     "text": "sombong,",
+     "start": 88.467,
+     "end": 89.247,
+     "score": 0.381
+    },
+    {
+     "text": "wahai",
+     "start": 89.628,
+     "end": 90.288,
+     "score": 0.567
+    },
+    {
+     "text": "insan,",
+     "start": 90.608,
+     "end": 91.468,
+     "score": 0.838
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'sombong,' skor rendah 0.38 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L17",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Semua ini hanya pinjaman.",
+   "start": 91.868,
+   "end": 96.55,
+   "words": [
+    {
+     "text": "Semua",
+     "start": 91.868,
+     "end": 92.589,
+     "score": 0.995
+    },
+    {
+     "text": "ini",
+     "start": 92.849,
+     "end": 93.169,
+     "score": 0.984
+    },
+    {
+     "text": "hanya",
+     "start": 93.609,
+     "end": 94.269,
+     "score": 0.907
+    },
+    {
+     "text": "pinjaman.",
+     "start": 94.469,
+     "end": 96.55,
+     "score": 0.879
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L18",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Hari ini mungkin kau dijulang,",
+   "start": 96.69,
+   "end": 100.131,
+   "words": [
+    {
+     "text": "Hari",
+     "start": 96.69,
+     "end": 97.15,
+     "score": 0.994
+    },
+    {
+     "text": "ini",
+     "start": 97.39,
+     "end": 97.69,
+     "score": 0.965
+    },
+    {
+     "text": "mungkin",
+     "start": 98.131,
+     "end": 98.591,
+     "score": 0.988
+    },
+    {
+     "text": "kau",
+     "start": 98.691,
+     "end": 98.931,
+     "score": 0.962
+    },
+    {
+     "text": "dijulang,",
+     "start": 98.991,
+     "end": 100.131,
+     "score": 0.783
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L19",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Esok nanti siapa tahu ujian datang.",
+   "start": 100.451,
+   "end": 105.613,
+   "words": [
+    {
+     "text": "Esok",
+     "start": 100.451,
+     "end": 100.872,
+     "score": 0.81
+    },
+    {
+     "text": "nanti",
+     "start": 100.952,
+     "end": 101.332,
+     "score": 0.997
+    },
+    {
+     "text": "siapa",
+     "start": 101.472,
+     "end": 101.892,
+     "score": 0.993
+    },
+    {
+     "text": "tahu",
+     "start": 102.092,
+     "end": 102.492,
+     "score": 0.752
+    },
+    {
+     "text": "ujian",
+     "start": 103.052,
+     "end": 104.013,
+     "score": 0.984
+    },
+    {
+     "text": "datang.",
+     "start": 104.073,
+     "end": 105.613,
+     "score": 0.886
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L20",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Jangan sombong, jagalah hati,",
+   "start": 105.733,
+   "end": 108.995,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 105.733,
+     "end": 106.214,
+     "score": 0.942
+    },
+    {
+     "text": "sombong,",
+     "start": 106.314,
+     "end": 107.234,
+     "score": 0.537
+    },
+    {
+     "text": "jagalah",
+     "start": 107.454,
+     "end": 108.414,
+     "score": 0.894
+    },
+    {
+     "text": "hati,",
+     "start": 108.574,
+     "end": 108.995,
+     "score": 0.981
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L21",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Kemuliaan lahir daripada budi.",
+   "start": 109.435,
+   "end": 113.816,
+   "words": [
+    {
+     "text": "Kemuliaan",
+     "start": 109.435,
+     "end": 110.455,
+     "score": 0.975
+    },
+    {
+     "text": "lahir",
+     "start": 110.555,
+     "end": 111.255,
+     "score": 0.997
+    },
+    {
+     "text": "daripada",
+     "start": 111.415,
+     "end": 112.676,
+     "score": 0.999
+    },
+    {
+     "text": "budi.",
+     "start": 113.116,
+     "end": 113.816,
+     "score": 0.995
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L22",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Bila ikhlas menjadi pakaian,",
+   "start": 114.797,
+   "end": 118.238,
+   "words": [
+    {
+     "text": "Bila",
+     "start": 114.797,
+     "end": 115.197,
+     "score": 0.997
+    },
+    {
+     "text": "ikhlas",
+     "start": 115.477,
+     "end": 116.077,
+     "score": 0.807
+    },
+    {
+     "text": "menjadi",
+     "start": 116.197,
+     "end": 116.897,
+     "score": 0.964
+    },
+    {
+     "text": "pakaian,",
+     "start": 117.057,
+     "end": 118.238,
+     "score": 0.796
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L23",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Di situlah indahnya kehidupan.",
+   "start": 118.478,
+   "end": 124.04,
+   "words": [
+    {
+     "text": "Di",
+     "start": 118.478,
+     "end": 118.578,
+     "score": 0.984
+    },
+    {
+     "text": "situlah",
+     "start": 118.738,
+     "end": 119.678,
+     "score": 0.863
+    },
+    {
+     "text": "indahnya",
+     "start": 119.958,
+     "end": 120.879,
+     "score": 0.985
+    },
+    {
+     "text": "kehidupan.",
+     "start": 121.299,
+     "end": 124.04,
+     "score": 0.868
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L24",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Cantik wajah bukan ukuran,",
+   "start": 124.921,
+   "end": 127.542,
+   "words": [
+    {
+     "text": "Cantik",
+     "start": 124.921,
+     "end": 125.481,
+     "score": 0.413
+    },
+    {
+     "text": "wajah",
+     "start": 125.521,
+     "end": 126.041,
+     "score": 0.864
+    },
+    {
+     "text": "bukan",
+     "start": 126.081,
+     "end": 126.662,
+     "score": 0.983
+    },
+    {
+     "text": "ukuran,",
+     "start": 126.762,
+     "end": 127.542,
+     "score": 0.995
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'Cantik' skor rendah 0.41 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L25",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Banyak harta bukan kebanggaan.",
+   "start": 129.203,
+   "end": 132.105,
+   "words": [
+    {
+     "text": "Banyak",
+     "start": 129.203,
+     "end": 129.663,
+     "score": 0.973
+    },
+    {
+     "text": "harta",
+     "start": 129.743,
+     "end": 130.184,
+     "score": 0.851
+    },
+    {
+     "text": "bukan",
+     "start": 130.324,
+     "end": 130.784,
+     "score": 0.989
+    },
+    {
+     "text": "kebanggaan.",
+     "start": 130.884,
+     "end": 132.105,
+     "score": 0.985
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L26",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Yang bernilai di sisi Tuhan,",
+   "start": 133.686,
+   "end": 136.607,
+   "words": [
+    {
+     "text": "Yang",
+     "start": 133.686,
+     "end": 133.926,
+     "score": 0.948
+    },
+    {
+     "text": "bernilai",
+     "start": 134.006,
+     "end": 134.786,
+     "score": 0.959
+    },
+    {
+     "text": "di",
+     "start": 134.846,
+     "end": 134.946,
+     "score": 0.98
+    },
+    {
+     "text": "sisi",
+     "start": 135.106,
+     "end": 135.647,
+     "score": 0.99
+    },
+    {
+     "text": "Tuhan,",
+     "start": 135.947,
+     "end": 136.607,
+     "score": 0.995
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L27",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Hati yang bersih penuh keimanan.",
+   "start": 137.047,
+   "end": 141.69,
+   "words": [
+    {
+     "text": "Hati",
+     "start": 137.047,
+     "end": 137.468,
+     "score": 0.85
+    },
+    {
+     "text": "yang",
+     "start": 137.648,
+     "end": 137.868,
+     "score": 0.995
+    },
+    {
+     "text": "bersih",
+     "start": 137.948,
+     "end": 138.528,
+     "score": 0.833
+    },
+    {
+     "text": "penuh",
+     "start": 138.788,
+     "end": 139.309,
+     "score": 0.937
+    },
+    {
+     "text": "keimanan.",
+     "start": 139.369,
+     "end": 141.69,
+     "score": 0.935
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L28",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Jika berjaya jangan lupa,",
+   "start": 141.87,
+   "end": 145.092,
+   "words": [
+    {
+     "text": "Jika",
+     "start": 141.87,
+     "end": 142.29,
+     "score": 0.958
+    },
+    {
+     "text": "berjaya",
+     "start": 142.45,
+     "end": 143.171,
+     "score": 0.919
+    },
+    {
+     "text": "jangan",
+     "start": 143.831,
+     "end": 144.472,
+     "score": 0.964
+    },
+    {
+     "text": "lupa,",
+     "start": 144.692,
+     "end": 145.092,
+     "score": 0.939
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L29",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Masih ramai yang memerlukan kita.",
+   "start": 145.532,
+   "end": 149.655,
+   "words": [
+    {
+     "text": "Masih",
+     "start": 145.532,
+     "end": 146.032,
+     "score": 0.716
+    },
+    {
+     "text": "ramai",
+     "start": 146.113,
+     "end": 146.793,
+     "score": 0.957
+    },
+    {
+     "text": "yang",
+     "start": 146.933,
+     "end": 147.313,
+     "score": 0.99
+    },
+    {
+     "text": "memerlukan",
+     "start": 147.513,
+     "end": 149.014,
+     "score": 0.989
+    },
+    {
+     "text": "kita.",
+     "start": 149.214,
+     "end": 149.655,
+     "score": 0.995
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L30",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Hulurkan tangan, taburkan kasih,",
+   "start": 150.855,
+   "end": 154.257,
+   "words": [
+    {
+     "text": "Hulurkan",
+     "start": 150.855,
+     "end": 151.636,
+     "score": 0.929
+    },
+    {
+     "text": "tangan,",
+     "start": 151.716,
+     "end": 152.316,
+     "score": 0.942
+    },
+    {
+     "text": "taburkan",
+     "start": 152.856,
+     "end": 153.597,
+     "score": 0.99
+    },
+    {
+     "text": "kasih,",
+     "start": 153.697,
+     "end": 154.257,
+     "score": 0.958
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L31",
+   "section": "Rangkap 2",
+   "kind": "verse",
+   "text": "Agar hidup menjadi lebih bererti.",
+   "start": 154.637,
+   "end": 158.66,
+   "words": [
+    {
+     "text": "Agar",
+     "start": 154.637,
+     "end": 155.058,
+     "score": 0.996
+    },
+    {
+     "text": "hidup",
+     "start": 155.138,
+     "end": 155.598,
+     "score": 0.991
+    },
+    {
+     "text": "menjadi",
+     "start": 155.678,
+     "end": 156.378,
+     "score": 0.998
+    },
+    {
+     "text": "lebih",
+     "start": 156.819,
+     "end": 157.459,
+     "score": 0.89
+    },
+    {
+     "text": "bererti.",
+     "start": 157.659,
+     "end": 158.66,
+     "score": 0.806
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L32",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Lihatlah langit yang terbentang,",
+   "start": 159.9,
+   "end": 163.321,
+   "words": [
+    {
+     "text": "Lihatlah",
+     "start": 159.9,
+     "end": 160.641,
+     "score": 0.06
+    },
+    {
+     "text": "langit",
+     "start": 160.701,
+     "end": 161.341,
+     "score": 0.158
+    },
+    {
+     "text": "yang",
+     "start": 161.561,
+     "end": 161.881,
+     "score": 0.193
+    },
+    {
+     "text": "terbentang,",
+     "start": 162.121,
+     "end": 163.321,
+     "score": 0.576
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (2:39.90)",
+    "'langit' skor 0.16, tiada onset jelas",
+    "'yang' skor rendah 0.19 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L33",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Tiada satu pun milik insan.",
+   "start": 163.522,
+   "end": 168.903,
+   "words": [
+    {
+     "text": "Tiada",
+     "start": 163.522,
+     "end": 164.182,
+     "score": 0.885
+    },
+    {
+     "text": "satu",
+     "start": 164.342,
+     "end": 164.902,
+     "score": 0.991
+    },
+    {
+     "text": "pun",
+     "start": 165.202,
+     "end": 165.782,
+     "score": 0.687
+    },
+    {
+     "text": "milik",
+     "start": 166.042,
+     "end": 167.183,
+     "score": 0.913
+    },
+    {
+     "text": "insan.",
+     "start": 167.263,
+     "end": 168.903,
+     "score": 0.767
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L34",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Bila nafas berhenti seketika,",
+   "start": 168.903,
+   "end": 172.044,
+   "words": [
+    {
+     "text": "Bila",
+     "start": 168.903,
+     "end": 169.223,
+     "score": 0.698
+    },
+    {
+     "text": "nafas",
+     "start": 169.404,
+     "end": 170.104,
+     "score": 0.838
+    },
+    {
+     "text": "berhenti",
+     "start": 170.264,
+     "end": 170.904,
+     "score": 0.688
+    },
+    {
+     "text": "seketika,",
+     "start": 171.044,
+     "end": 172.044,
+     "score": 0.879
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (2:48.90)"
+   ]
+  },
+  {
+   "id": "L35",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Hanya amal menjadi teman setia.",
+   "start": 172.505,
+   "end": 176.486,
+   "words": [
+    {
+     "text": "Hanya",
+     "start": 172.505,
+     "end": 172.885,
+     "score": 0.944
+    },
+    {
+     "text": "amal",
+     "start": 173.145,
+     "end": 173.545,
+     "score": 0.997
+    },
+    {
+     "text": "menjadi",
+     "start": 173.605,
+     "end": 174.305,
+     "score": 0.998
+    },
+    {
+     "text": "teman",
+     "start": 174.745,
+     "end": 175.486,
+     "score": 0.921
+    },
+    {
+     "text": "setia.",
+     "start": 175.586,
+     "end": 176.486,
+     "score": 0.824
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (2:52.50)"
+   ]
+  },
+  {
+   "id": "L36",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Jangan sombong, wahai insan,",
+   "start": 177.766,
+   "end": 181.428,
+   "words": [
+    {
+     "text": "Jangan",
+     "start": 177.766,
+     "end": 178.467,
+     "score": 0.592
+    },
+    {
+     "text": "sombong,",
+     "start": 178.607,
+     "end": 179.387,
+     "score": 0.493
+    },
+    {
+     "text": "wahai",
+     "start": 179.747,
+     "end": 180.407,
+     "score": 0.558
+    },
+    {
+     "text": "insan,",
+     "start": 180.707,
+     "end": 181.428,
+     "score": 0.473
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (2:57.77)"
+   ]
+  },
+  {
+   "id": "L37",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Kembalilah kepada kerendahan.",
+   "start": 181.488,
+   "end": 186.709,
+   "words": [
+    {
+     "text": "Kembalilah",
+     "start": 181.488,
+     "end": 182.548,
+     "score": 0.788
+    },
+    {
+     "text": "kepada",
+     "start": 182.848,
+     "end": 183.548,
+     "score": 0.996
+    },
+    {
+     "text": "kerendahan.",
+     "start": 184.249,
+     "end": 186.709,
+     "score": 0.818
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L38",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Bukan pangkat, bukan kemewahan,",
+   "start": 186.789,
+   "end": 190.17,
+   "words": [
+    {
+     "text": "Bukan",
+     "start": 186.789,
+     "end": 187.209,
+     "score": 0.934
+    },
+    {
+     "text": "pangkat,",
+     "start": 187.31,
+     "end": 187.95,
+     "score": 0.867
+    },
+    {
+     "text": "bukan",
+     "start": 188.17,
+     "end": 188.61,
+     "score": 0.964
+    },
+    {
+     "text": "kemewahan,",
+     "start": 188.71,
+     "end": 190.17,
+     "score": 0.553
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L39",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Yang membawa nilai kehidupan.",
+   "start": 190.391,
+   "end": 194.732,
+   "words": [
+    {
+     "text": "Yang",
+     "start": 190.391,
+     "end": 190.611,
+     "score": 0.974
+    },
+    {
+     "text": "membawa",
+     "start": 190.671,
+     "end": 191.371,
+     "score": 0.987
+    },
+    {
+     "text": "nilai",
+     "start": 191.811,
+     "end": 192.811,
+     "score": 0.965
+    },
+    {
+     "text": "kehidupan.",
+     "start": 193.192,
+     "end": 194.732,
+     "score": 0.841
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L40",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Sebarkan kasih, tebarkan kebaikan,",
+   "start": 195.452,
+   "end": 199.093,
+   "words": [
+    {
+     "text": "Sebarkan",
+     "start": 195.452,
+     "end": 196.153,
+     "score": 0.872
+    },
+    {
+     "text": "kasih,",
+     "start": 196.253,
+     "end": 196.813,
+     "score": 0.875
+    },
+    {
+     "text": "tebarkan",
+     "start": 197.093,
+     "end": 197.833,
+     "score": 0.961
+    },
+    {
+     "text": "kebaikan,",
+     "start": 197.933,
+     "end": 199.093,
+     "score": 0.987
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L41",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Jadilah cahaya dalam kegelapan.",
+   "start": 199.294,
+   "end": 203.995,
+   "words": [
+    {
+     "text": "Jadilah",
+     "start": 199.294,
+     "end": 200.074,
+     "score": 0.976
+    },
+    {
+     "text": "cahaya",
+     "start": 200.134,
+     "end": 200.834,
+     "score": 0.976
+    },
+    {
+     "text": "dalam",
+     "start": 201.274,
+     "end": 201.934,
+     "score": 0.996
+    },
+    {
+     "text": "kegelapan.",
+     "start": 202.115,
+     "end": 203.995,
+     "score": 0.686
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L42",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Semoga hati sentiasa terpelihara,",
+   "start": 204.315,
+   "end": 208.097,
+   "words": [
+    {
+     "text": "Semoga",
+     "start": 204.315,
+     "end": 204.995,
+     "score": 0.863
+    },
+    {
+     "text": "hati",
+     "start": 205.156,
+     "end": 205.576,
+     "score": 0.943
+    },
+    {
+     "text": "sentiasa",
+     "start": 205.976,
+     "end": 206.676,
+     "score": 0.944
+    },
+    {
+     "text": "terpelihara,",
+     "start": 206.836,
+     "end": 208.097,
+     "score": 0.815
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (3:24.31)"
+   ]
+  },
+  {
+   "id": "L43",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Dalam rahmat Tuhan Yang Maha Mulia.",
+   "start": 208.777,
+   "end": 214.459,
+   "words": [
+    {
+     "text": "Dalam",
+     "start": 208.777,
+     "end": 209.237,
+     "score": 0.996
+    },
+    {
+     "text": "rahmat",
+     "start": 209.357,
+     "end": 209.817,
+     "score": 0.832
+    },
+    {
+     "text": "Tuhan",
+     "start": 209.897,
+     "end": 211.138,
+     "score": 0.99
+    },
+    {
+     "text": "Yang",
+     "start": 211.858,
+     "end": 212.198,
+     "score": 0.898
+    },
+    {
+     "text": "Maha",
+     "start": 212.398,
+     "end": 213.018,
+     "score": 0.808
+    },
+    {
+     "text": "Mulia.",
+     "start": 213.498,
+     "end": 214.459,
+     "score": 0.853
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  }
+ ]
+}
