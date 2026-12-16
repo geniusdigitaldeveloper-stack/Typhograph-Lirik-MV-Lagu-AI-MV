@@ -39,5 +39,6 @@ Lagu **tidak** disimpan dalam repo. Letak fail asal di `assets/song.mp3` (272.47
 export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 npm run build && npm run check
 npx --yes hyperframes@0.10.23 render --start 104 --end 124 --quality looks -o renders/preview_104-124.mp4
-HYPERFRAMES_RENDER_DETACHED=1 npm run render:4k   # hanya selepas preview diluluskan
+HYPERFRAMES_RENDER_DETACHED=1 npm run render:2k60 # 2K 2560x1440 60fps, ~10 Mbps (< 400 MB) — versi yang dihantar
+HYPERFRAMES_RENDER_DETACHED=1 npm run render:4k   # 4K 30fps
 ```
