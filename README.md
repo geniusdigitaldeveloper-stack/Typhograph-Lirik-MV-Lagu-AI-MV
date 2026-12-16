@@ -8,3 +8,4 @@ condong 3D (warna syntax, kursor, bar kaca bercahaya, pantulan, bokeh), dibina d
   — sebut "Typograph" atau "Tipografi" untuk guna gaya ini.
 - Projek: [`projects/kau-milik-hatiku/`](projects/kau-milik-hatiku/README.md),
   [`projects/berbunga-kembali/`](projects/berbunga-kembali/README.md) (pink + kelopak mawar)
+- Wallpaper iPad (lock + home, gambar 4K + live 4K60): [`projects/wallpaper-ipad/`](projects/wallpaper-ipad/README.md)
