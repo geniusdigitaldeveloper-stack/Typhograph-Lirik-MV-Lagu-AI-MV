@@ -7,3 +7,5 @@ venv/
 *.mp3
 *.wav
 *.m4a
+# fail kerja sementara (stem, Whisper, analisis mentah)
+projects/*/work/

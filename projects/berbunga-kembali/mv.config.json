@@ -1,0 +1,48 @@
+{
+  "title": "BERBUNGA KEMBALI",
+  "slug": "berbunga-kembali",
+  "audio": "assets/song.mp3",
+  "duration": 272.472,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "hits": "lyrics/hits.json",
+  "header": { "file": "berbunga-kembali.ts" },
+  "look": {
+    "tint": "rose",
+    "theme": "light-dusk-dark",
+    "petals": true,
+    "bassFx": true,
+    "smooth": true,
+    "chorusZoom": true
+  },
+  "instrumentalGap": 10,
+  "popupEvery": 3,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "cinta", "berbunga", "hati", "kasih", "kembali", "selamanya", "taman", "setia", "abadi",
+    "saksi", "kupelihara", "indah", "cahaya", "bahagia", "senyuman", "menanti", "bernyawa", "kujaga"
+  ],
+  "syntax": {
+    "pink": [
+      "tanpa", "hingga", "di", "yang", "tak", "takkan", "semoga", "dengan", "biar", "bukan",
+      "tetapi", "dalam", "selagi", "setelah", "bagaikan", "kan", "ini", "buat"
+    ],
+    "purple": ["dirimu", "kita"],
+    "blue": [
+      "hati", "cinta", "kasih", "mimpi", "warna", "takdir", "bahagia", "selamanya", "setia", "abadi",
+      "cahaya", "senyuman", "wajah", "luka", "saksi", "taman", "indah"
+    ],
+    "green": [
+      "menyepi", "hadir", "kembali", "menyapa", "kurindui", "mengisi", "hilang", "kuduga", "menemukan",
+      "terhenti", "berputik", "berbunga", "menghiasi", "layu", "kupelihara", "menjadi", "kekal", "bicara",
+      "membawa", "kutemui", "menanti", "bernyawa", "kujaga"
+    ],
+    "orange": [
+      "lama", "sudah", "pernah", "kini", "sekali", "lagi", "hampir", "nanti", "waktu", "sekelip",
+      "mata", "segala", "sama", "masih", "sekadar", "seikhlas"
+    ]
+  }
+}

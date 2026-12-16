@@ -25,9 +25,16 @@ const S = { // layout (paper px) — the whole look scales from FS
 const ADV = 0.6; // JetBrains Mono advance = 600/1000 em
 S.BASE = Math.round(((S.BOX - S.FS * 1.32) / 2 + S.FS * 1.02) * 10) / 10; // text baseline in a row
 const KW_SCALE = cfg.keywordScale ?? 1.34;
+// tint "rose": the whole look in bright pink (blush page, rose syntax, wine-dark chorus, rose lights);
+// the slot names stay (blue = main accent, pink = keyword ...) so every other option keeps working.
+const ROSE = (cfg.look ?? {}).tint === "rose";
 const PAL = {
-  white: "#eef3ff", blue: "#4fb8ff", cyan: "#45e3f2", pink: "#ff5fa2", purple: "#b78cff",
-  green: "#5ff0a2", orange: "#ffa552", yellow: "#ffd54f", comment: "#5d6a8c", ...(cfg.palette || {}),
+  ...(ROSE
+    ? { white: "#fff3f8", blue: "#ff7eb9", cyan: "#ffb3d6", pink: "#ff3d7f", purple: "#d08cff",
+        green: "#7ff0c0", orange: "#ffb38a", yellow: "#ffe08a", comment: "#a8809a" }
+    : { white: "#eef3ff", blue: "#4fb8ff", cyan: "#45e3f2", pink: "#ff5fa2", purple: "#b78cff",
+        green: "#5ff0a2", orange: "#ffa552", yellow: "#ffd54f", comment: "#5d6a8c" }),
+  ...(cfg.palette || {}),
 };
 const ROW_ACCENTS = cfg.rowAccents ?? ["blue", "pink", "green", "purple", "orange", "cyan"];
 // ---------- look options (mv.config.json "look") ----------
@@ -41,16 +48,31 @@ const ROW_ACCENTS = cfg.rowAccents ?? ["blue", "pink", "green", "purple", "orang
 const LOOK = cfg.look ?? {};
 const FLAT = !!LOOK.flat, THEMED = !!LOOK.theme, BASS = !!LOOK.bassFx, SMOOTH = !!LOOK.smooth;
 const CHORUS_ZOOM = LOOK.chorusZoom ?? THEMED;
-const DEEP = { // syntax colours for light backgrounds
+const DEEP = ROSE ? { // rose: plum text and deep rose / orchid syntax on the blush page
+  white: "#4a0f2e", blue: "#e0157a", cyan: "#c2407e", pink: "#b3123f", purple: "#7a2fc4",
+  green: "#0f8a5a", orange: "#d4560f", yellow: "#b07800", comment: "#b48aa2",
+} : { // syntax colours for light backgrounds
   white: "#162036", blue: "#1765cf", cyan: "#08808f", pink: "#cf2569", purple: "#6c3fd1",
   green: "#0d8a4f", orange: "#c75a0a", yellow: "#a87400", comment: "#8590a8",
 };
-const DEEPER = { // dusk: a darker page needs deeper syntax colours to keep contrast
+const DEEPER = ROSE ? {
+  white: "#3a0a24", blue: "#b0105e", cyan: "#952d60", pink: "#8e0d33", purple: "#5b1f9c",
+  green: "#0a6342", orange: "#9c3f0a", yellow: "#7c5600", comment: "#7a5468",
+} : { // dusk: a darker page needs deeper syntax colours to keep contrast
   white: "#0f1626", blue: "#0f4ea6", cyan: "#05616d", pink: "#a3164f", purple: "#52269f",
   green: "#095f36", orange: "#94400a", yellow: "#7c5600", comment: "#4f5a74",
 };
 const themeOf = (cols, o) => ({ ...Object.fromEntries(Object.entries(cols).map(([k, v]) => ["--c-" + k, v])), ...o });
-const THEMES = {
+const THEMES = ROSE ? {
+  light: themeOf(DEEP, { "--ln": "#d3a9bd", "--lnon": "#7a3a5c", "--lab": "#a0507a", "--hw": "0%", "--gp": "0%", "--sw": "14%",
+    "--vig": "rgba(200,80,130,0.16)", "--popbg": "rgba(255,250,252,0.94)", "--popc": "#4a1a34", "--popb": "rgba(210,100,150,0.30)", lt: 1 }),
+  dusk: themeOf(DEEP, { "--ln": "#c08aa5", "--lnon": "#5e2446", "--lab": "#86385f", "--hw": "0%", "--gp": "0%", "--sw": "18%",
+    "--vig": "rgba(130,30,75,0.36)", "--popbg": "rgba(255,244,249,0.94)", "--popc": "#4a1a34", "--popb": "rgba(180,70,120,0.35)", lt: 0.8 }),
+  dusk2: themeOf(DEEPER, { "--ln": "#a06a86", "--lnon": "#45122f", "--lab": "#6a2449", "--hw": "0%", "--gp": "0%", "--sw": "22%",
+    "--vig": "rgba(70,10,40,0.52)", "--popbg": "rgba(250,236,244,0.94)", "--popc": "#45122f", "--popb": "rgba(150,50,100,0.40)", lt: 0.64 }),
+  dark: themeOf(PAL_DARK(), { "--ln": "#6b3a55", "--lnon": "#ffc2dc", "--lab": "#ffb0d2", "--hw": "25%", "--gp": "100%", "--sw": "0%",
+    "--vig": "rgba(14,2,9,0.70)", "--popbg": "rgba(40,12,28,0.94)", "--popc": "#ffd9ea", "--popb": "rgba(255,140,190,0.35)", lt: 0 }),
+} : {
   light: themeOf(DEEP, { "--ln": "#a3adc2", "--lnon": "#43506e", "--lab": "#56658a", "--hw": "0%", "--gp": "0%", "--sw": "15%",
     "--vig": "rgba(70,90,130,0.20)", "--popbg": "rgba(255,255,255,0.94)", "--popc": "#2a3550", "--popb": "rgba(90,110,160,0.30)", lt: 1 }),
   dusk: themeOf(DEEP, { "--ln": "#8d97ad", "--lnon": "#323d58", "--lab": "#46557a", "--hw": "0%", "--gp": "0%", "--sw": "20%",
@@ -671,6 +693,48 @@ if (RIM) {
   rimP = { lvl, spin, band, corner, col };
 }
 
+// ---------- rose petals (look.petals) ----------
+// Baked petal sprites (scripts/make_petals.py) drift down the whole song: a far + mid layer behind the
+// editor (bg), an extra "shower" layer that only shows in the chorus windows, a few big out-of-focus
+// petals in front of the camera (editor front layer), and a burst of petals out of the frame centre
+// on every chorus drop. Each petal falls (repeat), sways (yoyo), spins and flutters in 3D (rotX / rotY).
+const PET = LOOK.petals ? { far: 22, mid: 16, shower: 18, front: 5, burst: 22, ...(LOOK.petals === true ? {} : LOOK.petals) } : null;
+let petals = null;
+if (PET) {
+  let ps = 4242; const pr = () => ((ps = (ps * 16807) % 2147483647) / 2147483647);
+  const mk = (n, [s0, s1], [T0, T1], op, imgs) => Array.from({ length: n }, (_, i) => {
+    const T = r3(T0 + (T1 - T0) * pr()), t0 = r3((i / n) * T * 1.1 + pr() * 1.5);
+    const sw = r3(30 + 90 * pr()), swT = r3(1.6 + 2.2 * pr());
+    return { x: Math.round(-80 + (W + 160) * ((i + pr()) / n)), s: Math.round(s0 + (s1 - s0) * pr()), img: imgs[Math.floor(pr() * imgs.length)],
+      T, t0, R: Math.max(0, Math.floor((DUR - t0) / T) - 1), sw, swT, swR: Math.max(0, Math.floor((DUR - t0) / swT) - 1),
+      spT: r3(4 + 6 * pr()), dir: pr() < 0.5 ? -1 : 1, fxT: r3(0.9 + 1.4 * pr()), fyT: r3(1.3 + 1.8 * pr()), op, r0: Math.round(360 * pr()) };
+  });
+  const sharp = ["petal-0", "petal-1", "petal-2", "petal-3", "petal-4", "petal-5"], soft = ["petal-blur-0", "petal-blur-1", "petal-blur-2"];
+  const burst = Array.from({ length: PET.burst }, (_, i) => {
+    const a = (i / PET.burst) * Math.PI * 2 + pr() * 0.4, d = 520 + 760 * pr();
+    return { img: sharp[i % sharp.length], s: Math.round(60 + 70 * pr()), dx: Math.round(Math.cos(a) * d * SX), dy: Math.round(Math.sin(a) * d * 0.7 * SY + 120 + 160 * pr()),
+      rot: Math.round((pr() < 0.5 ? -1 : 1) * (300 + 420 * pr())), dur: r3(2.2 + 1.2 * pr()) };
+  });
+  petals = {
+    far: mk(PET.far, [34, 56], [11, 17], 0.75, sharp), mid: mk(PET.mid, [60, 96], [8, 12], 0.95, sharp),
+    shower: mk(PET.shower, [50, 90], [5.5, 8], 1, sharp), front: mk(PET.front, [190, 290], [5, 7.5], 0.8, soft),
+    burst, drops: fx.wins.map(([, drop]) => drop), wins: fx.wins.map(([a, , e]) => [a, e]), H,
+  };
+}
+const petalHtml = (list, id) => list.map((p, i) => `<div class="pt" id="${id}${i}" style="left:${p.x}px;width:${p.s}px;height:${p.s}px"><div class="pt-f" id="${id}${i}f"><div class="pt-i" id="${id}${i}i" style="background-image:url(assets/petals/${p.img}.png)"></div></div></div>`).join("");
+const petalCss = `.pt{position:absolute;top:0;perspective:600px}.pt-f,.pt-i{position:absolute;inset:0}.pt-i{background-size:100% 100%;backface-visibility:visible}`;
+// the same petal motion, used by both compositions
+const petalJs = `function petalFall(tl, list, id, H) {
+  list.forEach((p, i) => {
+    const el = "#" + id + i, f = el + "f", im = el + "i";
+    tl.set(el, { opacity: p.op, y: -p.s - 40 }, 0);
+    tl.set(f, { rotation: p.r0 }, 0);
+    tl.fromTo(el, { y: -p.s - 40 }, { y: H + 60, duration: p.T, ease: "none", repeat: p.R, immediateRender: false }, p.t0);
+    tl.fromTo(el, { x: -p.sw }, { x: p.sw, duration: p.swT, ease: "sine.inOut", repeat: p.swR, yoyo: true, immediateRender: false }, p.t0);
+    tl.fromTo(f, { rotation: p.r0 }, { rotation: p.r0 + 360 * p.dir, duration: p.spT, ease: "none", repeat: Math.max(0, Math.floor((P_DUR - p.t0) / p.spT) - 1), immediateRender: false }, p.t0);
+    tl.fromTo(im, { rotationX: -65, rotationY: -25 }, { rotationX: 65, rotationY: 30, duration: p.fxT, ease: "sine.inOut", repeat: Math.max(0, Math.floor((P_DUR - p.t0) / p.fxT) - 1), yoyo: true, immediateRender: false }, p.t0);
+  });
+}`;
 const MINI_X = Math.round(Math.max(...lyricRows.map((r) => r.width)) + 160); // minimap: right of the widest line
 const P = {
   S, ADV, termAt, termY, DUR,
@@ -681,6 +745,7 @@ const P = {
   fx: { wins: fx.wins, shake: fx.shake, cues: fx.cues, sweeps: fx.sweeps, wash: fx.wash },
   rim: rimP,
   flat: FLAT, smooth: SMOOTH, themed: THEMED, themeKeys, themeTab, kicks: fx.kicks,
+  petals: petals && { front: petals.front, burst: petals.burst, drops: petals.drops, H, cx: Math.round(W / 2), cy: Math.round(H * 0.5) },
 };
 
 const fontFace = `@font-face{font-family:"JBM";src:url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");font-weight:700;font-display:block}
@@ -764,6 +829,7 @@ ${colorCss}
 #fx-rim .ck{position:absolute;width:1300px;height:950px;margin:-475px 0 0 -650px;opacity:0;
   background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.9) 0%,var(--rc) 18%,rgba(0,0,0,0) 100%)}
 #ed-fade{position:absolute;inset:0;background:${THEMED ? "#f4f7fc" : "#000"}}
+${petals ? petalCss + "#ed-pet,#ed-burst{position:absolute;inset:0;overflow:hidden}" : ""}
 </style>
 <div id="root" data-composition-id="editor" data-width="${W}" data-height="${H}" data-layout-allow-overflow data-layout-allow-overlap>
 <div id="ed-th" data-layout-ignore>
@@ -780,7 +846,9 @@ ${termHtml}
       </div>
     </div></div></div>
   </div>
-  <div id="fx-sweep" data-layout-ignore><i></i></div>
+${petals ? `  <div id="ed-pet" data-layout-ignore>${petalHtml(petals.front, "pf")}</div>
+  <div id="ed-burst" data-layout-ignore>${petals.burst.map((b, i) => `<div class="pt" id="pb${i}" style="left:${Math.round(W / 2 - b.s / 2)}px;top:${Math.round(H * 0.5 - b.s / 2)}px;width:${b.s}px;height:${b.s}px;opacity:0"><div class="pt-f"><div class="pt-i" id="pb${i}i" style="background-image:url(assets/petals/${b.img}.png)"></div></div></div>`).join("")}</div>
+` : ""}  <div id="fx-sweep" data-layout-ignore><i></i></div>
   <div id="fx-flare" data-layout-ignore></div>
   <div id="fx-ring" data-layout-ignore></div>
   <div id="ed-vig" data-layout-ignore></div>
@@ -976,6 +1044,19 @@ if (R) {
   for (const [t, c] of R.col) tl.set("#fx-rim", { "--rc": c }, t);
 }
 
+// rose petals: big soft petals drifting in front of the camera + a burst out of the centre on each drop
+if (P.petals) {
+  const P_DUR = P.DUR;
+  ${petalJs}
+  petalFall(tl, P.petals.front, "pf", P.petals.H);
+  P.petals.drops.forEach((t, k) => P.petals.burst.forEach((b, i) => {
+    const el = "#pb" + i, ir = k === 0;
+    tl.fromTo(el, { x: 0, y: 0, scale: 0.25, rotation: 0 }, { x: b.dx, y: b.dy, scale: 1.25, rotation: b.rot, duration: b.dur, ease: "power3.out", immediateRender: ir }, t - 0.02);
+    tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: b.dur, ease: "power2.in", immediateRender: false }, t - 0.02);
+    tl.fromTo(el + "i", { rotationX: 0 }, { rotationX: 540, duration: b.dur, ease: "power1.out", immediateRender: false }, t - 0.02);
+  }));
+  P.petals.burst.forEach((b, i) => tl.set("#pb" + i, { opacity: 0 }, 0));
+}
 // fades
 tl.fromTo("#ed-fade", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.15);
 if (P.themed) tl.set("#ed-fade", { backgroundColor: "#000" }, 2);
@@ -1007,7 +1088,7 @@ if (LIGHTS) {
   });
   for (const r of lyricRows) if (r.kind !== "chorus") ambWash.push([r3(r.act), PAL[r.acc]]);
 }
-const bgP = { DUR, moods, punches, BOK, AMB, ambMoves, ambPulse, ambWash, termAt, par: parallax,
+const bgP = { DUR, moods, punches, BOK, AMB, ambMoves, ambPulse, ambWash, termAt, par: parallax, petals,
   themed: THEMED, themeKeys, themeLt, bass: BASS ? { kicks: fx.kicks, eq: fx.eq, rings: fx.rings } : null,
   fx: { ...fx, cues: undefined, sweeps: undefined, shake: fx.shake.map(([t, x, y, r]) => [t, r3(x * 0.45), r3(y * 0.45), r3(r * 0.45)]),
     BEAMS: BEAMS.map((b) => ({ open: b.open, closed: b.closed })), LZ } };
@@ -1052,6 +1133,7 @@ const bgHtml = `<template>
 .bl,.bx{position:absolute;left:0;top:0;width:0;height:0}
 .by{position:absolute;left:-460px;top:-340px;width:2920px}
 .bt{position:absolute;inset:0;background-size:2300px 1400px;background-repeat:repeat}
+${petals ? petalCss + "#bg-pet,#bg-shower{position:absolute;inset:0;overflow:hidden}#bg-shower{opacity:0}" : ""}
 </style>
 <div id="root" data-composition-id="bg" data-width="${W}" data-height="${H}" data-layout-allow-overflow>
   <div id="bg-base" data-layout-ignore></div>
@@ -1070,7 +1152,9 @@ ${laserHtml}
   <div id="bg-bok">
 ${BOK.map(([n]) => `    <div class="bz" id="bz-${n}"><div class="bl" id="bl-${n}"><div class="bx" id="bx-${n}"><div class="by" id="by-${n}" style="height:${parallax[n].h}px"><div class="bt" id="bk-${n}-a" style="background-image:url(assets/bokeh/bokeh-${n}-a.png)"></div><div class="bt" id="bk-${n}-b" style="background-image:url(assets/bokeh/bokeh-${n}-b.png)"></div></div></div></div></div>`).join("\n")}
   </div>
-${BASS ? `  <div id="bg-bass" data-layout-ignore></div>
+${petals ? `  <div id="bg-pet" data-layout-ignore>${petalHtml(petals.far, "pa")}${petalHtml(petals.mid, "pm")}</div>
+  <div id="bg-shower" data-layout-ignore>${petalHtml(petals.shower, "ps")}</div>
+` : ""}${BASS ? `  <div id="bg-bass" data-layout-ignore></div>
   <div id="bg-ring" data-layout-ignore></div>
   <div id="bg-eq" data-layout-ignore><div id="bg-eqh" data-layout-ignore>${Array.from({ length: 16 }, (_, i) => `<div class="eqb" id="eq${i}" style="left:${i * 41}px"></div>`).join("")}</div></div>
 ` : ""}  <div id="bg-flash" data-layout-ignore></div>
@@ -1161,6 +1245,17 @@ if (P.themed) {
   }
   for (let t = 0, k = 0; t < P.DUR; t += 7, k++) tl.to("#bg-light i", { x: k % 2 ? 90 : -90, y: k % 2 ? -50 : 50, duration: 7, ease: "sine.inOut" }, t);
 }
+// rose petals: far + mid layers all song, a denser shower in the chorus windows
+if (P.petals) {
+  const P_DUR = P.DUR;
+  ${petalJs}
+  const PP = P.petals;
+  petalFall(tl, PP.far, "pa", PP.H); petalFall(tl, PP.mid, "pm", PP.H); petalFall(tl, PP.shower, "ps", PP.H);
+  for (const [a, e] of PP.wins) {
+    tl.fromTo("#bg-shower", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power1.in", immediateRender: false }, a);
+    tl.to("#bg-shower", { opacity: 0, duration: 1.8, ease: "sine.inOut" }, e);
+  }
+}
 // chorus DJ bass: glow pump on every kick, shockwave ring on strong kicks, EQ spectrum on every eighth
 if (P.bass) {
   for (const [a, drop, end] of F.wins) {
@@ -1207,8 +1302,39 @@ const indexHtml = `<!doctype html>
 </html>
 `;
 
+// tint "rose": the fixed (non-syntax) colours of the editor and stage, blue -> rose / wine
+const ROSE_MAP = [
+  // editor: glass bar, bar flash, popup, minimap scan, terminal, section labels
+  ["rgba(130,160,225,.20),rgba(70,95,150,.09) 62%,rgba(20,30,60,0)", "rgba(255,150,195,.24),rgba(210,80,140,.10) 62%,rgba(80,20,50,0)"],
+  ["border-top:2px solid rgba(165,195,255,.55);box-shadow:0 -3px 22px rgba(80,150,255,.28)", "border-top:2px solid rgba(255,182,214,.65);box-shadow:0 -3px 22px rgba(255,90,160,.32)"],
+  ["background:#d6e6ff;box-shadow:0 0 18px #8fc2ff", "background:#ffe3f0;box-shadow:0 0 18px #ff8cc0"],
+  ["background:rgba(70,115,215,.45);border:1px solid rgba(140,180,255,.45)", "background:rgba(230,80,150,.35);border:1px solid rgba(255,150,200,.5)"],
+  [".ico.pr{background:#2f80ed}", ".ico.pr{background:#e0157a}"],
+  ["rgba(170,210,255,.22)", "rgba(255,190,222,.24)"],
+  ["background:rgba(10,14,26,.82);border-top:2px solid rgba(120,150,210,.45)", "background:rgba(42,10,30,.84);border-top:2px solid rgba(255,140,190,.5)"],
+  ["text-shadow:0 0 16px rgba(110,160,255,", "text-shadow:0 0 16px rgba(255,110,170,"],
+  // editor: concert front layer
+  ["rgba(190,220,255,.10) 40%,rgba(235,245,255,.26) 50%,rgba(190,220,255,.10) 60%", "rgba(255,200,225,.10) 40%,rgba(255,240,247,.28) 50%,rgba(255,200,225,.10) 60%"],
+  ["border:5px solid rgba(210,232,255,.92);\n  box-shadow:0 0 40px rgba(110,180,255,.85),inset 0 0 40px rgba(110,180,255,.6)", "border:5px solid rgba(255,222,237,.92);\n  box-shadow:0 0 40px rgba(255,110,170,.85),inset 0 0 40px rgba(255,110,170,.6)"],
+  ["rgba(140,200,255,.6) 7%,rgba(80,140,255,.16) 30%", "rgba(255,160,205,.6) 7%,rgba(255,80,150,.16) 30%"],
+  ["rgba(240,247,255,.96) 0%,rgba(150,195,255,.6) 40%,rgba(60,110,230,.28) 75%", "rgba(255,245,250,.96) 0%,rgba(255,170,205,.6) 40%,rgba(230,60,130,.28) 75%"],
+  ['background:#f4f7fc}', "background:#fff4f8}"],
+  // background: wine base, rose / peach / magenta / lilac glows, blush page, bass glow, ring, EQ, flash
+  ["#131b33 0%,#0a0f1f 45%,#04060c 100%", "#3d1131 0%,#230a1d 45%,#0d040b 100%"],
+  ["rgba(60,130,255,.30)", "rgba(255,90,160,.30)"], ["rgba(40,210,230,.20)", "rgba(255,160,120,.20)"],
+  ["rgba(255,80,160,.22)", "rgba(230,60,200,.22)"], ["rgba(160,110,255,.26)", "rgba(190,120,255,.26)"],
+  ["#ffffff 0%,#f2f5fb 42%,#dfe6f2 78%,#cfd8ea 100%", "#fffafc 0%,#ffeef5 40%,#ffd9e8 76%,#ffc4dc 100%"],
+  ["rgba(120,175,255,.45)", "rgba(255,140,190,.45)"], ["rgba(255,150,200,.32)", "rgba(255,180,150,.34)"], ["rgba(180,150,255,.30)", "rgba(210,150,255,.30)"],
+  ["rgba(90,150,255,.55) 0%,rgba(150,80,255,.22) 45%", "rgba(255,90,160,.55) 0%,rgba(200,80,255,.22) 45%"],
+  ["border:6px solid rgba(150,200,255,.9);box-shadow:0 0 60px rgba(90,160,255,.8),inset 0 0 60px rgba(90,160,255,.5)", "border:6px solid rgba(255,182,215,.9);box-shadow:0 0 60px rgba(255,90,160,.8),inset 0 0 60px rgba(255,90,160,.5)"],
+  ["box-shadow:0 0 18px rgba(110,160,255,.55)", "box-shadow:0 0 18px rgba(255,110,170,.55)"],
+  ["rgba(200,225,255,.85) 0%,rgba(110,160,255,.35) 40%", "rgba(255,215,232,.85) 0%,rgba(255,110,170,.35) 40%"],
+];
+const tint = (html) => { if (!ROSE) return html; for (const [a, b] of ROSE_MAP) { if (!html.includes(a)) continue; html = html.split(a).join(b); } return html; };
+const editorOut = tint(editorHtml), bgOut = tint(bgHtml);
+if (ROSE) { const miss = ROSE_MAP.filter(([a]) => !editorHtml.includes(a) && !bgHtml.includes(a)); if (miss.length) console.warn("rose: unmatched", miss.map((m) => m[0].slice(0, 40))); }
 fs.mkdirSync(path.join(dir, "compositions"), { recursive: true });
 fs.writeFileSync(path.join(dir, "index.html"), indexHtml);
-fs.writeFileSync(path.join(dir, "compositions/editor.html"), editorHtml);
-fs.writeFileSync(path.join(dir, "compositions/bg.html"), bgHtml);
+fs.writeFileSync(path.join(dir, "compositions/editor.html"), editorOut);
+fs.writeFileSync(path.join(dir, "compositions/bg.html"), bgOut);
 console.log(`rows ${rows.length}, lyric rows ${lyricRows.length}, chars ${rows.reduce((a, r) => a + r.charT.length, 0)}, popups ${popups.length}, punches ${punches.length}, chorus windows ${JSON.stringify(chorusWins.map((w) => w.map(r3)))}`);

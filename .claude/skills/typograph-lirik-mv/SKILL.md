@@ -63,6 +63,23 @@ Bila pengguna minta "jangan senget", "latar cerah", "pre-chorus gelap sikit", "c
 - `bassFx`: pam bingkai setiap beat (kick lebih kuat), glow bass, cincin pada kick kuat, EQ 16 jalur (cermin).
 - `smooth`: baris masuk dari blur 9px + y 38 + skala 0.965 (`expo.out` 0.85 s), baris lama mengecil.
 
+### Pink cerah + kelopak mawar (`look.tint` / `look.petals`)
+
+Bila pengguna minta "warna cerah pink", "pink", "bunga mawar" atau "kelopak berterbangan"
+(contoh: `projects/berbunga-kembali`):
+
+```json
+"look": {"tint": "rose", "theme": "light-dusk-dark", "petals": true, "bassFx": true, "smooth": true, "chorusZoom": true}
+```
+
+- `tint: "rose"`: palet syntax rose (nama slot kekal: `blue` = aksen utama pink, `pink` = rose merah,
+  `green` = mint, …), halaman blush, chorus wine gelap, glow/kilat/cincin/bar kaca pink. Aset ikut palet:
+  `make_bokeh.py $P/assets/bokeh --palette rose` dan `make_lights.py $P/assets/lights --palette rose`.
+- `petals`: `python -I $SK/make_petals.py $P/assets/petals` (6 kelopak tajam + 3 kabur, PNG — tiada CSS filter).
+  Lapisan jauh 22 + tengah 16 (sepanjang lagu), hujan chorus 18 (hanya dalam tetingkap chorus), depan kamera 5
+  (besar, kabur), letupan 22 kelopak dari tengah bingkai pada setiap drop. Setiap kelopak: jatuh (repeat),
+  berayun (yoyo), berputar + kibas 3D. Ubah bilangan: `"petals": {"far": 22, "mid": 16, "shower": 18, "front": 5, "burst": 22}`.
+
 Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]` atau baris biasa `Pre-Chorus` /
 `Final Chorus` / `Bridge`. Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
 `build_timing.py ... "S21-28=Verse 3"`.

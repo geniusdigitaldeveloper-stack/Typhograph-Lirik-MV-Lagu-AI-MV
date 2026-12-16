@@ -6,16 +6,23 @@ composition_heavy_overlay_count_high), so the dots are baked into 6 images inste
 far / mid / near depth layers, each with an A and B variant that cross-fade to twinkle.
 Each image tiles seamlessly, so a layer can scroll with the camera (parallax) without running out.
 
-Usage: python3 -I make_bokeh.py <out_dir> [seed]
+Usage: python3 -I make_bokeh.py <out_dir> [seed] [--palette rose]
 """
 import sys
 import numpy as np
 from PIL import Image
 
-OUT = sys.argv[1]
-SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+PALETTE = sys.argv[sys.argv.index("--palette") + 1] if "--palette" in sys.argv else "code"
+ARGS = [a for a in ARGS if a != PALETTE]
+OUT = ARGS[0]
+SEED = int(ARGS[1]) if len(ARGS) > 1 else 7
 W, H = 2300, 1400  # larger than the frame so layers can drift
-COLS = ["#4fb8ff", "#45e3f2", "#ff5fa2", "#b78cff", "#5ff0a2", "#ffa552", "#ffd54f"]
+COLS = {
+    "code": ["#4fb8ff", "#45e3f2", "#ff5fa2", "#b78cff", "#5ff0a2", "#ffa552", "#ffd54f"],
+    # rose: pinks, blush, peach, lilac and a warm gold (look.tint "rose")
+    "rose": ["#ff6fae", "#ff9ccc", "#ff4f8b", "#ffc2dc", "#d08cff", "#ffb38a", "#ffe08a"],
+}[PALETTE]
 LAYERS = {  # name: (count, radius range, edge softness 0..1, alpha range)
     "far": (46, (4, 11), 0.35, (0.55, 0.95)),
     "mid": (28, (13, 30), 0.55, (0.35, 0.7)),
