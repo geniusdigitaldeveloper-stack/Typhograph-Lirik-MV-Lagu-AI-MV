@@ -1,0 +1,1367 @@
+{
+ "source": "MMS forced alignment (torchaudio MMS_FA) on Demucs htdemucs vocal stem",
+ "lines": [
+  {
+   "id": "L01",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Langkah kecil penuh harapan,",
+   "start": 19.502,
+   "end": 22.804,
+   "words": [
+    {
+     "text": "Langkah",
+     "start": 19.502,
+     "end": 19.922,
+     "score": 0.974
+    },
+    {
+     "text": "kecil",
+     "start": 19.982,
+     "end": 20.542,
+     "score": 0.993
+    },
+    {
+     "text": "penuh",
+     "start": 20.643,
+     "end": 21.123,
+     "score": 0.635
+    },
+    {
+     "text": "harapan,",
+     "start": 21.143,
+     "end": 22.804,
+     "score": 0.993
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L02",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Mengukir mimpi masa depan,",
+   "start": 23.224,
+   "end": 26.526,
+   "words": [
+    {
+     "text": "Mengukir",
+     "start": 23.224,
+     "end": 23.804,
+     "score": 0.969
+    },
+    {
+     "text": "mimpi",
+     "start": 23.905,
+     "end": 24.365,
+     "score": 0.996
+    },
+    {
+     "text": "masa",
+     "start": 24.565,
+     "end": 24.985,
+     "score": 0.997
+    },
+    {
+     "text": "depan,",
+     "start": 25.285,
+     "end": 26.526,
+     "score": 0.991
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L03",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Walau badai datang menghalang,",
+   "start": 26.926,
+   "end": 29.788,
+   "words": [
+    {
+     "text": "Walau",
+     "start": 26.926,
+     "end": 27.267,
+     "score": 0.924
+    },
+    {
+     "text": "badai",
+     "start": 27.347,
+     "end": 27.947,
+     "score": 0.998
+    },
+    {
+     "text": "datang",
+     "start": 28.047,
+     "end": 28.507,
+     "score": 0.983
+    },
+    {
+     "text": "menghalang,",
+     "start": 28.547,
+     "end": 29.788,
+     "score": 0.953
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L04",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Semangat tetap terus berjuang.",
+   "start": 30.108,
+   "end": 33.951,
+   "words": [
+    {
+     "text": "Semangat",
+     "start": 30.108,
+     "end": 30.909,
+     "score": 0.963
+    },
+    {
+     "text": "tetap",
+     "start": 31.029,
+     "end": 31.609,
+     "score": 0.998
+    },
+    {
+     "text": "terus",
+     "start": 31.749,
+     "end": 32.15,
+     "score": 0.998
+    },
+    {
+     "text": "berjuang.",
+     "start": 32.23,
+     "end": 33.951,
+     "score": 0.91
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L05",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Setiap hari membina diri,",
+   "start": 34.271,
+   "end": 36.953,
+   "words": [
+    {
+     "text": "Setiap",
+     "start": 34.271,
+     "end": 34.931,
+     "score": 0.688
+    },
+    {
+     "text": "hari",
+     "start": 35.011,
+     "end": 35.352,
+     "score": 0.893
+    },
+    {
+     "text": "membina",
+     "start": 35.452,
+     "end": 36.032,
+     "score": 0.99
+    },
+    {
+     "text": "diri,",
+     "start": 36.372,
+     "end": 36.953,
+     "score": 0.986
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L06",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Dengan tekad yang takkan lari,",
+   "start": 37.973,
+   "end": 40.715,
+   "words": [
+    {
+     "text": "Dengan",
+     "start": 37.973,
+     "end": 38.353,
+     "score": 0.972
+    },
+    {
+     "text": "tekad",
+     "start": 38.433,
+     "end": 38.914,
+     "score": 0.798
+    },
+    {
+     "text": "yang",
+     "start": 39.014,
+     "end": 39.254,
+     "score": 0.936
+    },
+    {
+     "text": "takkan",
+     "start": 39.354,
+     "end": 39.834,
+     "score": 0.825
+    },
+    {
+     "text": "lari,",
+     "start": 40.034,
+     "end": 40.715,
+     "score": 0.984
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L07",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Yakin esok lebih berseri,",
+   "start": 41.655,
+   "end": 44.377,
+   "words": [
+    {
+     "text": "Yakin",
+     "start": 41.655,
+     "end": 42.156,
+     "score": 0.949
+    },
+    {
+     "text": "esok",
+     "start": 42.216,
+     "end": 42.716,
+     "score": 0.797
+    },
+    {
+     "text": "lebih",
+     "start": 42.856,
+     "end": 43.236,
+     "score": 0.712
+    },
+    {
+     "text": "berseri,",
+     "start": 43.296,
+     "end": 44.377,
+     "score": 0.985
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (0:41.66)"
+   ]
+  },
+  {
+   "id": "L08",
+   "section": "Verse 1",
+   "kind": "verse",
+   "text": "Impian tinggi menanti.",
+   "start": 45.218,
+   "end": 48.039,
+   "words": [
+    {
+     "text": "Impian",
+     "start": 45.218,
+     "end": 45.998,
+     "score": 0.969
+    },
+    {
+     "text": "tinggi",
+     "start": 46.078,
+     "end": 46.679,
+     "score": 0.812
+    },
+    {
+     "text": "menanti.",
+     "start": 46.959,
+     "end": 48.039,
+     "score": 0.921
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L09",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Bangkit... jangan pernah mengalah,",
+   "start": 49.281,
+   "end": 52.525,
+   "words": [
+    {
+     "text": "Bangkit...",
+     "start": 49.281,
+     "end": 50.022,
+     "score": 0.826
+    },
+    {
+     "text": "jangan",
+     "start": 50.162,
+     "end": 50.603,
+     "score": 0.78
+    },
+    {
+     "text": "pernah",
+     "start": 50.683,
+     "end": 51.083,
+     "score": 0.825
+    },
+    {
+     "text": "mengalah,",
+     "start": 51.123,
+     "end": 52.525,
+     "score": 0.516
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L10",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Terus melangkah penuh gagah,",
+   "start": 52.966,
+   "end": 56.19,
+   "words": [
+    {
+     "text": "Terus",
+     "start": 52.966,
+     "end": 53.386,
+     "score": 0.999
+    },
+    {
+     "text": "melangkah",
+     "start": 53.466,
+     "end": 54.287,
+     "score": 0.817
+    },
+    {
+     "text": "penuh",
+     "start": 54.368,
+     "end": 54.928,
+     "score": 0.743
+    },
+    {
+     "text": "gagah,",
+     "start": 55.028,
+     "end": 56.19,
+     "score": 0.795
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L11",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Percaya usaha dan doa,",
+   "start": 56.651,
+   "end": 59.134,
+   "words": [
+    {
+     "text": "Percaya",
+     "start": 56.651,
+     "end": 57.311,
+     "score": 0.999
+    },
+    {
+     "text": "usaha",
+     "start": 57.632,
+     "end": 58.172,
+     "score": 0.802
+    },
+    {
+     "text": "dan",
+     "start": 58.393,
+     "end": 58.633,
+     "score": 0.914
+    },
+    {
+     "text": "doa,",
+     "start": 58.713,
+     "end": 59.134,
+     "score": 0.706
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L12",
+   "section": "Pre-Chorus",
+   "kind": "pre",
+   "text": "Membawa sinar bahagia.",
+   "start": 60.335,
+   "end": 62.818,
+   "words": [
+    {
+     "text": "Membawa",
+     "start": 60.335,
+     "end": 60.936,
+     "score": 0.994
+    },
+    {
+     "text": "sinar",
+     "start": 61.156,
+     "end": 61.697,
+     "score": 0.947
+    },
+    {
+     "text": "bahagia.",
+     "start": 61.777,
+     "end": 62.818,
+     "score": 0.685
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L13",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "PERMATA CAMAR... terus melakar,",
+   "start": 64.961,
+   "end": 68.543,
+   "words": [
+    {
+     "text": "PERMATA",
+     "start": 64.961,
+     "end": 65.881,
+     "score": 0.812
+    },
+    {
+     "text": "CAMAR...",
+     "start": 66.082,
+     "end": 66.682,
+     "score": 0.575
+    },
+    {
+     "text": "terus",
+     "start": 67.042,
+     "end": 67.542,
+     "score": 0.964
+    },
+    {
+     "text": "melakar,",
+     "start": 67.622,
+     "end": 68.543,
+     "score": 0.859
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L14",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Membina cita penuh sinar.",
+   "start": 68.883,
+   "end": 72.765,
+   "words": [
+    {
+     "text": "Membina",
+     "start": 68.883,
+     "end": 69.544,
+     "score": 0.979
+    },
+    {
+     "text": "cita",
+     "start": 69.764,
+     "end": 70.164,
+     "score": 0.939
+    },
+    {
+     "text": "penuh",
+     "start": 70.744,
+     "end": 71.285,
+     "score": 0.72
+    },
+    {
+     "text": "sinar.",
+     "start": 71.405,
+     "end": 72.765,
+     "score": 0.95
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L15",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Dengan ilmu dan semangat,",
+   "start": 73.046,
+   "end": 75.927,
+   "words": [
+    {
+     "text": "Dengan",
+     "start": 73.046,
+     "end": 73.506,
+     "score": 0.944
+    },
+    {
+     "text": "ilmu",
+     "start": 73.566,
+     "end": 73.846,
+     "score": 0.905
+    },
+    {
+     "text": "dan",
+     "start": 74.426,
+     "end": 74.727,
+     "score": 0.718
+    },
+    {
+     "text": "semangat,",
+     "start": 74.867,
+     "end": 75.927,
+     "score": 0.863
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L16",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Melangkah gagah menuju martabat.",
+   "start": 76.267,
+   "end": 79.569,
+   "words": [
+    {
+     "text": "Melangkah",
+     "start": 76.267,
+     "end": 77.088,
+     "score": 0.842
+    },
+    {
+     "text": "gagah",
+     "start": 77.168,
+     "end": 77.708,
+     "score": 0.83
+    },
+    {
+     "text": "menuju",
+     "start": 77.788,
+     "end": 78.469,
+     "score": 0.961
+    },
+    {
+     "text": "martabat.",
+     "start": 78.669,
+     "end": 79.569,
+     "score": 0.903
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L17",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "PERMATA CAMAR... terus gemilang,",
+   "start": 79.749,
+   "end": 83.292,
+   "words": [
+    {
+     "text": "PERMATA",
+     "start": 79.749,
+     "end": 80.65,
+     "score": 0.8
+    },
+    {
+     "text": "CAMAR...",
+     "start": 80.85,
+     "end": 81.45,
+     "score": 0.546
+    },
+    {
+     "text": "terus",
+     "start": 81.811,
+     "end": 82.311,
+     "score": 0.962
+    },
+    {
+     "text": "gemilang,",
+     "start": 82.391,
+     "end": 83.292,
+     "score": 0.729
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L18",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Menggapai impian tanpa hilang.",
+   "start": 83.652,
+   "end": 87.474,
+   "words": [
+    {
+     "text": "Menggapai",
+     "start": 83.652,
+     "end": 84.292,
+     "score": 0.784
+    },
+    {
+     "text": "impian",
+     "start": 84.412,
+     "end": 85.353,
+     "score": 0.956
+    },
+    {
+     "text": "tanpa",
+     "start": 85.513,
+     "end": 86.093,
+     "score": 0.726
+    },
+    {
+     "text": "hilang.",
+     "start": 86.233,
+     "end": 87.474,
+     "score": 0.957
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L19",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Bersatu hati, melakar sejarah,",
+   "start": 87.554,
+   "end": 90.696,
+   "words": [
+    {
+     "text": "Bersatu",
+     "start": 87.554,
+     "end": 88.134,
+     "score": 0.984
+    },
+    {
+     "text": "hati,",
+     "start": 88.254,
+     "end": 88.635,
+     "score": 0.846
+    },
+    {
+     "text": "melakar",
+     "start": 88.955,
+     "end": 89.655,
+     "score": 0.967
+    },
+    {
+     "text": "sejarah,",
+     "start": 89.735,
+     "end": 90.696,
+     "score": 0.772
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L20",
+   "section": "Chorus",
+   "kind": "chorus",
+   "text": "Menuju puncak penuh megah.",
+   "start": 91.036,
+   "end": 97.68,
+   "words": [
+    {
+     "text": "Menuju",
+     "start": 91.036,
+     "end": 91.716,
+     "score": 0.975
+    },
+    {
+     "text": "puncak",
+     "start": 91.937,
+     "end": 94.398,
+     "score": 0.796
+    },
+    {
+     "text": "penuh",
+     "start": 94.498,
+     "end": 95.319,
+     "score": 0.601
+    },
+    {
+     "text": "megah.",
+     "start": 95.419,
+     "end": 97.68,
+     "score": 0.335
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "'megah.' skor rendah 0.34 (ada onset, dengar sekali)"
+   ]
+  },
+  {
+   "id": "L21",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Setiap cabaran jadi kekuatan,",
+   "start": 99.501,
+   "end": 102.743,
+   "words": [
+    {
+     "text": "Setiap",
+     "start": 99.501,
+     "end": 100.142,
+     "score": 0.95
+    },
+    {
+     "text": "cabaran",
+     "start": 100.202,
+     "end": 100.842,
+     "score": 0.943
+    },
+    {
+     "text": "jadi",
+     "start": 100.922,
+     "end": 101.262,
+     "score": 0.999
+    },
+    {
+     "text": "kekuatan,",
+     "start": 101.382,
+     "end": 102.743,
+     "score": 0.992
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L22",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Mendidik jiwa penuh ketabahan,",
+   "start": 103.023,
+   "end": 106.445,
+   "words": [
+    {
+     "text": "Mendidik",
+     "start": 103.023,
+     "end": 103.784,
+     "score": 0.873
+    },
+    {
+     "text": "jiwa",
+     "start": 103.904,
+     "end": 104.304,
+     "score": 0.988
+    },
+    {
+     "text": "penuh",
+     "start": 104.604,
+     "end": 105.004,
+     "score": 0.919
+    },
+    {
+     "text": "ketabahan,",
+     "start": 105.085,
+     "end": 106.445,
+     "score": 0.874
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L23",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Tiada alasan untuk berhenti,",
+   "start": 106.926,
+   "end": 109.827,
+   "words": [
+    {
+     "text": "Tiada",
+     "start": 106.926,
+     "end": 107.486,
+     "score": 0.792
+    },
+    {
+     "text": "alasan",
+     "start": 107.686,
+     "end": 108.527,
+     "score": 0.992
+    },
+    {
+     "text": "untuk",
+     "start": 108.607,
+     "end": 108.947,
+     "score": 0.997
+    },
+    {
+     "text": "berhenti,",
+     "start": 109.087,
+     "end": 109.827,
+     "score": 0.96
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L24",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Terus melakar kejayaan diri.",
+   "start": 110.368,
+   "end": 113.51,
+   "words": [
+    {
+     "text": "Terus",
+     "start": 110.368,
+     "end": 110.848,
+     "score": 0.993
+    },
+    {
+     "text": "melakar",
+     "start": 110.948,
+     "end": 111.849,
+     "score": 0.99
+    },
+    {
+     "text": "kejayaan",
+     "start": 111.969,
+     "end": 113.029,
+     "score": 0.997
+    },
+    {
+     "text": "diri.",
+     "start": 113.109,
+     "end": 113.51,
+     "score": 0.955
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L25",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Hari berganti membawa harapan,",
+   "start": 114.05,
+   "end": 117.452,
+   "words": [
+    {
+     "text": "Hari",
+     "start": 114.05,
+     "end": 114.41,
+     "score": 0.994
+    },
+    {
+     "text": "berganti",
+     "start": 114.61,
+     "end": 115.311,
+     "score": 0.728
+    },
+    {
+     "text": "membawa",
+     "start": 115.431,
+     "end": 115.991,
+     "score": 0.993
+    },
+    {
+     "text": "harapan,",
+     "start": 116.131,
+     "end": 117.452,
+     "score": 0.933
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L26",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Menyusun langkah menuju impian,",
+   "start": 117.732,
+   "end": 121.054,
+   "words": [
+    {
+     "text": "Menyusun",
+     "start": 117.732,
+     "end": 118.553,
+     "score": 0.96
+    },
+    {
+     "text": "langkah",
+     "start": 118.653,
+     "end": 119.073,
+     "score": 0.829
+    },
+    {
+     "text": "menuju",
+     "start": 119.133,
+     "end": 119.673,
+     "score": 0.97
+    },
+    {
+     "text": "impian,",
+     "start": 119.913,
+     "end": 121.054,
+     "score": 0.886
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L27",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Dengan usaha yang berterusan,",
+   "start": 121.414,
+   "end": 124.736,
+   "words": [
+    {
+     "text": "Dengan",
+     "start": 121.414,
+     "end": 121.995,
+     "score": 0.906
+    },
+    {
+     "text": "usaha",
+     "start": 122.095,
+     "end": 122.675,
+     "score": 0.888
+    },
+    {
+     "text": "yang",
+     "start": 123.015,
+     "end": 123.235,
+     "score": 0.962
+    },
+    {
+     "text": "berterusan,",
+     "start": 123.275,
+     "end": 124.736,
+     "score": 0.731
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L28",
+   "section": "Verse 2",
+   "kind": "verse",
+   "text": "Terbuka luas masa depan.",
+   "start": 125.096,
+   "end": 130.86,
+   "words": [
+    {
+     "text": "Terbuka",
+     "start": 125.096,
+     "end": 125.777,
+     "score": 0.996
+    },
+    {
+     "text": "luas",
+     "start": 126.037,
+     "end": 127.478,
+     "score": 0.886
+    },
+    {
+     "text": "masa",
+     "start": 127.618,
+     "end": 128.198,
+     "score": 0.974
+    },
+    {
+     "text": "depan.",
+     "start": 128.559,
+     "end": 130.86,
+     "score": 0.48
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L29",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Kami percaya setiap usaha,",
+   "start": 132.621,
+   "end": 138.285,
+   "words": [
+    {
+     "text": "Kami",
+     "start": 132.621,
+     "end": 133.262,
+     "score": 0.503
+    },
+    {
+     "text": "percaya",
+     "start": 133.562,
+     "end": 134.663,
+     "score": 0.992
+    },
+    {
+     "text": "setiap",
+     "start": 135.844,
+     "end": 137.244,
+     "score": 0.839
+    },
+    {
+     "text": "usaha,",
+     "start": 137.344,
+     "end": 138.285,
+     "score": 0.868
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L30",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Akan membuahkan bahagia,",
+   "start": 139.606,
+   "end": 143.829,
+   "words": [
+    {
+     "text": "Akan",
+     "start": 139.606,
+     "end": 139.926,
+     "score": 0.997
+    },
+    {
+     "text": "membuahkan",
+     "start": 140.006,
+     "end": 142.408,
+     "score": 0.886
+    },
+    {
+     "text": "bahagia,",
+     "start": 142.728,
+     "end": 143.829,
+     "score": 0.724
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L31",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Selagi tekad terus membara,",
+   "start": 146.811,
+   "end": 152.935,
+   "words": [
+    {
+     "text": "Selagi",
+     "start": 146.811,
+     "end": 147.451,
+     "score": 0.973
+    },
+    {
+     "text": "tekad",
+     "start": 148.652,
+     "end": 150.353,
+     "score": 0.733
+    },
+    {
+     "text": "terus",
+     "start": 150.493,
+     "end": 151.774,
+     "score": 0.99
+    },
+    {
+     "text": "membara,",
+     "start": 151.854,
+     "end": 152.935,
+     "score": 0.98
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L32",
+   "section": "Bridge",
+   "kind": "verse",
+   "text": "Tiada yang mustahil dicipta.",
+   "start": 153.915,
+   "end": 158.418,
+   "words": [
+    {
+     "text": "Tiada",
+     "start": 153.915,
+     "end": 154.516,
+     "score": 0.943
+    },
+    {
+     "text": "yang",
+     "start": 154.616,
+     "end": 154.936,
+     "score": 0.959
+    },
+    {
+     "text": "mustahil",
+     "start": 155.516,
+     "end": 157.218,
+     "score": 0.954
+    },
+    {
+     "text": "dicipta.",
+     "start": 157.378,
+     "end": 158.418,
+     "score": 0.783
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L33",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "PERMATA CAMAR... nadi kejayaan,",
+   "start": 186.081,
+   "end": 189.543,
+   "words": [
+    {
+     "text": "PERMATA",
+     "start": 186.081,
+     "end": 186.961,
+     "score": 0.852
+    },
+    {
+     "text": "CAMAR...",
+     "start": 187.162,
+     "end": 187.622,
+     "score": 0.755
+    },
+    {
+     "text": "nadi",
+     "start": 187.662,
+     "end": 188.222,
+     "score": 0.75
+    },
+    {
+     "text": "kejayaan,",
+     "start": 188.362,
+     "end": 189.543,
+     "score": 0.994
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L34",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Melahirkan insan berwawasan.",
+   "start": 189.943,
+   "end": 193.746,
+   "words": [
+    {
+     "text": "Melahirkan",
+     "start": 189.943,
+     "end": 190.864,
+     "score": 0.989
+    },
+    {
+     "text": "insan",
+     "start": 190.924,
+     "end": 191.584,
+     "score": 0.99
+    },
+    {
+     "text": "berwawasan.",
+     "start": 191.764,
+     "end": 193.746,
+     "score": 0.99
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L35",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Dengan ilmu dan semangat,",
+   "start": 194.046,
+   "end": 196.868,
+   "words": [
+    {
+     "text": "Dengan",
+     "start": 194.046,
+     "end": 194.506,
+     "score": 0.942
+    },
+    {
+     "text": "ilmu",
+     "start": 194.566,
+     "end": 194.866,
+     "score": 0.806
+    },
+    {
+     "text": "dan",
+     "start": 195.407,
+     "end": 195.667,
+     "score": 0.993
+    },
+    {
+     "text": "semangat,",
+     "start": 195.827,
+     "end": 196.868,
+     "score": 0.891
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L36",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Melakar masa depan yang hebat.",
+   "start": 197.248,
+   "end": 200.47,
+   "words": [
+    {
+     "text": "Melakar",
+     "start": 197.248,
+     "end": 198.028,
+     "score": 0.991
+    },
+    {
+     "text": "masa",
+     "start": 198.128,
+     "end": 198.489,
+     "score": 0.997
+    },
+    {
+     "text": "depan",
+     "start": 198.689,
+     "end": 199.349,
+     "score": 0.948
+    },
+    {
+     "text": "yang",
+     "start": 199.469,
+     "end": 199.709,
+     "score": 0.978
+    },
+    {
+     "text": "hebat.",
+     "start": 199.749,
+     "end": 200.47,
+     "score": 0.651
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  },
+  {
+   "id": "L37",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "PERMATA CAMAR... terus gemilang...",
+   "start": 200.65,
+   "end": 204.132,
+   "words": [
+    {
+     "text": "PERMATA",
+     "start": 200.65,
+     "end": 201.55,
+     "score": 0.673
+    },
+    {
+     "text": "CAMAR...",
+     "start": 201.75,
+     "end": 202.311,
+     "score": 0.598
+    },
+    {
+     "text": "terus",
+     "start": 202.691,
+     "end": 203.191,
+     "score": 0.989
+    },
+    {
+     "text": "gemilang...",
+     "start": 203.251,
+     "end": 204.132,
+     "score": 0.764
+    }
+   ],
+   "confidence": "SEMAK",
+   "flags": [
+    "mula baris tiada onset vokal jelas (3:20.65)"
+   ]
+  },
+  {
+   "id": "L38",
+   "section": "Final Chorus",
+   "kind": "chorus",
+   "text": "Terbang tinggi... menuju kejayaan...",
+   "start": 204.492,
+   "end": 209.775,
+   "words": [
+    {
+     "text": "Terbang",
+     "start": 204.492,
+     "end": 205.113,
+     "score": 0.891
+    },
+    {
+     "text": "tinggi...",
+     "start": 205.193,
+     "end": 205.793,
+     "score": 0.985
+    },
+    {
+     "text": "menuju",
+     "start": 207.694,
+     "end": 208.234,
+     "score": 0.975
+    },
+    {
+     "text": "kejayaan...",
+     "start": 208.375,
+     "end": 209.775,
+     "score": 0.822
+    }
+   ],
+   "confidence": "OK",
+   "flags": []
+  }
+ ]
+}

@@ -14,6 +14,10 @@ def section_label(t):
         return m.group(1).strip()
     if SECTION_RE.fullmatch(t.strip().rstrip(":")):
         return t.strip().rstrip(":")
+    # "Bridge (Breakdown)", "Chorus [x2]": a label followed by a note in brackets
+    m = re.fullmatch(r"(.+?)\s*[(\[][^()\[\]]*[)\]]", t.strip().rstrip(":"))
+    if m and SECTION_RE.fullmatch(m.group(1)):
+        return m.group(1)
     return None
 
 

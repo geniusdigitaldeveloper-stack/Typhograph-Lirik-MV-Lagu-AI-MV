@@ -1,0 +1,30 @@
+{
+  "name": "Lukisan Islamik",
+  "contoh": "projects/la-takabbur",
+  "ringkas": "Ilustrasi lukisan digital cerah (masjid, serambi, taman) + lirik serif Cormorant yang naik ikut vokal dengan garis emas. Kamera statik, tiada lampu.",
+  "style": "painted",
+  "background": "#f3efe6",
+  "keywordScale": 1.34,
+  "instrumentalGap": 8,
+  "look": {
+    "camera": "static",
+    "rim": false,
+    "chorusLights": false,
+    "sectionLabel": true,
+    "lyrics": { "mode": "serif", "y": 200, "size": 74, "mist": 0.45 },
+    "fx": { "dust": true, "petals": "chorus", "birds": true }
+  },
+  "fonts": [
+    { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-700.woff2", "weight": 700, "sample": "Jangan" },
+    { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-600i.woff2", "weight": 600, "style": "italic", "sample": "Dan" },
+    { "family": "Marcellus", "file": "assets/fonts/Marcellus-400.woff2", "weight": 400, "sample": "CHORUS" },
+    { "family": "Amiri", "file": "assets/fonts/Amiri-Arabic-700.woff2", "weight": 700, "sample": "لا تكبر" },
+    { "family": "Amiri", "file": "assets/fonts/Amiri-Arabic-400.woff2", "weight": 400, "sample": "لا تكبر" }
+  ],
+  "imagePrompt": {
+    "model": "bytedance-seedream-5.5",
+    "parameters": { "aspect_ratio": "16:9", "resolution": "3K" },
+    "suffix": "Bright, airy digital painting, soft morning light, pastel palette (ivory, cream, soft gold, pale teal, blush pink), serene, luxurious, aesthetic, highly detailed painterly illustration, soft edges, the upper third is open calm sky / wall, mostly empty (room for lyrics), no text, no watermark.",
+    "babak": ["masjid putih + kolam pantulan + pokok sipres (intro, verse, bridge)", "serambi gerbang putih + jubin zellige (pre-chorus)", "taman Andalusia + saluran air + pancutan (chorus)", "babak cerita ikut lagu (cth. mengumpat → berbaik), watak tanpa wajah atau wajah lembut"]
+  }
+}

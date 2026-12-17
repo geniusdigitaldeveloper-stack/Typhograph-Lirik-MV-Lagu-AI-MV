@@ -1,6 +1,6 @@
 ---
 name: typograph-lirik-mv
-description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, built with HyperFrames. Use whenever the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh), a moving camera that focuses on every word, concert stage lighting and music-reactive camera shake in every chorus, for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
+description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, plus two saved painted styles (one-word keywords "Lukisan" = Lukisan Islamik, "Akuarel" = Cat Air Emas), built with HyperFrames. Use whenever the request says "Lukisan", "Akuarel", "Lukisan Islamik", "Cat Air Emas", or the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh), a moving camera that focuses on every word, concert stage lighting and music-reactive camera shake in every chorus, for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
 ---
 
 # Typograph / Tipografi — MV lirik gaya editor kod (HyperFrames)
@@ -10,6 +10,24 @@ dengan warna syntax, kursor bercahaya, bar kaca + garis cahaya pada baseline, pa
 bokeh berwarna, popup autocomplete, minimap kod dan panel TERMINAL di outro. Chorus bertukar jadi
 pentas konsert: lampu menyapu, laser, kilat dan kamera bergegar ikut dram; tepi frame bercahaya sepanjang lagu.
 Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `references/timing-lirik.md`.
+
+## 3 gaya tersimpan — kata kunci satu perkataan
+
+Pengguna pilih gaya dengan **satu perkataan**: **Tipografi** (atau Typograph), **Lukisan**, **Akuarel**.
+
+| Kata kunci | Gaya | Rupa | Bina |
+|---|---|---|---|
+| **Tipografi** | Typograph (lalai) | editor kod gelap 3D, kamera hidup, lampu konsert + gegaran setiap chorus, lampu bingkai | `build_mv.mjs` (peraturan di bawah) |
+| **Lukisan** | Lukisan Islamik | ilustrasi lukisan digital cerah (masjid, serambi, taman, babak cerita) + lirik serif Cormorant naik ikut vokal, garis emas; kad tajuk Arab, cop, ayat | `"style": "painted", "preset": "lukisan-islamik"` — contoh `projects/la-takabbur` |
+| **Akuarel** | Cat Air Emas | lukisan cat air + lirik tulisan tangan dakwat emas ditulis kiri→kanan ikut vokal (kilauan mata pena), keyword maroon; kad logo/jenama | `"style": "painted", "preset": "cat-air-emas"` — contoh `projects/permata-camar` |
+
+Dua gaya lukisan: **kamera statik, tiada lampu bingkai, tiada lampu chorus** (pilihan pengguna) — peraturan
+4, 7, 7b di bawah hanya untuk Typograph. Enjin sama (`painted_stage.js`); bezanya lukisan, animasi lirik dan
+fon. Preset (`presets/*.json`) beri `style`, `background`, `look` (lyrics/fx), `fonts` (disalin dari
+`presets/fonts/` jika tiada) dan `imagePrompt` (model, saiz, akhiran prompt, senarai babak) — `mv.config.json`
+projek hanya perlu `preset`, `images`, `look.scenes` dan kad (title/seal/captions/brand/quotes); nilai projek
+mengatasi preset. Ilustrasi dijana dengan ElevenLabs (minta izin — guna kredit); watak ikut siapa yang lagu
+wakili (cth. Permata Camar = semua lelaki). Butiran: bahagian "Ilustrasi lukisan" di bawah.
 
 ## Peraturan tetap (pilihan pengguna — jangan langgar)
 
@@ -80,8 +98,8 @@ Bila pengguna minta "warna cerah pink", "pink", "bunga mawar" atau "kelopak bert
   (besar, kabur), letupan 22 kelopak dari tengah bingkai pada setiap drop. Setiap kelopak: jatuh (repeat),
   berayun (yoyo), berputar + kibas 3D. Ubah bilangan: `"petals": {"far": 22, "mid": 16, "shower": 18, "front": 5, "burst": 22}`.
 
-Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]` atau baris biasa `Pre-Chorus` /
-`Final Chorus` / `Bridge`. Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
+Label bahagian dalam `lirik.txt` boleh berbentuk `(Chorus)`, `[Chorus]`, baris biasa `Pre-Chorus` /
+`Final Chorus` / `Bridge` / `Rangkap 1`, atau label dengan nota dalam kurungan (`Bridge (Breakdown)`). Rangkap tanpa label selepas chorus kekal chorus — kalau sebenarnya verse,
 `build_timing.py ... "S21-28=Verse 3"`.
 
 ## Gaya alternatif: Audio Spectrum (Visualizer + Bass) — `"style": "spectrum"`
@@ -101,6 +119,58 @@ node $SK/build_spectrum_mv.mjs $P     # index.html + assets/mvdata.js + assets/s
 Fon `assets/fonts/VT323-Regular.ttf` (OFL). `mv.config.json`: `title`, `fps`, `duration`, pilihan `shots`,
 `geometry`, `liquid` (warna), `repeats` (`[{"of": "L13", "words": [[s, e], ...]}]` — ulangan lirik yang
 dinyanyi semula, hanya selepas pengguna setuju). Langkah timing, beat dan hits sama seperti di bawah.
+
+## Gaya alternatif canvas: Islamik cerah (`"style": "islamic"`), pensel menulis (`"style": "pencil"`), lukisan (`"style": "painted"`)
+
+Bila pengguna minta "bukan tipografi", "Islamic style", "cerah", "jangan mengumpat", atau "pensel
+menulis lirik" / "estetik" (contoh: `projects/la-takabbur`, `projects/permata-camar`). Satu `<canvas>`
+dilukis dari masa (`hf-seek`): `canvas_core.js` (kamera bertrek, beat/hits, chorus, lampu bingkai,
+susun atur perkataan) + `islamic_stage.js`, `pencil_stage.js` atau `painted_stage.js`.
+
+```bash
+python -I $SK/make_spectrum.py song44.wav $P/assets/spectrum.js --fps 30 --bands 48   # rosette / tenaga bass
+node $SK/build_canvas_mv.mjs $P     # index.html + assets/{mvdata,core,stage}.js
+```
+`mv.config.json`: `style`, `fonts` (`[{family, file, weight, style, sample}]`, woff2 OFL dari
+`cdn.jsdelivr.net/npm/@fontsource/...`), `chorusKeywords`, `look`, `images` (`[{id, src}]`, cth. logo
+`img-logo` + kaligrafi `img-calli`), `instrumentalGap`.
+`look`: `camera: "static"` (bingkai tetap — pengguna minta "kamera statik, jangan follow lirik"),
+`rim: false` (tiada lampu bingkai), `chorusLights: false` (tiada pancaran/laser/kilat/cincin chorus);
+pensel: `cardTitle`, `quote`. **islamic** sentiasa statik dan tanpa lampu (pilihan pengguna).
+
+- **islamic**: panorama pagi cerah — langit + awan + burung, mandala girih berputar di belakang kubah
+  (kelopak FFT), masjid putih (kubah bawang, menara, serambi mashrabiya, iwan), kolam pantulan +
+  pancutan air (menari ikut hits dalam chorus), pokok kurma, jubin zellige; lirik serif (Cormorant
+  Garamond) di langit; babak "jangan mengumpat" (bisikan → awan berduri ke orang yang diumpat → cop
+  merah "JANGAN MENGUMPAT" → berbaik, hati emas), kecil di tebing dalam verse dan besar dalam
+  instrumental bersama petikan Al-Hujurat 49:12 / Luqman 31:18 (Amiri).
+- **pencil**: kertas krim + cat air, kad jurnal bingkai emas; setiap perkataan ditulis pensel (klip
+  kiri→kanan sepanjang tempoh nyanyian, hujung pensel ikut huruf); lakaran tepi melukis sendiri;
+  camar terbang; kad logo intro/outro; keyword chorus dakwat maroon + pop selepas ditulis (berpaksi kiri).
+### Ilustrasi lukisan (`"style": "painted"`) — pilihan bila pengguna kata grafik "buruk", mahu "cantik/estetik"
+
+Lukisan prosedural (islamic/pencil) ditolak pengguna sebagai "buruk" (pokok, masjid "ntah ape2").
+Gaya `painted`: latar = **ilustrasi penuh bingkai dijana AI** (ElevenLabs `creative_generate_image`,
+`bytedance-seedream-5.5`, `{"aspect_ratio":"16:9","resolution":"3K"}` → 3840×2160; ~164 kredit/imej;
+minta izin pengguna dulu kerana guna kredit), simpan sebagai JPEG di `assets/scenes/*.jpg` dan senarai
+dalam `images`. Prompt: "bright, airy … painterly / watercolour …, empty sky in upper third, no text,
+no watermark" — langit kosong di atas untuk lirik. Watak: tanpa wajah atau wajah lembut, bertudung/berkopiah.
+Canvas (`painted_stage.js`) hanya menghidupkan: silang-pudar antara babak, debu emas, kelopak / daun emas
+dalam chorus, burung putih melintas, kilauan air dalam kotak, lirik dan kad hiasan. Kamera statik, tiada lampu.
+
+`look`:
+- `scenes: [{img, from}]` — `from` = saat, nama bahagian (`"Chorus"`, `"Rangkap 2"`) atau `"L28"`.
+- `lyrics: {mode: "serif"|"script", y, size, ink, ink2, kw: [atas, bawah], kwEdge, mist, wrap}` —
+  `serif` (Cormorant, perkataan naik + garis emas), `script` (Dancing Script dakwat emas ditulis kiri→kanan
+  dengan kilauan mata pena; keyword maroon bertepi emas). `mist` = kabus krim di belakang lirik (boleh dibaca
+  atas sebarang lukisan). Baris sebelum yang berbalut dua baris ditolak ke bawah supaya tidak terkeluar.
+- `fx: {dust, petals: "chorus", leaf, birds, glints: {imgId: [x0,y0,x1,y1]}}`.
+- Kad bertetingkap masa: `title` (Arab + tajuk), `seal` (cop "JANGAN MENGUMPAT"), `captions` (ayat ar/ms/ref),
+  `brand` (logo → tajuk → subtajuk skrip → kaligrafi; `logo`, `calli` = id imej), `quotes`; `cornerLogo`, `sectionLabel`.
+
+- Lampu chorus dilukis **sebelum** lirik supaya teks kekal tajam; baris sebelum pudar bersama baris
+  aktif bila instrumental panjang menyusul (`gapFade`).
+- `backOut(0)` boleh jadi −1e-16 → `createRadialGradient` jejari negatif = `page_error` dalam `check`.
 
 ## Aliran kerja
 

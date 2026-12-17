@@ -1,0 +1,42 @@
+{
+  "title": "ANUGERAH HATI",
+  "slug": "anugerah-hati",
+  "audio": "assets/song.mp3",
+  "duration": 321.504,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "hits": "lyrics/hits.json",
+  "header": { "file": "anugerah-hati.ts" },
+  "instrumentalGap": 10,
+  "popupEvery": 3,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "anugerah", "hati", "mimpi", "erti", "perjalanan", "kepercayaan", "setia", "pegangan",
+    "bahagia", "memahami", "tabah", "menerima", "pengorbanan", "berseri", "selamanya",
+    "indah", "cahaya", "mekar"
+  ],
+  "syntax": {
+    "pink": [
+      "di", "bukan", "tetapi", "tanpa", "tidak", "kerana", "biar", "yang", "selagi", "ia",
+      "dengan", "tak", "semoga", "saat", "walau", "akan", "hingga", "dan", "demi"
+    ],
+    "purple": ["allah", "seorang"],
+    "blue": [
+      "hati", "kasih", "anugerah", "hikmah", "erti", "makna", "rasa", "sabar", "saksi", "harapan",
+      "mimpi", "setia", "bahagia", "cinta", "cahaya", "jalan", "wajah", "diri", "keikhlasan"
+    ],
+    "green": [
+      "menemukan", "hadir", "menemani", "menyempurnakan", "tumbuh", "dipinta", "mekar", "mengejar",
+      "menjadi", "diuji", "berpaut", "bertahan", "membawa", "melakar", "bermula", "berakhir",
+      "mendengar", "memahami", "menyimpan", "menyakiti", "menghulur", "menerima", "melengkapkan",
+      "percaya", "lahir", "dihargai", "diukur", "dijaga", "menyusuri", "disemai", "berganti"
+    ],
+    "orange": [
+      "jutaan", "sebuah", "sekadar", "perlahan", "penuh", "lebih", "masa", "segala", "pasti",
+      "terus", "setiap", "hampir", "lagi", "sepanjang", "selangkah", "akhir", "nanti", "tetap", "musim"
+    ]
+  }
+}

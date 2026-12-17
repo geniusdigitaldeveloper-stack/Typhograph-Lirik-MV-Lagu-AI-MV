@@ -1,0 +1,186 @@
+{
+  "title": "PERMATA CAMAR NADI KEJAYAAN",
+  "slug": "permata-camar",
+  "style": "painted",
+  "preset": "cat-air-emas",
+  "audio": "assets/song.mp3",
+  "duration": 217.464,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "timing": "lyrics/timing.json",
+  "beats": "lyrics/beats.json",
+  "hits": "lyrics/hits.json",
+  "background": "#f6ece2",
+  "instrumentalGap": 8,
+  "keywordScale": 1.34,
+  "chorusKeywords": [
+    "permata",
+    "camar",
+    "sinar",
+    "semangat",
+    "martabat",
+    "gemilang",
+    "impian",
+    "sejarah",
+    "megah",
+    "kejayaan",
+    "berwawasan",
+    "hebat",
+    "ilmu",
+    "terbang",
+    "tinggi"
+  ],
+  "look": {
+    "camera": "static",
+    "rim": false,
+    "chorusLights": false,
+    "lyrics": {
+      "mode": "script",
+      "y": 195,
+      "size": 86,
+      "kw": [
+        "#b3262d",
+        "#6a0b12"
+      ],
+      "kwEdge": "#d4af37",
+      "mist": 0.55,
+      "wrap": 1480
+    },
+    "fx": {
+      "dust": true,
+      "petals": "chorus",
+      "leaf": true,
+      "birds": true
+    },
+    "logo": "img-logo",
+    "calli": "img-calli",
+    "cornerLogo": true,
+    "scenes": [
+      {
+        "img": "bg-sea",
+        "from": 0
+      },
+      {
+        "img": "bg-quran",
+        "from": "Verse 1"
+      },
+      {
+        "img": "bg-walk",
+        "from": "Pre-Chorus"
+      },
+      {
+        "img": "bg-grad",
+        "from": "Chorus"
+      },
+      {
+        "img": "bg-quran",
+        "from": "Verse 2"
+      },
+      {
+        "img": "bg-walk",
+        "from": "Bridge"
+      },
+      {
+        "img": "bg-sea",
+        "from": 158.9
+      },
+      {
+        "img": "bg-grad",
+        "from": "Final Chorus"
+      },
+      {
+        "img": "bg-sea",
+        "from": 210.6
+      }
+    ],
+    "brand": [
+      {
+        "from": 0.4,
+        "to": 18.9,
+        "title": [
+          "PERMATA CAMAR",
+          "Nadi Kejayaan"
+        ],
+        "y": 250
+      },
+      {
+        "from": 211.2,
+        "to": 217.4,
+        "title": [
+          "PERMATA CAMAR",
+          "Nadi Kejayaan"
+        ],
+        "y": 250
+      }
+    ],
+    "quotes": [
+      {
+        "from": 160.5,
+        "to": 185.2,
+        "text": "Mendidik dengan Kasih Sayang,\nMembentuk dengan Ilmu",
+        "y": 250,
+        "size": 76
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": "img-logo",
+      "src": "assets/brand/logo-camar-strok.png"
+    },
+    {
+      "id": "img-calli",
+      "src": "assets/brand/kaligrafi-camar.png"
+    },
+    {
+      "id": "bg-sea",
+      "src": "assets/scenes/sea.jpg"
+    },
+    {
+      "id": "bg-quran",
+      "src": "assets/scenes/quran.jpg"
+    },
+    {
+      "id": "bg-grad",
+      "src": "assets/scenes/grad.jpg"
+    },
+    {
+      "id": "bg-walk",
+      "src": "assets/scenes/walk.jpg"
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Dancing Script",
+      "file": "assets/fonts/DancingScript-700.woff2",
+      "weight": 700,
+      "sample": "Permata"
+    },
+    {
+      "family": "Playfair Display",
+      "file": "assets/fonts/PlayfairDisplay-700.woff2",
+      "weight": 700,
+      "sample": "PERMATA"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "file": "assets/fonts/CormorantGaramond-700.woff2",
+      "weight": 700,
+      "sample": "Dan"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "file": "assets/fonts/CormorantGaramond-600i.woff2",
+      "weight": 600,
+      "style": "italic",
+      "sample": "Dan"
+    },
+    {
+      "family": "Marcellus",
+      "file": "assets/fonts/Marcellus-400.woff2",
+      "weight": 400,
+      "sample": "CHORUS"
+    }
+  ]
+}
