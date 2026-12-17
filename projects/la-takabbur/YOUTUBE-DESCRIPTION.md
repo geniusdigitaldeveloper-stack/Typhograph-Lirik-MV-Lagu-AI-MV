@@ -8,8 +8,8 @@ LA TAKABBUR (لَا تَكَبُّر) — Jangan Sombong | Lyric Video (Lirik Pe
 Hari ini kita di puncak, esok belum tentu. "La Takabbur" ialah peringatan lembut bahawa segala yang kita miliki, harta, rupa, pangkat dan pujian, hanyalah pinjaman daripada Allah. Rendahkan hati, tinggikan budi, jauhi sombong dan mengumpat, kerana yang bernilai di sisi Tuhan ialah hati yang bersih dan amal yang ikhlas.
 
 📖 Ayat dalam video
-• Surah Al-Hujurat 49:12: "Dan janganlah sebahagian kamu mengumpat sebahagian yang lain."
-• Surah Luqman 31:18: larangan memalingkan muka dan berjalan di bumi dengan angkuh, kerana Allah tidak suka orang yang sombong lagi membanggakan diri.
+وَلَا يَغْتَب بَّعْضُكُم بَعْضًا
+"Dan janganlah sebahagian kamu mengumpat sebahagian yang lain." (Surah Al-Hujurat 49:12)
 
 ⏱ Bahagian lagu
 0:00 Intro
@@ -87,4 +87,4 @@ Semoga bermanfaat. Kongsikan kepada sahabat dan keluarga sebagai peringatan bers
 #LaTakabbur #JanganSombong #JanganMengumpat #LaguIslamik #Nasyid #LirikLagu #LyricVideo #PeringatanDiri
 ```
 
-**Tag:** La Takabbur, Jangan Sombong, jangan mengumpat, lagu Islamik, nasyid, nasyid Melayu, lirik lagu, lyric video, peringatan, tazkirah, Al-Hujurat 12, Luqman 18, rendah hati
+**Tag:** La Takabbur, Jangan Sombong, jangan mengumpat, lagu Islamik, nasyid, nasyid Melayu, lirik lagu, lyric video, peringatan, tazkirah, Al-Hujurat 12, rendah hati
