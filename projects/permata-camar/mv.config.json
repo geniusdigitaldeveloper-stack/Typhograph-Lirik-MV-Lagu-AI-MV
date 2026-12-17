@@ -2,6 +2,7 @@
   "title": "PERMATA CAMAR NADI KEJAYAAN",
   "slug": "permata-camar",
   "style": "painted",
+  "preset": "cat-air-emas",
   "audio": "assets/song.mp3",
   "duration": 217.464,
   "fps": 30,

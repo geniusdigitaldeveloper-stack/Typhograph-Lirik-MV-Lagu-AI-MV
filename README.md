@@ -6,8 +6,14 @@ condong 3D (warna syntax, kursor, bar kaca bercahaya, pantulan, bokeh), dibina d
 
 - Skill Claude Code: [`.claude/skills/typograph-lirik-mv/`](.claude/skills/typograph-lirik-mv/SKILL.md)
   — sebut "Typograph" atau "Tipografi" untuk guna gaya ini.
+- **3 gaya tersimpan**:
+  1. **Typograph** — editor kod gelap 3D, kamera hidup, lampu konsert setiap chorus.
+  2. **Lukisan Islamik** — ilustrasi lukisan digital cerah (masjid, serambi, taman) + lirik serif emas;
+     kamera statik, tanpa lampu (`"preset": "lukisan-islamik"`, contoh `projects/la-takabbur`).
+  3. **Cat Air Emas** — lukisan cat air + lirik tulisan tangan dakwat emas; kamera statik, tanpa lampu
+     (`"preset": "cat-air-emas"`, contoh `projects/permata-camar`).
 - Projek: [`projects/kau-milik-hatiku/`](projects/kau-milik-hatiku/README.md),
   [`projects/berbunga-kembali/`](projects/berbunga-kembali/README.md) (pink + kelopak mawar),
   [`projects/anugerah-hati/`](projects/anugerah-hati/README.md) (editor kod klasik),
-  [`projects/la-takabbur/`](projects/la-takabbur/README.md) (Islamik cerah, jangan mengumpat),
-  [`projects/permata-camar/`](projects/permata-camar/README.md) (pensel menulis, estetik Islamik)
+  [`projects/la-takabbur/`](projects/la-takabbur/README.md) (Lukisan Islamik, jangan mengumpat),
+  [`projects/permata-camar/`](projects/permata-camar/README.md) (Cat Air Emas)

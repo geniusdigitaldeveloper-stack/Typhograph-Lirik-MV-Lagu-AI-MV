@@ -2,6 +2,7 @@
   "title": "LA TAKABBUR",
   "slug": "la-takabbur",
   "style": "painted",
+  "preset": "lukisan-islamik",
   "audio": "assets/song.mp3",
   "duration": 218.424,
   "fps": 30,

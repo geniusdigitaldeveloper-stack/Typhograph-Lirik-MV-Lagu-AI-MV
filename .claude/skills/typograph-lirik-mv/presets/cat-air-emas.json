@@ -1,0 +1,30 @@
+{
+  "name": "Cat Air Emas",
+  "contoh": "projects/permata-camar",
+  "ringkas": "Lukisan cat air lembut + lirik tulisan tangan dakwat emas (Dancing Script) yang ditulis kiri→kanan ikut vokal dengan kilauan mata pena; keyword chorus maroon bertepi emas. Kamera statik, tiada lampu.",
+  "style": "painted",
+  "background": "#f6ece2",
+  "keywordScale": 1.34,
+  "instrumentalGap": 8,
+  "look": {
+    "camera": "static",
+    "rim": false,
+    "chorusLights": false,
+    "lyrics": { "mode": "script", "y": 195, "size": 86, "kw": ["#b3262d", "#6a0b12"], "kwEdge": "#d4af37", "mist": 0.55, "wrap": 1480 },
+    "fx": { "dust": true, "petals": "chorus", "leaf": true, "birds": true }
+  },
+  "fonts": [
+    { "family": "Dancing Script", "file": "assets/fonts/DancingScript-700.woff2", "weight": 700, "sample": "Langkah" },
+    { "family": "Playfair Display", "file": "assets/fonts/PlayfairDisplay-700.woff2", "weight": 700, "sample": "PERMATA" },
+    { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-700.woff2", "weight": 700, "sample": "Jika" },
+    { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-600i.woff2", "weight": 600, "style": "italic", "sample": "Dan" },
+    { "family": "Marcellus", "file": "assets/fonts/Marcellus-400.woff2", "weight": 400, "sample": "CHORUS" }
+  ],
+  "imagePrompt": {
+    "model": "bytedance-seedream-5.5",
+    "parameters": { "aspect_ratio": "16:9", "resolution": "3K" },
+    "suffix": "Soft, luminous watercolour illustration, loose watercolour washes, soft edges, gold leaf flecks, palette cream, maroon, soft gold, sage green, blush pink, sky blue; warm, tender, aesthetic; simple gentle faces; the upper third is open soft sky / wall, mostly empty (room for lyrics), no text, no watermark.",
+    "babak": ["pantai subuh + burung camar + masjid jauh (intro, instrumental, outro)", "mengaji / belajar (verse)", "berjalan bersama penjaga di tepi laut (pre-chorus, bridge)", "kejayaan: pengijazahan, topi dilambung (chorus)"],
+    "nota": "Ikut siapa yang diwakili lagu: Permata Camar = anak yatim LELAKI sahaja (budak lelaki + ustaz), tulis 'ALL-MALE scene, no women, no girls, no hijab'."
+  }
+}

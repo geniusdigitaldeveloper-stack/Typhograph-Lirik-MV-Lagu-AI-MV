@@ -9,7 +9,23 @@ import url from "node:url";
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
 const P = path.resolve(process.argv[2] || ".");
-const cfg = JSON.parse(fs.readFileSync(path.join(P, "mv.config.json"), "utf8"));
+const own = JSON.parse(fs.readFileSync(path.join(P, "mv.config.json"), "utf8"));
+// "preset": "lukisan-islamik" | "cat-air-emas" — saved looks in ../presets; the project config wins on every key
+// (look.lyrics / look.fx merged one level deep); preset fonts missing from the project are copied in.
+const cfg = (() => {
+  if (!own.preset) return own;
+  const pdir = path.join(here, "..", "presets");
+  const pre = JSON.parse(fs.readFileSync(path.join(pdir, own.preset + ".json"), "utf8"));
+  const { name, contoh, ringkas, imagePrompt, ...base } = pre;
+  const ol = own.look || {}, bl = base.look || {};
+  const look = { ...bl, ...ol, lyrics: { ...bl.lyrics, ...ol.lyrics }, fx: { ...bl.fx, ...ol.fx } };
+  const merged = { ...base, ...own, look };
+  for (const f of merged.fonts || []) {
+    const dst = path.join(P, f.file), src = path.join(pdir, "fonts", path.basename(f.file));
+    if (!fs.existsSync(dst) && fs.existsSync(src)) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst); }
+  }
+  return merged;
+})();
 const rd = (f) => JSON.parse(fs.readFileSync(path.join(P, f), "utf8"));
 const timing = rd(cfg.timing || "lyrics/timing.json");
 const beats = rd(cfg.beats || "lyrics/beats.json");

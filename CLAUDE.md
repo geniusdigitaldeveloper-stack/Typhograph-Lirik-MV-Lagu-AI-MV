@@ -9,6 +9,7 @@ Bila pengguna bertanya tentang **kata kunci** atau **prompt awal** (contoh: "ape
    atau panggil terus `/typograph-lirik-mv`.
 2. Prompt penuh daripada `PROMPT-AWAL.md`, **disalin tepat seperti dalam fail** di dalam satu
    blok kod supaya mudah disalin. Jangan ringkaskan atau ubah isinya.
-3. Dua nota di hujung fail itu (label bahagian lirik; buka sesi dengan repo ini).
+3. Nota di hujung fail itu (label bahagian lirik; buka sesi dengan repo ini; 3 gaya tersimpan:
+   Typograph, Lukisan Islamik, Cat Air Emas).
 
 Kalau pengguna minta ubah prompt itu, kemas kini `PROMPT-AWAL.md` (satu-satunya sumber).
