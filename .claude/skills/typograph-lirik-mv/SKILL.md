@@ -1,6 +1,6 @@
 ---
 name: typograph-lirik-mv
-description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, plus two saved painted styles "Lukisan Islamik" and "Cat Air Emas", built with HyperFrames. Use whenever the request says "Lukisan Islamik", "Cat Air Emas", or the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh), a moving camera that focuses on every word, concert stage lighting and music-reactive camera shake in every chorus, for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
+description: Typograph / Tipografi lyric music video (MV lirik) in the dark 3D code-editor style, plus two saved painted styles (one-word keywords "Lukisan" = Lukisan Islamik, "Akuarel" = Cat Air Emas), built with HyperFrames. Use whenever the request says "Lukisan", "Akuarel", "Lukisan Islamik", "Cat Air Emas", or the request says "Typograph", "Typhograph", "Tipografi", "typography lyric video", "MV lirik", "lirik penuh", "lyric video" or asks for lyrics typed like code on a tilted editor (syntax colours, caret, glowing bar, reflection, bokeh), a moving camera that focuses on every word, concert stage lighting and music-reactive camera shake in every chorus, for YouTube 1920x1080 or vertical 1080x1920. Covers vocal-synced timing from a song + exact lyrics, the visual style, the preview-first workflow and the final render.
 ---
 
 # Typograph / Tipografi — MV lirik gaya editor kod (HyperFrames)
@@ -11,13 +11,15 @@ bokeh berwarna, popup autocomplete, minimap kod dan panel TERMINAL di outro. Cho
 pentas konsert: lampu menyapu, laser, kilat dan kamera bergegar ikut dram; tepi frame bercahaya sepanjang lagu.
 Gaya penuh (nombor tepat): `references/gaya-visual.md`. Aliran timing: `references/timing-lirik.md`.
 
-## 3 gaya tersimpan (pengguna pilih ikut nama)
+## 3 gaya tersimpan — kata kunci satu perkataan
 
-| Gaya | Rupa | Bina |
-|---|---|---|
-| **Typograph** (lalai) | editor kod gelap 3D, kamera hidup, lampu konsert + gegaran setiap chorus, lampu bingkai | `build_mv.mjs` (peraturan di bawah) |
-| **Lukisan Islamik** | ilustrasi lukisan digital cerah (masjid, serambi, taman, babak cerita) + lirik serif Cormorant naik ikut vokal, garis emas; kad tajuk Arab, cop, ayat | `"style": "painted", "preset": "lukisan-islamik"` — contoh `projects/la-takabbur` |
-| **Cat Air Emas** | lukisan cat air + lirik tulisan tangan dakwat emas ditulis kiri→kanan ikut vokal (kilauan mata pena), keyword maroon; kad logo/jenama | `"style": "painted", "preset": "cat-air-emas"` — contoh `projects/permata-camar` |
+Pengguna pilih gaya dengan **satu perkataan**: **Tipografi** (atau Typograph), **Lukisan**, **Akuarel**.
+
+| Kata kunci | Gaya | Rupa | Bina |
+|---|---|---|---|
+| **Tipografi** | Typograph (lalai) | editor kod gelap 3D, kamera hidup, lampu konsert + gegaran setiap chorus, lampu bingkai | `build_mv.mjs` (peraturan di bawah) |
+| **Lukisan** | Lukisan Islamik | ilustrasi lukisan digital cerah (masjid, serambi, taman, babak cerita) + lirik serif Cormorant naik ikut vokal, garis emas; kad tajuk Arab, cop, ayat | `"style": "painted", "preset": "lukisan-islamik"` — contoh `projects/la-takabbur` |
+| **Akuarel** | Cat Air Emas | lukisan cat air + lirik tulisan tangan dakwat emas ditulis kiri→kanan ikut vokal (kilauan mata pena), keyword maroon; kad logo/jenama | `"style": "painted", "preset": "cat-air-emas"` — contoh `projects/permata-camar` |
 
 Dua gaya lukisan: **kamera statik, tiada lampu bingkai, tiada lampu chorus** (pilihan pengguna) — peraturan
 4, 7, 7b di bawah hanya untuk Typograph. Enjin sama (`painted_stage.js`); bezanya lukisan, animasi lirik dan

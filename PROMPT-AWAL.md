@@ -44,8 +44,8 @@ Nota:
 - Tampal lirik dengan label bahagian ([Verse 1], [Chorus], [Bridge]) — label ini menentukan
   bahagian mana dapat lighting konsert.
 - Buka sesi dengan repo ini supaya skill Typograph (`.claude/skills/typograph-lirik-mv/`) digunakan.
-- Ada 3 gaya tersimpan. Tulis nama gaya dalam bahagian "Gaya:" (gantikan baris editor kod):
-  **Typograph** (editor kod gelap 3D + lampu konsert — gaya dalam prompt di atas),
-  **Lukisan Islamik** (lukisan digital cerah masjid/taman + lirik serif emas, kamera statik, tanpa lampu —
-  contoh La Takabbur), **Cat Air Emas** (lukisan cat air + lirik tulisan tangan dakwat emas, kamera statik,
-  tanpa lampu — contoh Permata Camar). Dua gaya lukisan guna ilustrasi AI (kredit ElevenLabs).
+- 3 gaya tersimpan, pilih dengan satu perkataan (ganti "Typograph" di baris pertama dan bahagian "Gaya:"):
+  **Tipografi** (editor kod gelap 3D + lampu konsert — gaya dalam prompt di atas),
+  **Lukisan** (lukisan digital cerah masjid/taman + lirik serif emas, kamera statik, tanpa lampu —
+  contoh La Takabbur), **Akuarel** (lukisan cat air + lirik tulisan tangan dakwat emas, kamera statik,
+  tanpa lampu — contoh Permata Camar). Lukisan dan Akuarel guna ilustrasi AI (kredit ElevenLabs).
