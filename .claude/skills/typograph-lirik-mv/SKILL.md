@@ -102,12 +102,12 @@ Fon `assets/fonts/VT323-Regular.ttf` (OFL). `mv.config.json`: `title`, `fps`, `d
 `geometry`, `liquid` (warna), `repeats` (`[{"of": "L13", "words": [[s, e], ...]}]` — ulangan lirik yang
 dinyanyi semula, hanya selepas pengguna setuju). Langkah timing, beat dan hits sama seperti di bawah.
 
-## Gaya alternatif canvas: Islamik cerah (`"style": "islamic"`) dan pensel menulis (`"style": "pencil"`)
+## Gaya alternatif canvas: Islamik cerah (`"style": "islamic"`), pensel menulis (`"style": "pencil"`), lukisan (`"style": "painted"`)
 
 Bila pengguna minta "bukan tipografi", "Islamic style", "cerah", "jangan mengumpat", atau "pensel
 menulis lirik" / "estetik" (contoh: `projects/la-takabbur`, `projects/permata-camar`). Satu `<canvas>`
 dilukis dari masa (`hf-seek`): `canvas_core.js` (kamera bertrek, beat/hits, chorus, lampu bingkai,
-susun atur perkataan) + `islamic_stage.js` atau `pencil_stage.js`.
+susun atur perkataan) + `islamic_stage.js`, `pencil_stage.js` atau `painted_stage.js`.
 
 ```bash
 python -I $SK/make_spectrum.py song44.wav $P/assets/spectrum.js --fps 30 --bands 48   # rosette / tenaga bass
@@ -129,6 +129,27 @@ pensel: `cardTitle`, `quote`. **islamic** sentiasa statik dan tanpa lampu (pilih
 - **pencil**: kertas krim + cat air, kad jurnal bingkai emas; setiap perkataan ditulis pensel (klip
   kiri→kanan sepanjang tempoh nyanyian, hujung pensel ikut huruf); lakaran tepi melukis sendiri;
   camar terbang; kad logo intro/outro; keyword chorus dakwat maroon + pop selepas ditulis (berpaksi kiri).
+### Ilustrasi lukisan (`"style": "painted"`) — pilihan bila pengguna kata grafik "buruk", mahu "cantik/estetik"
+
+Lukisan prosedural (islamic/pencil) ditolak pengguna sebagai "buruk" (pokok, masjid "ntah ape2").
+Gaya `painted`: latar = **ilustrasi penuh bingkai dijana AI** (ElevenLabs `creative_generate_image`,
+`bytedance-seedream-5.5`, `{"aspect_ratio":"16:9","resolution":"3K"}` → 3840×2160; ~164 kredit/imej;
+minta izin pengguna dulu kerana guna kredit), simpan sebagai JPEG di `assets/scenes/*.jpg` dan senarai
+dalam `images`. Prompt: "bright, airy … painterly / watercolour …, empty sky in upper third, no text,
+no watermark" — langit kosong di atas untuk lirik. Watak: tanpa wajah atau wajah lembut, bertudung/berkopiah.
+Canvas (`painted_stage.js`) hanya menghidupkan: silang-pudar antara babak, debu emas, kelopak / daun emas
+dalam chorus, burung putih melintas, kilauan air dalam kotak, lirik dan kad hiasan. Kamera statik, tiada lampu.
+
+`look`:
+- `scenes: [{img, from}]` — `from` = saat, nama bahagian (`"Chorus"`, `"Rangkap 2"`) atau `"L28"`.
+- `lyrics: {mode: "serif"|"script", y, size, ink, ink2, kw: [atas, bawah], kwEdge, mist, wrap}` —
+  `serif` (Cormorant, perkataan naik + garis emas), `script` (Dancing Script dakwat emas ditulis kiri→kanan
+  dengan kilauan mata pena; keyword maroon bertepi emas). `mist` = kabus krim di belakang lirik (boleh dibaca
+  atas sebarang lukisan). Baris sebelum yang berbalut dua baris ditolak ke bawah supaya tidak terkeluar.
+- `fx: {dust, petals: "chorus", leaf, birds, glints: {imgId: [x0,y0,x1,y1]}}`.
+- Kad bertetingkap masa: `title` (Arab + tajuk), `seal` (cop "JANGAN MENGUMPAT"), `captions` (ayat ar/ms/ref),
+  `brand` (logo → tajuk → subtajuk skrip → kaligrafi; `logo`, `calli` = id imej), `quotes`; `cornerLogo`, `sectionLabel`.
+
 - Lampu chorus dilukis **sebelum** lirik supaya teks kekal tajam; baris sebelum pudar bersama baris
   aktif bila instrumental panjang menyusul (`gapFade`).
 - `backOut(0)` boleh jadi −1e-16 → `createRadialGradient` jejari negatif = `page_error` dalam `check`.

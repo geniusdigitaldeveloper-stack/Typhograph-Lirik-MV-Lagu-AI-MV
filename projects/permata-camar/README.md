@@ -1,20 +1,17 @@
-# PERMATA CAMAR NADI KEJAYAAN — MV lirik pensel menulis
+# PERMATA CAMAR NADI KEJAYAAN — MV lirik cat air + tulisan tangan emas
 
 Lagu untuk Kompleks Anak Yatim Permata Camar, Kuantan, Pahang (permatacamar.org). Satu canvas
-(`style: "pencil"`) dengan identiti laman itu: maroon `#800000`, emas `#d4af37`, krim.
+(`style: "painted"`) dengan identiti laman itu: maroon `#800000`, emas `#d4af37`, krim.
+**Kamera statik**, **tanpa lampu** — pilihan pengguna.
 
-- Kertas krim bertekstur, sapuan cat air (maroon, emas, sage), corak bintang 8 samar di tepi, kad jurnal
-  bertepi koyak dengan bingkai emas berganda, hiasan sudut dan tera kubah logo.
-- **Lirik ditulis pensel** (Caveat, isian grafit) pada onset vokal setiap perkataan: hujung pensel
-  bergerak mengikut huruf, debu grafit jatuh, pensel terangkat antara perkataan.
-- Chorus: "PERMATA CAMAR" dan keyword lain dalam dakwat maroon bertepi emas + pop + denyut downbeat.
-- Atas permintaan pengguna: **kamera statik** (`look.camera: "static"`, tiada ikut lirik/zoom/gegaran),
-  **tiada lampu bingkai** (`look.rim: false`) dan **tiada lampu chorus** (`look.chorusLights: false`).
-- Lakaran yang melukis sendiri di tepi halaman setiap bahagian: bulan sabit, kubah, buku, topi graduasi,
-  matahari, bintang 8, ranting; burung camar terbang dalam instrumental dan chorus.
-- Intro/outro: kubah logo dilakar pensel → logo berwarna, tajuk ditulis, kaligrafi Jawi laman itu.
-  Logo kecil di sudut sepanjang video. Instrumental 2:41–3:06: tagline "Mendidik dengan Kasih Sayang,
-  Membentuk dengan Ilmu" ditulis.
+- Babak cat air (`assets/scenes/`, dijana AI melalui ElevenLabs, 3840×2160): pantai subuh dengan burung
+  camar dan masjid (intro, instrumental, outro), anak-anak mengaji (Verse 1, Verse 2), penjaga berjalan
+  bersama anak-anak di tepi laut (Pre-Chorus, Bridge), pengijazahan jubah maroon (Chorus, Final Chorus).
+- **Lirik ditulis tangan dengan dakwat emas** (Dancing Script) terus atas lukisan: setiap perkataan
+  terbentuk kiri→kanan pada onset vokal, kilauan mata pena + serpihan emas mengikut hujung tulisan.
+  Chorus: "PERMATA CAMAR" dan keyword lain dakwat maroon bertepi emas + pop. Daun emas dan burung camar.
+- Intro/outro: logo → "PERMATA CAMAR" → "Nadi Kejayaan" → kaligrafi Jawi laman itu. Logo kecil di sudut.
+  Instrumental 2:41–3:05: tagline "Mendidik dengan Kasih Sayang, Membentuk dengan Ilmu".
 
 Aset jenama (`assets/brand/`) diambil dari permatacamar.org.
 

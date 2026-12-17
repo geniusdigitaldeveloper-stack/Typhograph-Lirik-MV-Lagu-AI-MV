@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Canvas looks ("style": "islamic" | "pencil"): builds index.html + assets/mvdata.js + assets/core.js +
+// Canvas looks ("style": "islamic" | "pencil" | "painted"): builds index.html + assets/mvdata.js + assets/core.js +
 // assets/stage.js for a project. The picture is one canvas drawn from t by canvas_core.js + <style>_stage.js.
 // Usage: node build_canvas_mv.mjs projects/<slug>
 // Reads mv.config.json, lyrics/timing.json, lyrics/beats.json, lyrics/hits.json, assets/spectrum.js.

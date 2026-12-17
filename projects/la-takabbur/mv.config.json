@@ -1,7 +1,7 @@
 {
   "title": "LA TAKABBUR",
   "slug": "la-takabbur",
-  "style": "islamic",
+  "style": "painted",
   "audio": "assets/song.mp3",
   "duration": 218.424,
   "fps": 30,
@@ -10,19 +10,176 @@
   "timing": "lyrics/timing.json",
   "beats": "lyrics/beats.json",
   "hits": "lyrics/hits.json",
-  "background": "#e3eff2",
+  "background": "#f3efe6",
   "instrumentalGap": 8,
   "keywordScale": 1.34,
   "chorusKeywords": [
-    "sombong", "insan", "pinjaman", "dijulang", "ujian", "hati", "kemuliaan", "budi", "ikhlas",
-    "kehidupan", "kerendahan", "kemewahan", "kasih", "kebaikan", "cahaya", "rahmat", "mulia", "tuhan"
+    "sombong",
+    "insan",
+    "pinjaman",
+    "dijulang",
+    "ujian",
+    "hati",
+    "kemuliaan",
+    "budi",
+    "ikhlas",
+    "kehidupan",
+    "kerendahan",
+    "kemewahan",
+    "kasih",
+    "kebaikan",
+    "cahaya",
+    "rahmat",
+    "mulia",
+    "tuhan"
   ],
-  "look": { "rim": false, "chorusLights": false, "camera": "static" },
+  "look": {
+    "camera": "static",
+    "rim": false,
+    "chorusLights": false,
+    "sectionLabel": true,
+    "lyrics": {
+      "mode": "serif",
+      "y": 200,
+      "size": 74,
+      "mist": 0.45
+    },
+    "fx": {
+      "dust": true,
+      "petals": "chorus",
+      "birds": true,
+      "glints": {
+        "bg-mosque": [
+          150,
+          822,
+          1770,
+          1020
+        ]
+      }
+    },
+    "scenes": [
+      {
+        "img": "bg-mosque",
+        "from": 0
+      },
+      {
+        "img": "bg-backbite",
+        "from": 20.2
+      },
+      {
+        "img": "bg-forgive",
+        "from": 27.0
+      },
+      {
+        "img": "bg-mosque",
+        "from": "Rangkap 1"
+      },
+      {
+        "img": "bg-courtyard",
+        "from": "Pre-Chorus"
+      },
+      {
+        "img": "bg-garden",
+        "from": "Chorus"
+      },
+      {
+        "img": "bg-backbite",
+        "from": "Rangkap 2"
+      },
+      {
+        "img": "bg-forgive",
+        "from": "L28"
+      },
+      {
+        "img": "bg-mosque",
+        "from": "Bridge"
+      },
+      {
+        "img": "bg-garden",
+        "from": "Final Chorus"
+      }
+    ],
+    "title": [
+      {
+        "from": 12.6,
+        "to": 20.0,
+        "ar": "لَا تَكَبُّر",
+        "y": 190
+      }
+    ],
+    "seal": [
+      {
+        "from": 21.8,
+        "to": 26.8,
+        "text": "JANGAN MENGUMPAT",
+        "y": 150,
+        "s": 0.85
+      }
+    ],
+    "captions": [
+      {
+        "from": 27.6,
+        "to": 33.2,
+        "ar": "وَلَا يَغْتَب بَّعْضُكُم بَعْضًا",
+        "ms": "« Dan janganlah sebahagian kamu mengumpat sebahagian yang lain »",
+        "ref": "Al-Hujurat : 12",
+        "y": 140
+      }
+    ]
+  },
   "fonts": [
-    { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-700.woff2", "weight": 700, "sample": "Jangan" },
-    { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-600i.woff2", "weight": 600, "style": "italic", "sample": "Dan" },
-    { "family": "Marcellus", "file": "assets/fonts/Marcellus-400.woff2", "weight": 400, "sample": "CHORUS" },
-    { "family": "Amiri", "file": "assets/fonts/Amiri-Arabic-700.woff2", "weight": 700, "sample": "لا تكبر" },
-    { "family": "Amiri", "file": "assets/fonts/Amiri-Arabic-400.woff2", "weight": 400, "sample": "لا تكبر" }
+    {
+      "family": "Cormorant Garamond",
+      "file": "assets/fonts/CormorantGaramond-700.woff2",
+      "weight": 700,
+      "sample": "Jangan"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "file": "assets/fonts/CormorantGaramond-600i.woff2",
+      "weight": 600,
+      "style": "italic",
+      "sample": "Dan"
+    },
+    {
+      "family": "Marcellus",
+      "file": "assets/fonts/Marcellus-400.woff2",
+      "weight": 400,
+      "sample": "CHORUS"
+    },
+    {
+      "family": "Amiri",
+      "file": "assets/fonts/Amiri-Arabic-700.woff2",
+      "weight": 700,
+      "sample": "لا تكبر"
+    },
+    {
+      "family": "Amiri",
+      "file": "assets/fonts/Amiri-Arabic-400.woff2",
+      "weight": 400,
+      "sample": "لا تكبر"
+    }
+  ],
+  "images": [
+    {
+      "id": "bg-mosque",
+      "src": "assets/scenes/mosque.jpg"
+    },
+    {
+      "id": "bg-courtyard",
+      "src": "assets/scenes/courtyard.jpg"
+    },
+    {
+      "id": "bg-garden",
+      "src": "assets/scenes/garden.jpg"
+    },
+    {
+      "id": "bg-backbite",
+      "src": "assets/scenes/backbite.jpg"
+    },
+    {
+      "id": "bg-forgive",
+      "src": "assets/scenes/forgive.jpg"
+    }
   ]
 }
