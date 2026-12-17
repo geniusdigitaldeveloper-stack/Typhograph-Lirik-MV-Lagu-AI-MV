@@ -11,8 +11,6 @@ Lagu ini didedikasikan buat anak-anak Kompleks Anak Yatim Permata Camar, Kuantan
 
 Terima kasih kepada para penjaga, guru, penderma dan semua yang menyokong perjalanan mereka.
 
-🌐 Kenali Permata Camar: https://permatacamar.org
-
 ⏱ Bahagian lagu
 0:00 Intro
 0:19 Rangkap 1
@@ -76,10 +74,6 @@ Melakar masa depan yang hebat.
 
 PERMATA CAMAR... terus gemilang...
 Terbang tinggi... menuju kejayaan...
-
-🎵 Kredit
-Lagu: [Nama Artis / Pencipta]
-Video lirik: [Nama Saluran]
 
 Like, Share & Subscribe, dan kongsikan semangat ini 🤍
 

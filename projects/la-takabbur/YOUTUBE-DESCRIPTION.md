@@ -78,10 +78,6 @@ Jadilah cahaya dalam kegelapan.
 Semoga hati sentiasa terpelihara,
 Dalam rahmat Tuhan Yang Maha Mulia.
 
-🎵 Kredit
-Lagu: [Nama Artis / Pencipta]
-Video lirik: [Nama Saluran]
-
 Semoga bermanfaat. Kongsikan kepada sahabat dan keluarga sebagai peringatan bersama. Like, Share & Subscribe 🤍
 
 #LaTakabbur #JanganSombong #JanganMengumpat #LaguIslamik #Nasyid #LirikLagu #LyricVideo #PeringatanDiri
