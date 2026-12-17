@@ -78,10 +78,6 @@ Menyusuri jalan yang indah.
 Semoga kasih yang disemai,
 Menjadi cahaya hingga akhir nanti.
 
-🎵 Kredit
-Lagu: [Nama Artis / Pencipta]
-Video lirik: [Nama Saluran]
-
 Jangan lupa Like, Share & Subscribe untuk lebih banyak video lirik. Tulis di ruangan komen untuk siapa lagu ini anda tujukan 🤍
 
 #AnugerahHati #LaguMelayu #LirikLagu #LyricVideo #LaguCinta #LaguKahwin #MVLirik
