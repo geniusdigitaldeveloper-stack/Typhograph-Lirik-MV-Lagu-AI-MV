@@ -142,6 +142,15 @@ export HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
     lagu 4.5 min ≈ 80 min, ~50 Mbps). Untuk render panjang yang dilepaskan dari shell, set
     `HYPERFRAMES_RENDER_DETACHED=1` — jika tidak, render batal sendiri (`render_cancelled_parent_exited`)
     bila proses induk tamat.
+    **2K 60fps** (`--resolution landscape-1440p --fps 60 --workers 3`): ~1.3–1.8 frame/s, lagu 4.5 min ≈ 2.5–3 jam,
+    lebih panjang daripada had 2 jam tugas latar. **Sambung render yang terhenti**: frame yang sudah ditangkap
+    kekal dalam `renders/work-*/captured-frames/frame_%06d.jpg` (indeks dari 0). Cari frame terakhir yang
+    berturutan (N), render baki sahaja `--start N/fps --end <durasi>` (bitrate tinggi, cth. `--video-bitrate 40M`),
+    kemudian cantum: `[0:v]trim=end_frame=N,zscale=matrixin=470bg:rangein=full:matrix=709:range=limited,format=yuv420p`
+    + `[1:v]` → `concat`, audio terus dari `song.mp3`, `libx264 -crf 18 -maxrate 11M -bufsize 22M` (< 400 MB untuk
+    4.5 min) dengan tag `bt709`/`tv`. JPG ialah BT.601 julat penuh: `scale=out_range=tv` sahaja → warna anjak
+    kehijauan; guna `zscale` seperti di atas. Sahkan sambungan (PSNR frame baki vs JPG sama indeks ≈ 40 dB) sebelum
+    padam `work-*` (~16 GB).
 
 ## Perangkap yang sudah ditemui
 
