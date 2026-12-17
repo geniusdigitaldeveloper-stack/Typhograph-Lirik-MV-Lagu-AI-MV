@@ -5,8 +5,10 @@ Lagu untuk Kompleks Anak Yatim Permata Camar, Kuantan, Pahang (permatacamar.org)
 **Kamera statik**, **tanpa lampu** — pilihan pengguna.
 
 - Babak cat air (`assets/scenes/`, dijana AI melalui ElevenLabs, 3840×2160): pantai subuh dengan burung
-  camar dan masjid (intro, instrumental, outro), anak-anak mengaji (Verse 1, Verse 2), penjaga berjalan
-  bersama anak-anak di tepi laut (Pre-Chorus, Bridge), pengijazahan jubah maroon (Chorus, Final Chorus).
+  camar dan masjid (intro, instrumental, outro), anak-anak mengaji bersama ustaz (Verse 1, Verse 2), ustaz
+  berjalan bersama anak-anak di tepi laut (Pre-Chorus, Bridge), pengijazahan jubah maroon (Chorus, Final Chorus).
+- **Semua watak lelaki** (kanak-kanak lelaki + ustaz) — Permata Camar menjaga anak yatim lelaki;
+  tiada perempuan / bertudung dalam prompt ilustrasi.
 - **Lirik ditulis tangan dengan dakwat emas** (Dancing Script) terus atas lukisan: setiap perkataan
   terbentuk kiri→kanan pada onset vokal, kilauan mata pena + serpihan emas mengikut hujung tulisan.
   Chorus: "PERMATA CAMAR" dan keyword lain dakwat maroon bertepi emas + pop. Daun emas dan burung camar.

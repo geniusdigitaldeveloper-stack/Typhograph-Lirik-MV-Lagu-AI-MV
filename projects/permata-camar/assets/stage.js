@@ -195,7 +195,7 @@
     const p1 = t > s1 ? expoOut((t - s1) / 0.8) : 0, p2 = t > s2 ? easeOut((t - s2) / 0.6) : 0;
     const hNext = L[i + 1] ? LAY[i + 1].h : 0;
     const yA = Y0 + LY.size * 0.33, yPrev = yA - (LAY[i].h * 0.8 / 2 + hNext / 2 + 18);
-    let y = lerp(yA, yPrev, p1) - p2 * 50 + pairShift(i, t) + pairShift(i - 1, t), sc = lerp(1, 0.78, p1), a = lerp(1, 0.5, p1) * (1 - p2);
+    let y = lerp(yA, yPrev, p1) - p2 * 50 + pairShift(i, t) + pairShift(i - 1, t), sc = lerp(1, 0.78, p1), a = lerp(1, SCRIPTED ? 0.64 : 0.5, p1) * (1 - p2);
     a *= gapFade(i, t);
     if (p1 > 0 && L[i + 1]) a *= gapFade(i + 1, t);
     return { y, sc, a };
