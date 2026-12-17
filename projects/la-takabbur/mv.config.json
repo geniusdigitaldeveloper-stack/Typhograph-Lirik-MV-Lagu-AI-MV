@@ -10,14 +10,14 @@
   "timing": "lyrics/timing.json",
   "beats": "lyrics/beats.json",
   "hits": "lyrics/hits.json",
-  "background": "#fbf6ea",
+  "background": "#e3eff2",
   "instrumentalGap": 8,
   "keywordScale": 1.34,
   "chorusKeywords": [
     "sombong", "insan", "pinjaman", "dijulang", "ujian", "hati", "kemuliaan", "budi", "ikhlas",
     "kehidupan", "kerendahan", "kemewahan", "kasih", "kebaikan", "cahaya", "rahmat", "mulia", "tuhan"
   ],
-  "look": { "rim": 0.85 },
+  "look": { "rim": false, "chorusLights": false, "camera": "static" },
   "fonts": [
     { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-700.woff2", "weight": 700, "sample": "Jangan" },
     { "family": "Cormorant Garamond", "file": "assets/fonts/CormorantGaramond-600i.woff2", "weight": 600, "style": "italic", "sample": "Dan" },

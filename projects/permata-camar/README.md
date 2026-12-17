@@ -7,8 +7,9 @@ Lagu untuk Kompleks Anak Yatim Permata Camar, Kuantan, Pahang (permatacamar.org)
   bertepi koyak dengan bingkai emas berganda, hiasan sudut dan tera kubah logo.
 - **Lirik ditulis pensel** (Caveat, isian grafit) pada onset vokal setiap perkataan: hujung pensel
   bergerak mengikut huruf, debu grafit jatuh, pensel terangkat antara perkataan.
-- Chorus: "PERMATA CAMAR" dan keyword lain dalam dakwat maroon bertepi emas + pop + denyut downbeat;
-  sinar emas, pancaran cahaya, garis cahaya, kerlip emas, kilat pada drop, cincin bintang 8, gegaran kamera.
+- Chorus: "PERMATA CAMAR" dan keyword lain dalam dakwat maroon bertepi emas + pop + denyut downbeat.
+- Atas permintaan pengguna: **kamera statik** (`look.camera: "static"`, tiada ikut lirik/zoom/gegaran),
+  **tiada lampu bingkai** (`look.rim: false`) dan **tiada lampu chorus** (`look.chorusLights: false`).
 - Lakaran yang melukis sendiri di tepi halaman setiap bahagian: bulan sabit, kubah, buku, topi graduasi,
   matahari, bintang 8, ranting; burung camar terbang dalam instrumental dan chorus.
 - Intro/outro: kubah logo dilakar pensel → logo berwarna, tajuk ditulis, kaligrafi Jawi laman itu.

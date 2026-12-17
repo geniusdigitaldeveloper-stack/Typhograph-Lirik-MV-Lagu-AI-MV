@@ -18,7 +18,9 @@
     "kejayaan", "berwawasan", "hebat", "ilmu", "terbang", "tinggi"
   ],
   "look": {
-    "rim": 0.8,
+    "rim": false,
+    "chorusLights": false,
+    "camera": "static",
     "cardTitle": ["PERMATA CAMAR", "Nadi Kejayaan"],
     "quote": "Mendidik dengan Kasih Sayang, Membentuk dengan Ilmu"
   },

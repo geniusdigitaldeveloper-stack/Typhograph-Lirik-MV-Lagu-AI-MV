@@ -114,14 +114,18 @@ python -I $SK/make_spectrum.py song44.wav $P/assets/spectrum.js --fps 30 --bands
 node $SK/build_canvas_mv.mjs $P     # index.html + assets/{mvdata,core,stage}.js
 ```
 `mv.config.json`: `style`, `fonts` (`[{family, file, weight, style, sample}]`, woff2 OFL dari
-`cdn.jsdelivr.net/npm/@fontsource/...`), `chorusKeywords`, `look` (`rim`; pensel: `cardTitle`, `quote`),
-`images` (`[{id, src}]`, cth. logo `img-logo` + kaligrafi `img-calli`), `instrumentalGap`.
+`cdn.jsdelivr.net/npm/@fontsource/...`), `chorusKeywords`, `look`, `images` (`[{id, src}]`, cth. logo
+`img-logo` + kaligrafi `img-calli`), `instrumentalGap`.
+`look`: `camera: "static"` (bingkai tetap — pengguna minta "kamera statik, jangan follow lirik"),
+`rim: false` (tiada lampu bingkai), `chorusLights: false` (tiada pancaran/laser/kilat/cincin chorus);
+pensel: `cardTitle`, `quote`. **islamic** sentiasa statik dan tanpa lampu (pilihan pengguna).
 
-- **islamic**: corak bintang 8, gerbang mihrab, tanglung, skyline masjid, rosette FFT, lirik serif
-  (Cormorant Garamond) muncul pada onset; babak siluet tanpa wajah "jangan mengumpat" (belon cakap →
-  tanda larangan → bintang emas) di bawah lirik dalam verse dan besar dalam instrumental bersama
-  petikan Al-Hujurat 49:12 / Luqman 31:18 (Amiri). Chorus: langit keemasan, sinar medalion, pancaran,
-  garis cahaya bercahaya (bukan `screen` — tak nampak atas latar cerah), kilat drop, cincin bintang 8.
+- **islamic**: panorama pagi cerah — langit + awan + burung, mandala girih berputar di belakang kubah
+  (kelopak FFT), masjid putih (kubah bawang, menara, serambi mashrabiya, iwan), kolam pantulan +
+  pancutan air (menari ikut hits dalam chorus), pokok kurma, jubin zellige; lirik serif (Cormorant
+  Garamond) di langit; babak "jangan mengumpat" (bisikan → awan berduri ke orang yang diumpat → cop
+  merah "JANGAN MENGUMPAT" → berbaik, hati emas), kecil di tebing dalam verse dan besar dalam
+  instrumental bersama petikan Al-Hujurat 49:12 / Luqman 31:18 (Amiri).
 - **pencil**: kertas krim + cat air, kad jurnal bingkai emas; setiap perkataan ditulis pensel (klip
   kiri→kanan sepanjang tempoh nyanyian, hujung pensel ikut huruf); lakaran tepi melukis sendiri;
   camar terbang; kad logo intro/outro; keyword chorus dakwat maroon + pop selepas ditulis (berpaksi kiri).

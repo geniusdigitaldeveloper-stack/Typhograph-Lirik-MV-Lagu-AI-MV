@@ -9,6 +9,7 @@
   const F = window.HFC;
   const { MV, W, H, ctx, DPR, clamp, lerp, sstep, ease, easeOut, expoOut, backOut, rnd, rgba, mix, hex, bsearch, noise1 } = F;
   const LK = MV.look || {};
+  const LIGHTS = LK.chorusLights !== false; // false: no beams/lasers/flash/rings in the chorus
   const C = {
     paper: hex("#f6efe3"), paper2: hex("#efe3cf"), card: hex("#fffaf1"), maroon: hex("#800000"), wine: hex("#4a000a"),
     red: hex("#a3171f"), gold: hex("#c9a13b"), goldL: hex("#e6c862"), goldD: hex("#8a6d1f"), graphite: hex("#3a3836"),
@@ -69,12 +70,12 @@
       m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = m; g.fillRect(0, 0, 2200, 1400);
     });
-    S.bloom = [C.maroon, C.gold, C.sage, [214, 140, 120]].map((col, ci) => F.sprite(600, 600, DPR * 0.5, (g) => { // watercolour bloom
+    S.bloom = [C.maroon, C.gold, C.sage, [214, 140, 120]].map((col, ci) => F.sprite(900, 900, DPR * 0.5, (g) => { // watercolour bloom (blobs stay inside the sprite: no hard edge)
       for (let k = 0; k < 14; k++) {
-        const x = 300 + (rnd(ci, k) - 0.5) * 220, y = 300 + (rnd(ci, k + 40) - 0.5) * 220, r = 120 + rnd(ci, k + 80) * 140;
+        const x = 450 + (rnd(ci, k) - 0.5) * 220, y = 450 + (rnd(ci, k + 40) - 0.5) * 220, r = 120 + rnd(ci, k + 80) * 140;
         const gr = g.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, rgba(col, 0.09)); gr.addColorStop(0.8, rgba(col, 0.05)); gr.addColorStop(0.95, rgba(col, 0.09)); gr.addColorStop(1, rgba(col, 0));
-        g.fillStyle = gr; g.fillRect(0, 0, 600, 600);
+        g.fillStyle = gr; g.fillRect(0, 0, 900, 900);
       }
     }));
     S.card = F.sprite(PAGE.w + 80, PAGE.h + 80, DPR * 1.25, (g) => { // journal card: deckled edge, gold frame, ruled lines
@@ -362,6 +363,7 @@
     WSTART = LINES.flatMap((l) => l.words.map((w) => w.start)).sort((a, b) => a - b);
   }
   function cam(t) {
+    if (LK.camera === "static") return { x: CX, y: H / 2, z: LK.camZoom ?? 1, r: 0 }; // locked-off frame
     const ch = F.chorusAmt(t), sh = F.shake(t, ch);
     const ws = WSTART[bsearch(WSTART, t, (x) => x)] ?? -9;
     const bump = t >= ws ? 0.014 * Math.exp(-(t - ws) * 6) : 0;
@@ -434,7 +436,7 @@
     const BL = [[260, 220, 0, 1.6], [W - 240, 260, 1, 1.4], [W - 300, H - 200, 2, 1.5], [300, H - 220, 3, 1.3], [CX, -40, 1, 1.8]];
     BL.forEach(([x, y, k, s], i) => {
       const sc = s * (1 + 0.04 * Math.sin(t * 0.3 + i) + bass * 0.05 + ch * 0.15);
-      ctx.globalAlpha = 0.8 + ch * 0.2; ctx.drawImage(S.bloom[k], x - 300 * sc, y - 300 * sc, 600 * sc, 600 * sc);
+      ctx.globalAlpha = 0.8 + ch * 0.2; ctx.drawImage(S.bloom[k], x - 450 * sc, y - 450 * sc, 900 * sc, 900 * sc);
     });
     ctx.globalAlpha = 1;
   }
@@ -514,14 +516,14 @@
     ctx.restore();
     applyCam(c, 1);
     drawDoodles(t, ch);
-    drawRings(t, ch);
+    if (LIGHTS) drawRings(t, ch);
     const g0 = MV.gaps[0];
     let introEnd = 0;
     if (g0 && g0[0] === 0 && g0[1] > 6) { introEnd = Math.min(g0[1] - 0.3, 11); brandCard(t, 0.4, introEnd, MV.look.cardTitle || ["PERMATA CAMAR", "Nadi Kejayaan"]); }
     const gl = MV.gaps[MV.gaps.length - 1];
     if (gl && gl[1] >= MV.duration - 0.1 && gl[1] - gl[0] > 7) brandCard(t, gl[0] + 0.8, MV.duration - 0.2, MV.look.cardTitle || ["PERMATA CAMAR", "Nadi Kejayaan"]);
     MV.gaps.forEach(([a, b], gi) => { if (gi > 0 && b < MV.duration - 0.1 && b - a > 9) quoteCard(t, a + 1.5, b - 0.8); });
-    drawChorusLights(t, ch);
+    if (LIGHTS) drawChorusLights(t, ch);
     applyCam(c, 1);
     drawLyrics(t, ch);
     drawPencil(t);
@@ -529,10 +531,10 @@
     drawGulls(t, ch, inst);
     drawGrain();
     cornerLogo(t);
-    F.rim(t, { colors: [C.gold, C.goldL, C.gold], blend: "source-over", level: LK.rim ?? 0.8, band: 100 });
+    if (LK.rim !== false) F.rim(t, { colors: [C.gold, C.goldL, C.gold], blend: "source-over", level: LK.rim ?? 0.8, band: 100 });
     F.resetT();
     const v = ctx.createRadialGradient(CX, H / 2, H * 0.5, CX, H / 2, W * 0.75);
-    v.addColorStop(0, "rgba(90,40,10,0)"); v.addColorStop(1, `rgba(90,40,10,${0.2 + ch * 0.22})`);
+    v.addColorStop(0, "rgba(90,40,10,0)"); v.addColorStop(1, `rgba(90,40,10,${0.2 + (LIGHTS ? ch * 0.22 : 0)})`);
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
 
