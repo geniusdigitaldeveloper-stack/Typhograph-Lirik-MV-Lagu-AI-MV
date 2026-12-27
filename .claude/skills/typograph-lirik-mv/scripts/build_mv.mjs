@@ -109,12 +109,25 @@ const tok = (text, cls) => ({ text, cls });
 const first = timing[0].start;
 // --- intro header (instrumental): code that is not lyrics ---
 const hdr = cfg.header ?? {};
-const introRows = [
+// The intro is designed for a vocal that starts at ~20 s or later. When the song starts earlier the same
+// rows are squeezed into the time before the first word (or only the title, or nothing).
+const EARLY = first < 19.9;
+// a tween placed before 0 makes GSAP shift the whole timeline (every lyric late): clamp to 0
+const CLAMP0 = EARLY ? `
+for (const m of ["to", "set", "fromTo"]) { const f = tl[m].bind(tl); tl[m] = (...a) => { const i = a.length - 1; if (typeof a[i] === "number" && a[i] < 0) a[i] = 0; return f(...a); }; }` : "";
+const INTRO_END = EARLY ? Math.max(0, first - 3.2) : 19.4;
+let introRows = [
   { at: 1.15, cps: 17, tokens: [tok("import", "pink"), tok(" "), tok("{", "yellow"), tok(" beat ", "white"), tok("}", "yellow"), tok(" "), tok("from", "pink"), tok(" "), tok('"./beat"', "green"), tok(";", "white")] },
   { at: 4.2, cps: 15, tokens: [tok(`// ${hdr.file ?? "lirik.ts"} — mula`, "comment")] },
   { at: 7.1, cps: 9, title: true, tokens: [tok("const", "pink"), tok(" "), tok("tajuk", "blue"), tok(" = ", "white"), tok(`"${cfg.title}"`, "orange"), tok(";", "white")] },
   { at: 15.3, cps: 13, popupAt: "beat.", tokens: [tok("const", "pink"), tok(" "), tok("lagu", "blue"), tok(" = ", "white"), tok("await", "pink"), tok(" "), tok("beat", "white"), tok(".", "white"), tok("load", "green"), tok("()", "yellow"), tok(";", "white")] },
 ];
+if (EARLY) {
+  const k = INTRO_END / 19.4;
+  if (INTRO_END >= 9) introRows = introRows.map((ir) => ({ ...ir, at: r3(ir.at * k), cps: ir.cps / k }));
+  else if (INTRO_END >= 2.4) introRows = [{ ...introRows[2], at: 0.7, cps: Math.max(9, (cfg.title.length + 17) / (INTRO_END - 1.4)) }];
+  else introRows = [];
+}
 for (const ir of introRows) {
   const row = addRow({ type: "code", act: ir.at - 0.35, kind: "intro", tokens: ir.tokens, charT: [], title: ir.title });
   codeTimes(row, ir.at, ir.cps);
@@ -151,7 +164,7 @@ function wrapLine(L) {
 }
 const secLabel = (s) => `// ${s.toLowerCase()}`;
 const instrumentalGap = cfg.instrumentalGap ?? 10;
-let prevEnd = 19.4, prevSection = null, accentIdx = 0;
+let prevEnd = INTRO_END, prevSection = null, accentIdx = 0;
 const lyricRows = [];
 for (let i = 0; i < timing.length; i++) {
   const L = timing[i];
@@ -170,15 +183,18 @@ for (let i = 0; i < timing.length; i++) {
       addRow({ type: "blank", act: Math.max(prevEnd + 0.35, cAt - 1.1), kind: "gap" });
     }
     const label = secLabel(L.section);
+    if (i === 0 && nextStartLead - cAt < 0.9 && EARLY) { prevSection = L.section; } // no room for a label before the first word
+    else {
     const r = addRow({ type: "comment", act: cAt, kind: "gap", tokens: [tok(label, "comment")], charT: [] });
     codeTimes(r, cAt + 0.25, Math.max(12, label.length / Math.max(0.5, nextStartLead - cAt - 0.6)));
     prevSection = L.section;
+    }
   }
   // lyric row(s): one row per line, or several when cfg.wrapPx is set (narrow / vertical frames)
   const acc = ROW_ACCENTS[accentIdx++ % ROW_ACCENTS.length];
   for (const part of wrapLine(L)) {
   const pw0 = L.words[part[0]];
-  const row = addRow({ type: "lyric", act: r3(part[0] === 0 ? L.start - 0.4 : Math.max(L.words[part[0] - 1].start + 0.15, pw0.start - 0.32)), kind: L.kind, acc, line: L, charT: [], charMode: [], words: [] });
+  const row = addRow({ type: "lyric", act: r3(part[0] === 0 ? Math.max(0.02, L.start - 0.4) : Math.max(L.words[part[0] - 1].start + 0.15, pw0.start - 0.32)), kind: L.kind, acc, line: L, charT: [], charMode: [], words: [] });
   part.map((i) => [L.words[i], i - part[0]]).forEach(([w, wi]) => {
     const { core, tail } = splitWord(w.text);
     const cls = lex[core.toLowerCase()] ?? "white";
@@ -191,7 +207,7 @@ for (let i = 0; i < timing.length; i++) {
     const lead = 0.06;
     const span = Math.min(Math.max(w.end - w.start, 0.14), n / 13);
     const sp = Math.max(span, n / 28);
-    const t0 = w.start - lead;
+    const t0 = Math.max(0, w.start - lead);
     for (let k = 0; k < n; k++) {
       row.charT.push(r3(t0 + (sp * k) / n));
       row.charMode.push(L.kind === "chorus" ? (big && k < core.length ? 2 : 1) : 0);
@@ -204,11 +220,14 @@ for (let i = 0; i < timing.length; i++) {
 }
 // --- outro ---
 const lastL = timing[timing.length - 1];
-const outroAt = lastL.end + 1.0;
+const OQ = Math.min(1, Math.max(0.1, (DUR - lastL.end) / 11)); // < 1: the song ends soon after the last word, so a quicker outro
+const outroAt = lastL.end + 1.0 * OQ;
 addRow({ type: "blank", act: outroAt, kind: "outro" });
-const oc = addRow({ type: "comment", act: outroAt + 1.2, kind: "outro", tokens: [tok("// ~ outro ~", "comment")], charT: [] });
-codeTimes(oc, outroAt + 1.5, 10);
-const termAt = r3(outroAt + 4.0);
+const oc = addRow({ type: "comment", act: outroAt + 1.2 * OQ, kind: "outro", tokens: [tok("// ~ outro ~", "comment")], charT: [] });
+codeTimes(oc, outroAt + 1.5 * OQ, 10 / OQ);
+const termAt = r3(outroAt + 4.0 * OQ);
+const TQ = Math.min(1, Math.max(0.05, (DUR - termAt) / 5.6)); // the terminal scene is 5.4 s; squeeze it when less is left
+const oq = (sec) => (TQ === 1 ? sec : String(r3(+sec * TQ))); // sec as text, so full-length outros stay byte-identical
 
 // ---------- geometry ----------
 rows.forEach((r, i) => { r.n = i + 1; r.y = i * S.LH; });
@@ -268,7 +287,7 @@ for (const r of lyricRows) {
 const inWins = (t, wins) => wins.some(([a, b]) => t >= a && t < b);
 const punches = beats.downbeats.filter((t) => inWins(t, chorusWins)).map(r3);
 const halfBeats = beats.beats.filter((_, i) => i % 2 === 0).filter((t) => inWins(t, chorusWins)).map(r3);
-const instWins = [[19.4, first - 0.6]];
+const instWins = EARLY && first - 0.6 - INTRO_END < 2 ? [] : [[INTRO_END, Math.max(INTRO_END, first - 0.6)]];
 for (let i = 1; i < timing.length; i++) if (timing[i].start - timing[i - 1].end > instrumentalGap) instWins.push([timing[i - 1].end + 1, timing[i].start - 1.5]);
 const minimapWins = [...chorusWins, ...instWins].sort((a, b) => a[0] - b[0]);
 const mmPulses = beats.downbeats.filter((t) => inWins(t, minimapWins)).map(r3);
@@ -555,7 +574,7 @@ const popups = [];
     popups.push({ row: r.n, x: r3(x), y: r.y, show: r3(show), hide: r3(hide), items, sel: [[show, 0], ...sel] });
   });
   // instrumental: a slow browse through suggestions
-  for (const [a, b] of instWins.slice(1)) {
+  for (const [a, b] of instWins.filter((w) => w[0] !== INTRO_END)) {
     const rr = rows.find((r) => r.type === "comment" && r.kind === "inst" && r.act > a - 3 && r.act < b);
     if (!rr) continue;
     const show = r3(rr.charT[rr.charT.length - 1] + 1.2), hide = r3(Math.min(b - 4.5, show + 9));
@@ -868,7 +887,7 @@ ${rimP ? `  <div id="fx-rim" data-layout-ignore>
 const P = ${JSON.stringify(P)};
 const S = P.S;
 const q = (s) => document.querySelector(s);
-const tl = gsap.timeline({ paused: true });
+const tl = gsap.timeline({ paused: true });${CLAMP0}
 const paper = q("#ed-paper"), rig = q("#ed-rig"), punch = q("#ed-punch"), camEl = q("#ed-cam");
 
 // camera director: shot / word-focus tracks (each track is a chain of non-overlapping tweens)
@@ -1015,18 +1034,18 @@ for (const [t, x, y, r] of F.shake) { // jolt -> rebound -> settle, all inside o
 
 // outro terminal
 const T = P.termAt;
-tl.to(bar, { opacity: 0, duration: 0.6 }, T);
-tl.to(streak, { opacity: 0, duration: 0.6 }, T);
-tl.fromTo("#term", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, T + 0.3);
-tl.fromTo("#t1", { opacity: 0 }, { opacity: 1, duration: 0.2 }, T + 1.0);
+tl.to(bar, { opacity: 0, duration: ${oq("0.6")} }, T);
+tl.to(streak, { opacity: 0, duration: ${oq("0.6")} }, T);
+tl.fromTo("#term", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: ${oq("0.9")}, ease: "power3.out" }, T + ${oq("0.3")});
+tl.fromTo("#t1", { opacity: 0 }, { opacity: 1, duration: ${oq("0.2")} }, T + ${oq("1.0")});
 const cmd = "npm run play"; const cmdEl = q("#t1cmd");
-for (let k = 1; k <= cmd.length; k++) tl.set(cmdEl, { textContent: cmd.slice(0, k) }, T + 1.3 + k * 0.07);
-tl.set(caret, { opacity: 0 }, T + 0.2);
-const t2 = T + 1.3 + cmd.length * 0.07 + 0.4;
-tl.fromTo("#t2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2);
-tl.fromTo("#t3", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2 + 0.5);
-tl.fromTo("#t4", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t2 + 1.0);
-const fillA = t2 + 1.0, fillB = P.DUR - 1.6, pct = q("#tpct");
+for (let k = 1; k <= cmd.length; k++) tl.set(cmdEl, { textContent: cmd.slice(0, k) }, T + ${oq("1.3")} + k * ${oq("0.07")});
+tl.set(caret, { opacity: 0 }, T + ${oq("0.2")});
+const t2 = T + ${oq("1.3")} + cmd.length * ${oq("0.07")} + ${oq("0.4")};
+tl.fromTo("#t2", { opacity: 0 }, { opacity: 1, duration: ${oq("0.2")} }, t2);
+tl.fromTo("#t3", { opacity: 0 }, { opacity: 1, duration: ${oq("0.2")} }, t2 + ${oq("0.5")});
+tl.fromTo("#t4", { opacity: 0 }, { opacity: 1, duration: ${oq("0.2")} }, t2 + ${oq("1.0")});
+const fillA = t2 + ${oq("1.0")}, fillB = P.DUR - ${oq("1.6")}, pct = q("#tpct");
 tl.fromTo("#tfill", { scaleX: 0 }, { scaleX: 1, duration: fillB - fillA, ease: "none" }, fillA);
 for (let k = 1; k <= 100; k++) tl.set(pct, { textContent: k + "%" }, fillA + (fillB - fillA) * k / 100);
 
@@ -1058,7 +1077,7 @@ if (P.petals) {
   P.petals.burst.forEach((b, i) => tl.set("#pb" + i, { opacity: 0 }, 0));
 }
 // fades
-tl.fromTo("#ed-fade", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.15);
+tl.fromTo("#ed-fade", { opacity: 1 }, { opacity: 0, duration: ${first < 2 ? 0.3 : 1.6}, ease: "power2.out" }, ${first < 2 ? 0 : 0.15});
 if (P.themed) tl.set("#ed-fade", { backgroundColor: "#000" }, 2);
 tl.to("#ed-fade", { opacity: 1, duration: 1.6, ease: "power2.in" }, P.DUR - 1.75);
 tl.set({}, {}, P.DUR);
@@ -1163,7 +1182,7 @@ ${petals ? `  <div id="bg-pet" data-layout-ignore>${petalHtml(petals.far, "pa")}
 <script>
 (function () {
 const P = ${JSON.stringify(bgP)};
-const tl = gsap.timeline({ paused: true });
+const tl = gsap.timeline({ paused: true });${CLAMP0}
 // bokeh: parallax drift + A/B twinkle
 for (const [n, dx, dy, tw, o] of P.BOK) {
   tl.fromTo("#bl-" + n, { x: 0, y: 0 }, { x: dx, y: dy, duration: P.DUR, ease: "none" }, 0);

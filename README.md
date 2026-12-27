@@ -6,6 +6,8 @@ condong 3D (warna syntax, kursor, bar kaca bercahaya, pantulan, bokeh), dibina d
 
 - Skill Claude Code: [`.claude/skills/typograph-lirik-mv/`](.claude/skills/typograph-lirik-mv/SKILL.md)
   — sebut "Typograph" atau "Tipografi" untuk guna gaya ini.
+- **Studio (laman web + API)**: [`studio/`](studio/README.md) — pilih gaya, masukkan lagu (tajuk + lirik + MP3 atau
+  pautan Google Drive), semak preview, render. Ada API key + URL untuk agent AI.
 - **Mula projek baru**: buka sesi baharu dengan repo ini dan taip "mula" — Claude tunjuk 3 pilihan gaya dan
   beri template prompt. Template: [`prompt-awal/`](prompt-awal/) (senarai: [`PROMPT-AWAL.md`](PROMPT-AWAL.md)).
 - **3 gaya tersimpan** (kata kunci satu perkataan):

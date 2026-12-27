@@ -1,0 +1,22 @@
+# VPS:  docker compose -f studio/docker-compose.yml up -d --build
+# Kunci pemilik:  docker compose -f studio/docker-compose.yml logs studio
+# Domain sendiri melalui Cloudflare Tunnel: isi TUNNEL_TOKEN dalam studio/.env, kemudian tambah  --profile tunnel
+services:
+  studio:
+    build: { context: .., dockerfile: studio/Dockerfile }
+    restart: unless-stopped
+    ports: ["127.0.0.1:8765:8765"]   # tidak terbuka terus ke internet; guna tunnel atau proksi HTTPS
+    environment:
+      STUDIO_URL: ${STUDIO_URL:-}
+    volumes: [data:/data, model:/root/.cache]
+    shm_size: 2gb
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+volumes:
+  data:
+  model:

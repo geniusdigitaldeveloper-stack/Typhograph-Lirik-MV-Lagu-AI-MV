@@ -4,7 +4,7 @@ import re, unicodedata
 # section labels: "(Chorus)", "[Chorus]" or a bare label line such as "Pre-Chorus", "Final Chorus", "Bridge"
 SECTION_RE = re.compile(
     r"(?:intro|outro|interlude|instrumental|hook|bridge|refrain|(?:pre[- ]?)?chorus|(?:final |last )?chorus"
-    r"|(?:final |last )?hook|verse(?: ?\d+)?|korus|rangkap(?: ?\d+)?|jambatan)(?: ?\d+)?", re.I)
+    r"|(?:final |last )?hook|verse(?: ?\d+)?|(?:pre[- ]?|final |last )?korus|reff?|rangkap(?: ?\d+)?|jambatan)(?: ?\d+)?", re.I)
 
 
 def section_label(t):
@@ -21,13 +21,21 @@ def section_label(t):
     return None
 
 
+def kind_of(section):
+    """verse | pre | chorus: decides the animation of a section."""
+    low = section.lower()
+    if re.match(r"^(final |last )?(chorus|korus|reff?\b|hook)", low):
+        return "chorus"
+    return "pre" if "pre" in low else "verse"
+
+
 def norm(s):
     s = unicodedata.normalize("NFKD", s.lower())
     return "".join(c for c in s if c.isalpha())
 
 
 def parse_lyrics(path):
-    lines, section, verse_n, blank_run, kind = [], None, 0, 2, None
+    lines, section, verse_n, blank_run = [], None, 0, 2
     for raw in open(path, encoding="utf-8").read().split("\n"):
         t = raw.strip()
         if not t:
@@ -46,7 +54,5 @@ def parse_lyrics(path):
             else:
                 section = "Bridge"
         blank_run = 0
-        low = section.lower()
-        kind = "chorus" if re.match(r"^(final )?chorus", low) else ("pre" if "pre" in low else "verse")
-        lines.append({"text": t, "section": section, "kind": kind})
+        lines.append({"text": t, "section": section, "kind": kind_of(section)})
     return lines

@@ -9,3 +9,8 @@ venv/
 *.m4a
 # fail kerja sementara (stem, Whisper, analisis mentah)
 projects/*/work/
+
+# data studio: lagu, video dan kunci API
+studio/data/
+studio/.venv/
+studio/.env

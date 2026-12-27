@@ -1,0 +1,7 @@
+.git
+studio/data
+studio/.venv
+studio/.env
+**/renders
+**/node_modules
+**/__pycache__
