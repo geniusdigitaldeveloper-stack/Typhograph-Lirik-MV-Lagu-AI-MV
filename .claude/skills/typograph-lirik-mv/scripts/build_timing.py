@@ -18,7 +18,7 @@ import json, sys
 import numpy as np
 import soundfile as sf
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from lyrics_lib import parse_lyrics  # noqa: E402
+from lyrics_lib import kind_of, parse_lyrics  # noqa: E402
 
 LOW_SCORE = 0.45
 
@@ -52,8 +52,7 @@ def main(argv):
         if not m:
             continue
         name = m.group(3).strip()
-        low = name.lower()
-        kind = "chorus" if re.match(r"^(final )?chorus", low) else ("pre" if "pre" in low else "verse")
+        kind = kind_of(name)
         for li in range(int(m.group(1)), int(m.group(2)) + 1):
             lines[li - 1].update(section=name, kind=kind)
     fa = {ln["line"]: ln["words"] for ln in json.load(open(fa_path))}

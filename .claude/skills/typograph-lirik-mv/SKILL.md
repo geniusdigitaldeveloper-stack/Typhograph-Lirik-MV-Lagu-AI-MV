@@ -60,6 +60,8 @@ wakili (cth. Permata Camar = semua lelaki). Butiran: bahagian "Ilustrasi lukisan
    Lebih terang dalam chorus (1.0) berbanding verse (0.85). `"rim": false` untuk matikan;
    `"rim": {"level": 0.85, "speed": 1, "band": 140}`.
 8. **Instrumental**: tiada lirik; komen `// ~ instrumental ~`, minimap, popup, bokeh, kamera orbit luas perlahan atas kod.
+   Vokal sebelum 19.4 s: baris intro dipadatkan (≥ 9 s), tinggal baris tajuk (≥ 2.4 s) atau tiada, secara automatik.
+   Penutup pendek (< 11 s selepas lirik akhir) dipadatkan juga. Tiada tetapan perlu diubah.
 9. **Timing tak pasti → tandakan SEMAK** dalam `lyrics/SEMAK-TIMING.md` dan beritahu pengguna.
 10. **Tunjuk dulu, render kemudian**: (a) jadual contoh timing, (b) preview 15–20 s bahagian verse
    masuk chorus (`render --start --end`). **Jangan render penuh** sehingga pengguna setuju.
