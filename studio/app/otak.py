@@ -1,4 +1,7 @@
-"""Keputusan kreatif oleh Claude (API key pengguna), berpandukan skill dan MV contoh.
+"""Keputusan kreatif oleh Claude, berpandukan skill dan MV contoh.
+
+Dua cara memanggil Claude: API key pengguna, atau Claude Code (`claude -p`) yang pengguna sendiri sudah log masuk
+dengan langganan Claude. Studio tidak membaca atau menyimpan maklumat log masuk itu.
 
 Tiga kerja sahaja, semuanya dengan output berstruktur dan disemak oleh kod:
   1. tetingkap  — padankan lirik dengan apa yang dinyanyi (untuk forced alignment)
@@ -6,11 +9,18 @@ Tiga kerja sahaja, semuanya dengan output berstruktur dan disemak oleh kod:
 Lirik yang dipaparkan sentiasa daripada teks pengguna, tidak pernah daripada Claude.
 """
 import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
 from .gaya import GAYA, PUSTAKA, contoh
-from .tetapan import MODEL, SKILL, baca_json
+from .tetapan import LANGGANAN, MODEL, SKILL, baca_json
+
+WIN = os.name == "nt"
 
 
 class RalatClaude(Exception):
@@ -65,7 +75,72 @@ class Reka(BaseModel):
     deskripsi: Deskripsi
 
 
+# ---------- Claude Code dengan langganan ----------
+def _claude_code(arg, masuk=None, had=600):
+    prog = shutil.which("claude")
+    if not prog:
+        raise RalatClaude("Claude Code tidak dijumpai pada komputer studio. Pasang daripada claude.com/claude-code, kemudian mula semula studio.")
+    if prog.lower().endswith((".cmd", ".bat")):  # cmd.exe merosakkan tanda petik dalam skema JSON
+        raise RalatClaude("Claude Code pada komputer ini dipasang melalui npm. Pasang versi pemasang rasmi untuk Windows daripada claude.com/claude-code.")
+    # Kunci dan penyedia lain dibuang supaya langganan sahaja yang digunakan, bukan bil API.
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ELEVENLABS_API_KEY")
+           and not k.startswith("CLAUDE_CODE_USE_")}
+    asing = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WIN else {"start_new_session": True}
+    with tempfile.TemporaryDirectory(prefix="studio-claude-") as kosong:  # folder kosong: tiada CLAUDE.md atau fail projek
+        try:
+            return subprocess.run([prog, *arg], input=masuk, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  cwd=kosong, env=env, timeout=had, **asing)
+        except subprocess.TimeoutExpired as e:
+            raise RalatClaude("Claude Code mengambil masa terlalu lama. Cuba semula.") from e
+        except OSError as e:
+            raise RalatClaude(f"Claude Code tidak dapat dijalankan: {e.strerror or e}") from e
+
+
+def uji_langganan():
+    """Pastikan Claude Code sudah log masuk dengan langganan, bukan API key. Tidak menggunakan had langganan."""
+    r = _claude_code(["auth", "status"], had=60)
+    try:
+        s = json.loads(r.stdout)
+        masuk, cara = bool(s["loggedIn"]), str(s.get("authMethod") or "").lower()
+    except (ValueError, KeyError, TypeError) as e:
+        raise RalatClaude("Status log masuk Claude Code tidak dapat dibaca. Kemas kini dengan arahan: claude update") from e
+    if not masuk:
+        raise RalatClaude("Claude Code belum log masuk. Dalam terminal komputer studio, jalankan: claude auth login")
+    if s.get("apiProvider", "firstParty") != "firstParty" or s.get("apiKeySource") or "key" in cara or "console" in cara:
+        raise RalatClaude("Claude Code log masuk dengan API atau penyedia lain, bukan langganan. Jalankan: claude auth login --claudeai")
+
+
+def _tanya_langganan(sistem, pesanan, Model):
+    import anthropic
+    uji_langganan()
+    skema = json.dumps(anthropic.transform_schema(Model), ensure_ascii=True)
+    with tempfile.TemporaryDirectory(prefix="studio-sistem-") as d:
+        f = Path(d) / "sistem.txt"  # terlalu panjang untuk baris arahan Windows
+        f.write_text(sistem, encoding="utf-8")
+        # Lirik datang daripada orang lain: tiada alat, MCP, hook atau tetapan projek untuk disalah guna.
+        r = _claude_code(["-p", "--restricted", "--safe-mode", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
+                          "--tools", "", "--effort", "medium", "--output-format", "json", "--json-schema", skema, "--system-prompt-file", str(f),
+                          *(["--model", MODEL] if os.environ.get("STUDIO_CLAUDE_MODEL") else [])], pesanan)
+    try:
+        h = json.loads(r.stdout)
+    except ValueError as e:
+        raise RalatClaude("Claude Code gagal: " + ((r.stderr or r.stdout).strip()[-300:] or f"kod {r.returncode}")) from e
+    if h.get("is_error") or h.get("subtype") != "success":
+        teks, status = str(h.get("result") or h.get("subtype") or ""), h.get("api_error_status")
+        if status == 401:
+            raise RalatClaude("Log masuk Claude Code sudah tamat. Jalankan: claude auth login")
+        if status == 429 or "limit" in teks.lower():
+            raise RalatClaude(f"Had langganan Claude dicapai ({teks[:160]}). Cuba semula selepas had diset semula, atau pilih Tanpa Claude dalam Tetapan.")
+        raise RalatClaude(f"Claude Code gagal: {teks[:300]}")
+    try:
+        return Model.model_validate(h.get("structured_output")), h.get("usage")
+    except ValidationError as e:
+        raise RalatClaude("Jawapan Claude tidak mengikut format. Cuba semula.") from e
+
+
 def _tanya(kunci, sistem, pesanan, Model, max_tokens=32000):
+    if kunci == LANGGANAN:
+        return _tanya_langganan(sistem, pesanan, Model)
     import anthropic
     klien = anthropic.Anthropic(api_key=kunci, max_retries=4)
     try:

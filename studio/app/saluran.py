@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from . import drive, gaya as G, ilustrasi, otak
-from .tetapan import HYPERFRAMES, KERJA, SKRIP, WHISPER, baca_json, tetapan, tulis_json
+from .tetapan import HYPERFRAMES, KERJA, SKRIP, WHISPER, baca_json, claude, tetapan, tulis_json
 
 sys.path.insert(0, str(SKRIP))
 from lyrics_lib import kind_of, parse_lyrics, section_label  # noqa: E402
@@ -408,7 +408,7 @@ def selaras(j, P, lari, nota):
     (P / "lyrics/lirik.txt").write_text(teks, encoding="utf-8")
     baris, wh = info_baris(teks), baca_json(k / "whisper.json")
     tet, padan = anggar(baris, wh, j["durasi"], kawasan_vokal(k / "vocals16k.wav"))
-    lebih, kunci = [], tetapan()["anthropic_key"]
+    lebih, kunci = [], claude()
     if kunci:
         p = otak.pelan_timing(kunci, baris, wh, tet, j["durasi"])
         tet_c = [t.model_dump() for t in p.tetingkap]
@@ -480,18 +480,18 @@ def rancang(j, P, lari, nota):
     if not korus:
         nota("Tiada bahagian Chorus dalam lirik, jadi tiada lampu konsert atau keyword besar. Tambah label [Chorus] kalau perlu.")
     sumber = j["pilihan"].get("sumber_imej", "pustaka")
-    kunci = tetapan()["anthropic_key"]
+    kunci = claude()
     if kunci:
         r = otak.reka(kunci, j["gaya"], j["tajuk"], j["lirik"], [{"nama": s["nama"], "mula": s["mula"]} for s in bahagian(T)],
                       sumber, j["pilihan"].get("arahan", "")).model_dump()
     else:
-        nota("Tiada API key Claude: keyword dan warna dipilih daripada senarai MV terdahulu, dan deskripsi YouTube ringkas sahaja.")
+        nota("Tanpa Claude: keyword dan warna dipilih daripada senarai MV terdahulu, dan deskripsi YouTube ringkas sahaja.")
         warna, kw = G.leksikon()
         r = {"keyword_chorus": [w for w in dict.fromkeys(korus) if w in kw and len(w) > 3][:18],
              "sintaks": {c: [w for w in sorted(semua) if warna.get(w) == c] for c in ("pink", "purple", "blue", "green", "orange")},
              "babak": [], "deskripsi": None}
         if sumber == "elevenlabs":
-            raise RalatLangkah("Ilustrasi ElevenLabs perlukan API key Claude untuk menulis prompt. Masukkan API key atau pilih ilustrasi sedia ada.")
+            raise RalatLangkah("Ilustrasi ElevenLabs perlukan Claude untuk menulis prompt. Sambungkan Claude dalam Tetapan atau pilih ilustrasi sedia ada.")
     ada = set(korus)
     r["keyword_chorus"] = [w for w in dict.fromkeys(_perkataan(x) for x in r["keyword_chorus"]) if w in ada][:22]
     guna = set()

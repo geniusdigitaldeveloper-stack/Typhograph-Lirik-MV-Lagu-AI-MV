@@ -291,7 +291,7 @@ def _lirik(teks, tajuk):
 @app.get("/api/saya", tags=["asas"])
 def saya(r: Pengguna):
     t = T.tetapan()
-    return {"peranan": r["peranan"], "nama": r["nama"], "claude": bool(t["anthropic_key"]), "elevenlabs": bool(t["elevenlabs_key"]),
+    return {"peranan": r["peranan"], "nama": r["nama"], "claude": bool(T.claude()), "elevenlabs": bool(t["elevenlabs_key"]),
             "agent_guna_elevenlabs": t["agent_guna_elevenlabs"]}
 
 
@@ -507,6 +507,7 @@ def padam(jid: str, r: Pemilik):
 
 # ---------- tetapan & kunci (pemilik sahaja) ----------
 class UbahTetapan(M):
+    sumber_claude: Literal["", "langganan", "api", "tiada"] | None = None
     anthropic_key: str | None = Field(None, max_length=300)
     elevenlabs_key: str | None = Field(None, max_length=300)
     elevenlabs_model: str | None = Field(None, max_length=60, pattern=r"^[\w.\-]+$")
@@ -527,6 +528,10 @@ def simpan_tetapan(b: UbahTetapan, r: Pemilik):
         raise HTTPException(422, "URL mesti seperti https://mv.contoh.com")
     if u.get("anthropic_key"):
         otak.uji_kunci(u["anthropic_key"])  # tolak kunci yang salah sebelum disimpan
+    if u.get("sumber_claude") == T.LANGGANAN:
+        otak.uji_langganan()
+    if u.get("sumber_claude") == "api" and not (u.get("anthropic_key") or T.tetapan()["anthropic_key"]):
+        raise HTTPException(422, "Tampal API key Claude dahulu.")
     T.simpan_tetapan(u)
     return lihat_tetapan(r)
 

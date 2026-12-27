@@ -39,16 +39,34 @@ Windows: klik dua kali `studio/mula.bat`. macOS / Linux:
 Kali pertama mengambil masa kerana keperluan dan model audio (beberapa GB) dimuat turun. Pelayar akan terbuka dan terus masuk. Pautan masuk juga dipaparkan
 di terminal; ia mengandungi kunci pemilik, jadi jangan kongsi.
 
-## 3. API key Claude
+## 3. Sambungkan Claude
 
-1. Buka <https://platform.claude.com> dan daftar. Akaun ini berasingan daripada langganan claude.ai.
+Claude memadankan lirik dengan vokal, memilih keyword dan warna, memilih atau menulis babak, dan menulis deskripsi YouTube. Pilih satu cara dalam **Tetapan → Claude**:
+
+**Langganan Claude Pro atau Max (tiada bayaran API)**
+
+1. Pasang [Claude Code](https://claude.com/claude-code) pada komputer yang menjalankan studio. Di Windows, guna pemasang rasmi, bukan npm.
+2. Buka terminal, jalankan `claude auth login` dan log masuk dengan akaun langganan anda.
+3. Mula semula studio. Dalam **Tetapan → Claude**, pilih **Langganan Claude Pro atau Max**, kemudian **Semak dan guna langganan**.
+
+Penggunaan dikira dalam had langganan anda. Jika had dicapai, kerja berhenti dengan mesej jelas dan boleh disambung selepas had diset semula. Studio tidak
+membaca maklumat log masuk anda dan tidak bertukar kepada API key secara senyap. Cara ini untuk kegunaan sendiri; jika studio digunakan oleh orang lain
+atau dijadikan servis, guna API key. Cara ini tidak disokong dalam Docker.
+
+**API key (bayar ikut penggunaan)**
+
+1. Buka <https://platform.claude.com> dan daftar. Bayarannya berasingan daripada langganan Claude.
 2. Menu **Billing**: tambah kredit.
 3. Menu **API keys**: **Create Key**, beri nama, salin kunci `sk-ant-...`. Ia dipaparkan sekali sahaja.
-4. Dalam studio: **Tetapan**, tampal, **Uji dan simpan**.
+4. Dalam studio: **Tetapan → Claude → API key**, tampal, **Uji dan simpan**.
 
-Claude digunakan untuk memadankan lirik dengan vokal, memilih keyword dan warna, memilih atau menulis babak, dan menulis deskripsi YouTube. Tanpa API key,
-MV masih boleh dijana dengan pilihan ringkas daripada MV terdahulu. Model yang digunakan memerlukan tempoh simpanan data 30 hari pada akaun API. Tukar model dengan
-pemboleh ubah persekitaran `STUDIO_CLAUDE_MODEL`.
+Model lalai untuk API key memerlukan tempoh simpanan data 30 hari pada akaun API.
+
+**Tanpa Claude**
+
+MV masih boleh dijana dengan pilihan ringkas daripada MV terdahulu.
+
+Tukar model dengan pemboleh ubah persekitaran `STUDIO_CLAUDE_MODEL`. Tanpanya, cara langganan menggunakan model lalai pelan anda.
 
 ## 4. URL + API key untuk agent AI
 

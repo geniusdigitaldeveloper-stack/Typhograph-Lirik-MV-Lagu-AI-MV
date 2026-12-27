@@ -43,7 +43,8 @@ def baca_json(path, lalai=None):
 
 # ---------- tetapan pemilik ----------
 F_TETAPAN = DATA / "tetapan.json"
-LALAI = {"anthropic_key": "", "elevenlabs_key": "", "elevenlabs_model": "bytedance-seedream-5-lite",
+LANGGANAN = "langganan"  # Claude melalui Claude Code yang sudah log masuk pada komputer ini
+LALAI = {"sumber_claude": "", "anthropic_key": "", "elevenlabs_key": "", "elevenlabs_model": "bytedance-seedream-5-lite",
          "url_awam": "", "agent_guna_elevenlabs": False}
 
 
@@ -55,6 +56,17 @@ def tetapan():
     t["elevenlabs_key"] = t["elevenlabs_key"] or os.environ.get("ELEVENLABS_API_KEY", "")
     t["url_awam"] = (t["url_awam"] or os.environ.get("STUDIO_URL", "")).rstrip("/")
     return t
+
+
+def claude():
+    """Cara memanggil Claude: LANGGANAN, API key, atau "" (tanpa Claude).
+
+    Pilihan langganan tidak pernah bertukar kepada API key secara senyap, supaya tiada caj yang tidak dijangka.
+    """
+    t = tetapan()
+    if t["sumber_claude"] == LANGGANAN:
+        return LANGGANAN
+    return "" if t["sumber_claude"] == "tiada" else t["anthropic_key"]
 
 
 def simpan_tetapan(baru):

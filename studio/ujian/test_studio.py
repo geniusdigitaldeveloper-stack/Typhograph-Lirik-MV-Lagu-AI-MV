@@ -318,6 +318,71 @@ def test_rancang_buang_perkataan_luar_lirik(claude, monkeypatch, g, sumber):
     assert r["sintaks"]["purple"] == ["allah"] and r["sintaks"]["blue"] == ["hikmah"]
 
 
+@pytest.fixture
+def claude_code(monkeypatch, tmp_path):
+    """`claude` olok-olok: rekod argumen, stdin dan persekitaran, pulangkan jawapan yang ditetapkan."""
+    if os.name == "nt":
+        pytest.skip("skrip olok-olok memerlukan shebang")
+    f = tmp_path / "bin/claude"
+    f.parent.mkdir()
+    f.write_text(f"""#!{sys.executable}
+import json, os, sys
+d = {str(tmp_path)!r}
+if sys.argv[1:3] == ["auth", "status"]:
+    print(open(d + "/status.json").read()); sys.exit()
+sf = sys.argv[sys.argv.index("--system-prompt-file") + 1]
+json.dump({{"arg": sys.argv[1:], "masuk": sys.stdin.read(), "env": dict(os.environ), "sistem": open(sf).read(), "cwd": os.listdir()}}, open(d + "/minta.json", "w"))
+print(open(d + "/jawab.json").read())
+""")
+    f.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{f.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-persekitaran-0000")
+    monkeypatch.setenv("CLAUDE_CODE_USE_BEDROCK", "1")
+    tulis = lambda n, x: (tmp_path / n).write_text(json.dumps(x))  # noqa: E731
+    tulis("status.json", {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"})
+    yield tulis, lambda: json.loads((tmp_path / "minta.json").read_text())
+    T.simpan_tetapan({"sumber_claude": "", "anthropic_key": ""})
+
+
+PELAN = {"tetingkap": [{"dari": 18, "hingga": 45, "baris_mula": 1, "baris_akhir": 4}], "bahagian": [], "catatan": []}
+
+
+def test_langganan_tanpa_alat_dan_tanpa_api_key(claude_code):
+    tulis, minta = claude_code
+    tulis("jawab.json", {"type": "result", "subtype": "success", "is_error": False, "structured_output": PELAN})
+    p = otak.pelan_timing(T.LANGGANAN, S.info_baris(LIRIK), [], [], 60)
+    assert p.tetingkap[0].baris_akhir == 4
+    m = minta()
+    assert m["arg"][m["arg"].index("--tools") + 1] == "" and "--restricted" in m["arg"] and "--strict-mcp-config" in m["arg"]
+    assert "ANTHROPIC_API_KEY" not in m["env"] and "CLAUDE_CODE_USE_BEDROCK" not in m["env"]
+    assert "hikmah" in m["masuk"] and "hikmah" not in " ".join(m["arg"]) and "timing" in m["sistem"].lower() and m["cwd"] == []
+
+
+@pytest.mark.parametrize("jawab,mesej", [
+    ({"subtype": "success", "is_error": True, "api_error_status": 429, "result": "You've hit your limit"}, "Had langganan"),
+    ({"subtype": "success", "is_error": True, "api_error_status": 401, "result": "expired"}, "auth login"),
+    ({"subtype": "success", "is_error": False, "structured_output": None}, "format"),
+])
+def test_langganan_gagal_jelas(claude_code, jawab, mesej):
+    claude_code[0]("jawab.json", jawab)
+    with pytest.raises(otak.RalatClaude, match=mesej):
+        otak.pelan_timing(T.LANGGANAN, S.info_baris(LIRIK), [], [], 60)
+
+
+def test_pilih_langganan_disemak_dahulu(c, claude_code):
+    tulis, _ = claude_code
+    pilih = lambda v: c.put("/api/tetapan", headers=PEMILIK, json={"sumber_claude": v})  # noqa: E731
+    for buruk in ({"loggedIn": False, "authMethod": "none"}, {"loggedIn": True, "authMethod": "api_key", "apiKeySource": "x"},
+                  {"loggedIn": True, "authMethod": "third_party", "apiProvider": "bedrock"}):
+        tulis("status.json", buruk)
+        assert pilih("langganan").status_code >= 400 and T.tetapan()["sumber_claude"] == ""
+    tulis("status.json", {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"})
+    assert pilih("langganan").status_code == 200
+    assert T.claude() == T.LANGGANAN  # walaupun ANTHROPIC_API_KEY wujud dalam persekitaran
+    assert c.get("/api/saya", headers=PEMILIK).json()["claude"] is True
+    assert pilih("tiada").status_code == 200 and T.claude() == ""
+
+
 def test_elevenlabs_aliran(monkeypatch, tmp_path):
     from PIL import Image
     src = tmp_path / "s.png"

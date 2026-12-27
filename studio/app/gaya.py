@@ -89,7 +89,7 @@ def rupa(gaya, format_="youtube"):
 
 
 def leksikon():
-    """Gabungan warna syntax dan keyword semua MV terdahulu (dipakai bila tiada API key Claude)."""
+    """Gabungan warna syntax dan keyword semua MV terdahulu (dipakai bila tiada Claude)."""
     warna, kw = {}, set()
     for f in sorted(PROJEK.glob("*/mv.config.json")):
         c = baca_json(f)

@@ -190,7 +190,7 @@ function buat() {
     } finally { b.textContent = "Jana MV"; }
   }
   papar(h("h1", {}, "Pilih gaya MV"), h("p", { class: "redup" }, "Rupa setiap gaya diambil terus daripada MV yang sudah siap. Pilih satu, kemudian masukkan lagu."),
-    !SAYA.claude && h("div", { class: "kotak" }, h("p", {}, "API key Claude belum dimasukkan. MV masih boleh dijana, tetapi keyword, warna dan deskripsi dipilih secara ringkas. ", h("a", { href: "#/tetapan" }, "Masukkan API key"))),
+    !SAYA.claude && h("div", { class: "kotak" }, h("p", {}, "Claude belum disambungkan. MV masih boleh dijana, tetapi keyword, warna dan deskripsi dipilih secara ringkas. ", SAYA.peranan === "pemilik" && h("a", { href: "#/tetapan" }, "Sambungkan Claude"))),
     galeri(null, (id) => { const mula = !gid; const lama = gid; gid = id; pg = pilihanGaya(id); isiPilihan.replaceChildren(pg.el); senarai?.forEach((s) => s.g && s.g.value === lama && (s.g.value = id)); $("#namaGaya", bawah).textContent = cari(id).nama; bawah.hidden = false; if (mula) bawah.scrollIntoView({ behavior: "smooth", block: "start" }); }), bawah);
   bawah.append(h("h2", {}, "Lagu untuk gaya ", h("span", { id: "namaGaya" })), h("div", { class: "kad" }, isiSumber, h("hr", { style: "border:0;border-top:1px solid var(--garis);margin:22px 0" }), isiPilihan, medan("Bahasa nyanyian", bahasa),
     h("label", { class: "semak medan" }, auto, h("span", {}, "Terus render video penuh", h("br"), h("span", { class: "redup kecil" }, "Tanpa tanda ini, studio berhenti pada preview 20 saat dan menunggu kelulusan."))), butang("Jana MV", hantar, "utama")));
@@ -291,9 +291,27 @@ async function tetapan() {
   const baru = h("div");
   const simpan = async (b, s) => { await api("PUT", "/api/tetapan", b); SAYA = await api("GET", "/api/saya"); notis(s); await tetapan(); };
   const perlu = (e) => { if (!e.value.trim()) throw new Error("Tampal API key dahulu."); return e.value; };
+  const guna = t.sumber_claude === "langganan" ? "langganan" : t.sumber_claude !== "tiada" && t.anthropic_key ? "api" : "tiada";
+  const cara = pilih({ langganan: "Langganan Claude Pro atau Max", api: "API key", tiada: "Tanpa Claude" }, guna);
+  const panel = h("div");
+  const lukisPanel = () => panel.replaceChildren(...({
+    langganan: () => [h("p", {}, "Tiada bayaran API. Penggunaan dikira dalam had langganan anda. Pada komputer yang menjalankan studio:"),
+      h("ol", {}, h("li", {}, "Pasang Claude Code daripada ", h("a", { href: "https://claude.com/claude-code", target: "_blank", rel: "noreferrer" }, "claude.com/claude-code"), "."),
+        h("li", {}, "Buka terminal dan jalankan ", h("code", {}, "claude auth login"), ", kemudian log masuk dengan akaun langganan anda.")),
+      h("p", { class: "redup kecil" }, "Untuk lagu anda sendiri sahaja. Jika studio digunakan oleh orang lain, guna API key."),
+      butang(guna === "langganan" ? "Semak log masuk" : "Semak dan guna langganan", () => simpan({ sumber_claude: "langganan" }, "Claude disambungkan melalui langganan anda."), "utama")],
+    api: () => [medan(t.anthropic_key ? `API key (tersimpan: ${t.anthropic_key})` : "API key", ck, "Disimpan dalam komputer ini sahaja. Agent tidak boleh membacanya."),
+      h("p", { class: "redup" }, "Dibayar ikut penggunaan, berasingan daripada langganan. Dapatkan API key di ", h("a", { href: "https://platform.claude.com/settings/keys", target: "_blank", rel: "noreferrer" }, "platform.claude.com"), "."),
+      h("div", { class: "baris" }, butang("Uji dan simpan", () => simpan({ anthropic_key: perlu(ck), sumber_claude: "api" }, "API key Claude sah dan disimpan."), "utama"),
+        ...(t.anthropic_key && guna !== "api" ? [butang("Guna API key tersimpan", () => simpan({ sumber_claude: "api" }, "Studio kini menggunakan API key."))] : []),
+        ...(t.anthropic_key && !t.anthropic_env ? [butang("Buang", () => simpan({ anthropic_key: "" }, "API key dibuang."), "bahaya")] : []))],
+    tiada: () => [h("p", {}, "Keyword dan warna dipilih daripada senarai MV terdahulu, dan deskripsi YouTube ringkas sahaja."),
+      ...(guna === "tiada" ? [] : [butang("Guna tanpa Claude", () => simpan({ sumber_claude: "tiada" }, "Studio kini berjalan tanpa Claude."), "utama")])],
+  })[cara.value]());
+  cara.onchange = lukisPanel; lukisPanel();
   papar(h("h1", {}, "Tetapan"),
-    h("section", { class: "kad" }, h("h2", {}, "API key Claude"), h("p", { class: "redup" }, "Claude memadankan lirik dengan vokal, memilih keyword dan warna, dan menulis deskripsi YouTube. Dapatkan API key di ", h("a", { href: "https://platform.claude.com/settings/keys", target: "_blank", rel: "noreferrer" }, "platform.claude.com"), "."),
-      medan(t.anthropic_key ? `API key (tersimpan: ${t.anthropic_key})` : "API key", ck, "Disimpan dalam komputer ini sahaja. Agent tidak boleh membacanya."), h("div", { class: "baris" }, butang("Uji dan simpan", () => simpan({ anthropic_key: perlu(ck) }, "API key Claude sah dan disimpan."), "utama"), t.anthropic_key && !t.anthropic_env && butang("Buang", () => simpan({ anthropic_key: "" }, "API key dibuang."), "bahaya"))),
+    h("section", { class: "kad" }, h("h2", {}, "Claude"), h("p", { class: "redup" }, "Claude memadankan lirik dengan vokal, memilih keyword dan warna, dan menulis deskripsi YouTube."),
+      medan("Cara menggunakan Claude", cara), h("div", {}, panel)),
     h("section", { class: "kad" }, h("h2", {}, "Akses untuk agent AI"), h("p", { class: "redup" }, "Beri agent satu URL dan satu API key. Agent boleh membuat, mengedit, meluluskan dan memuat turun MV. Agent tidak boleh memadam MV atau melihat tetapan ini."),
       medan("URL awam", ua, "Isi jika studio dibuka melalui domain sendiri. Dengan --tunnel, ruang ini diisi secara automatik."), butang("Simpan URL", () => simpan({ url_awam: ua.value }, "URL disimpan.")),
       h("div", { class: "medan", style: "margin-top:26px" }, h("label", { for: "namaAgent" }, "Nama agent"), h("div", { class: "baris" }, h("div", { style: "flex:1 1 220px" }, ((nama.id = "namaAgent"), nama)), butang("Buat API key agent", async () => {
