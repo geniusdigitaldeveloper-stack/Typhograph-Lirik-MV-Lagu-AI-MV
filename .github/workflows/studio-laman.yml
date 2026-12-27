@@ -1,0 +1,29 @@
+# Terbitkan aplikasi studio ke GitHub Pages (Settings > Pages > Source: GitHub Actions).
+name: Studio laman
+on:
+  push:
+    branches: [main]
+    paths: ["studio/web/**", "studio/app/**", "studio/awan.py", ".github/workflows/studio-laman.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: studio-laman, cancel-in-progress: true }
+jobs:
+  laman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: "${{ steps.terbit.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q "fastapi>=0.120,<1" python-multipart
+          python studio/awan.py laman _laman
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _laman }
+      - id: terbit
+        uses: actions/deploy-pages@v5

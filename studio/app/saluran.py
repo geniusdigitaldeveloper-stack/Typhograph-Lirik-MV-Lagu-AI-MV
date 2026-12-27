@@ -66,7 +66,7 @@ class Pelari:
         if self.henti:
             raise Dibatalkan()
         env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1", "PYTHONUTF8": "1"}
-        for k in ("ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY"):  # subproses tidak perlukan kunci
+        for k in ("ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):  # subproses tidak perlukan kunci
             env.pop(k, None)
         cmd = [str(c) for c in cmd]
         ekor = []
@@ -677,7 +677,8 @@ def tetingkap_tiktok(j, T):
 def _render(lari, P, out, *arg):
     tmp = P / "renders" / f"_{out}"
     tmp.unlink(missing_ok=True)
-    lari(hf("render", *arg, "-o", tmp))
+    pekerja = os.environ.get("STUDIO_WORKERS")
+    lari(hf("render", *arg, *(["--workers", pekerja] if pekerja else []), "-o", tmp))
     if not tmp.exists():
         raise RalatLangkah("Render tamat tetapi fail video tiada. Lihat log.")
     return tmp

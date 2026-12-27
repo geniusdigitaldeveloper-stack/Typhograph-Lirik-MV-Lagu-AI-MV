@@ -1,0 +1,24 @@
+# Uji studio pada setiap perubahan: ujian pantas, kemudian jana MV sebenar daripada lagu sintetik.
+name: Studio uji
+on:
+  pull_request:
+    paths: ["studio/**", "projects/*/mv.config.json", ".claude/skills/typograph-lirik-mv/**", ".github/**"]
+permissions:
+  contents: read
+concurrency: { group: "studio-uji-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/sedia-studio
+        with: { ai: "true" }
+      - run: |
+          .venv-studio/bin/pip install -q pytest
+          .venv-studio/bin/python -X utf8 -m pytest studio/ujian -q
+      - run: |
+          sudo apt-get install -y -q espeak-ng
+          .venv-studio/bin/python -X utf8 studio/ujian/asap.py tipografi akuarel
+      - run: df -h / | tail -1; du -sh ~/.cache/* .venv-studio
