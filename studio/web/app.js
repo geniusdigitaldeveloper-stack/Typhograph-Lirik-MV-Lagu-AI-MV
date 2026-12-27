@@ -74,7 +74,8 @@ function masukSkrin() {
 function masukAwan() {
   const k = h("input", { type: "password", autocomplete: "current-password", required: true, placeholder: "github_pat_..." });
   papar(h("h1", {}, "Masuk ke studio"),
-    h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); awan.masuk(k.value); try { await mula(); } catch (x) { awan.keluar(); notis(x.message, true); } } },
+    h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); awan.masuk(k.value); try { await mula(); } catch (x) { if (x.masuk) awan.keluar(); notis(x.message, true); } } }, // buang token hanya jika GitHub menolaknya
+      h("input", { type: "text", name: "username", autocomplete: "username", value: awan.repo, hidden: true }), // supaya pengurus kata laluan boleh menyimpan token
       medan("Token GitHub", k, "Disimpan dalam peranti ini sahaja. Jangan kongsi: sesiapa yang memilikinya boleh mengubah repo studio."),
       h("button", { class: "btn utama" }, "Masuk")),
     h("section", { class: "kad" }, h("h2", {}, "Belum ada token?"), h("ol", {},
@@ -82,7 +83,7 @@ function masukAwan() {
       h("li", {}, "Di bahagian Repository access, pilih Only select repositories, kemudian ", h("b", {}, awan.repo), "."),
       h("li", {}, "Di bahagian Permissions, pastikan Contents ialah Read and write."),
       h("li", {}, "Tekan Generate token, salin, dan tampal di atas.")),
-      h("p", { class: "redup kecil" }, "Sekali sahaja. Untuk peranti lain, guna link masuk dalam Tetapan.")));
+      h("p", { class: "redup kecil" }, "Sekali sahaja bagi setiap peranti; token kekal selepas aplikasi dikemas kini. Untuk peranti lain, guna link masuk dalam Tetapan.")));
 }
 
 // ---------- pilih gaya ----------
