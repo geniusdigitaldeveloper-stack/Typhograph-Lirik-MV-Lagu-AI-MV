@@ -1,0 +1,22 @@
+# Butang "Semak pautan" dalam aplikasi: senaraikan lagu dalam folder Google Drive.
+# Pautan tidak dihantar di sini (log repo public boleh dibaca sesiapa); awan.py membacanya daripada release draf.
+name: Studio semak Drive
+on:
+  repository_dispatch:
+    types: [studio-drive]
+permissions:
+  contents: write
+jobs:
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - run: |
+          python3 -m venv ../v
+          ../v/bin/pip install -q "gdown>=6,<8"
+          ../v/bin/python studio/awan.py drive "$REL"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REL: ${{ github.event.client_payload.rel }}

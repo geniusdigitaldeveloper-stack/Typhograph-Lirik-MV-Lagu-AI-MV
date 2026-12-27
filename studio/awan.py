@@ -3,6 +3,7 @@
   python studio/awan.py perlu <id>    adakah kerja ini perlukan model AI? (tulis ai=true/false ke GITHUB_OUTPUT)
   python studio/awan.py jalan <id>    laksana permintaan dari laman, jana MV, simpan hasil
   python studio/awan.py gagal <id>    tandakan gagal jika larian terhenti di luar kawalan
+  python studio/awan.py drive <rid>   senaraikan lagu dalam pautan Google Drive (rid = release draf)
   python studio/awan.py semak         rekod sama ada secret Claude / ElevenLabs sudah dimasukkan
   python studio/awan.py laman <dst>   bina laman statik untuk GitHub Pages
 
@@ -11,6 +12,7 @@ Di mana data disimpan:
   release mv-<id>                  status kerja (JSON dalam badan release), keadaan kerja (keadaan.tar.gz), video akhir
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -200,6 +202,34 @@ def _tukar_id(gudang, KERJA, lama, baru):
         gudang.simpan(j)
 
 
+def _dari_drive(gh, jid, d, tmp):
+    """Ambil lagu + lirik daripada Drive dan simpan dalam branch data. Selepas itu kerja ini sama seperti muat naik biasa."""
+    from app import drive
+    d = {**d}
+    x = d.pop("drive")
+    if any(f["name"].startswith("lagu-asal.") for f in gh.senarai(f"lagu/{jid}")):  # sudah diambil oleh larian terdahulu
+        d["lirik"] = d.get("lirik") or (gh.fail(f"lagu/{jid}/lirik.txt") or b"").decode()
+        return d
+    samb = Path(x["lagu"]["laluan"]).suffix.lower()
+    if samb not in drive.AUDIO or not all(re.fullmatch(r"[\w-]{10,}", f["id"]) for f in (x["lagu"], x.get("lirik")) if f):
+        raise drive.RalatDrive("Fail Drive tidak dikenali.")
+    if not d.get("lirik"):
+        if not x.get("lirik"):
+            raise drive.RalatDrive("Lirik tidak dijumpai dalam Drive.")
+        d["lirik"] = drive.muat_lirik(x["lirik"])
+    f = tmp / f"drive{samb}"
+    drive.muat_lagu(x["lagu"], f)
+    if f.stat().st_size > 35e6 and samb != ".flac":  # WAV besar: FLAC tanpa kehilangan kualiti
+        _ffmpeg("-i", f, "-vn", tmp / "drive.flac")
+        f, samb = tmp / "drive.flac", ".flac"
+    if f.stat().st_size > 70e6:
+        raise drive.RalatDrive("Fail lagu terlalu besar untuk disimpan dalam GitHub. Guna MP3.")
+    gh.komit({f"lagu/{jid}/lagu-asal{samb}": f.read_bytes(), f"lagu/{jid}/lirik.txt": d["lirik"].encode()}, f"Lagu baharu: {d['tajuk']}")
+    for y in tmp.glob("drive.*"):
+        y.unlink()
+    return d
+
+
 def laksana(c, gudang, KERJA, gh, jid, ops):
     """Hantar permintaan laman kepada API studio yang sama (semakan input yang sama). Pulangkan mesej ralat atau None."""
     for o in ops:
@@ -209,6 +239,12 @@ def laksana(c, gudang, KERJA, gh, jid, ops):
                 continue
             tmp = KERJA / "muat"
             tmp.mkdir(exist_ok=True)
+            if d.get("drive"):
+                from app.drive import RalatDrive
+                try:
+                    d = _dari_drive(gh, jid, d, tmp)
+                except RalatDrive as e:
+                    return str(e)
             f = ambil_lagu(gh, jid, tmp)
             with open(f, "rb") as h:
                 borang = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) for k, v in d.items()}
@@ -343,6 +379,25 @@ def gagal(jid):
         gh.terbit(rel, pap)
 
 
+def drive(rid):
+    """Jawab permintaan "Semak pautan". Pautan folder berada dalam release draf, yang hanya boleh dilihat oleh pemilik repo:
+    jangan cetak pautan, id fail atau ralat mentah, kerana log Actions repo public boleh dibaca sesiapa."""
+    from app import drive as D
+    gh = GitHub()
+    rel = gh.minta("GET", f"/releases/{int(rid)}")
+    if not rel.get("draft") or not rel["tag_name"].startswith("drive-"):
+        sys.exit("bukan permintaan Drive")
+    b = json.loads(rel["body"])
+    try:
+        hasil = {"lagu": D.semak(b["url"], b.get("url_lirik"))[:100]}
+    except D.RalatDrive as e:
+        hasil = {"ralat": str(e)}
+    except Exception as e:  # noqa: BLE001
+        hasil = {"ralat": f"Google Drive tidak dapat dibaca ({type(e).__name__}). Cuba semula."}
+    gh.minta("PATCH", f"/releases/{rel['id']}", {"body": json.dumps(hasil, ensure_ascii=False)})
+    print("Selesai:", "ralat" if "ralat" in hasil else f"{len(hasil['lagu'])} lagu")
+
+
 def semak():
     ada = lambda *n: any(os.environ.get(x) for x in n)  # noqa: E731
     s = {"claude": ada("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"), "elevenlabs": ada("ELEVENLABS_API_KEY")}
@@ -368,11 +423,21 @@ def laman(dst):
     tanda = '<meta name="viewport"'
     if tanda not in s:
         sys.exit("index.html berubah: tag viewport tidak dijumpai")
-    f.write_text(s.replace(tanda, f'<meta name="studio-awan" content="{os.environ["GITHUB_REPOSITORY"]}">\n{tanda}', 1), encoding="utf-8")
+    # Versi = cap isi laman. app.js membandingkannya dengan versi.json dan memuat semula aplikasi yang sudah dipasang.
+    cap = lambda *fail: hashlib.sha256(b"".join(x.read_bytes() for x in fail)).hexdigest()[:12]  # noqa: E731
+    versi = cap(*sorted(x for x in dst.rglob("*") if x.is_file() and x.name != "versi.json"))
+    s = s.replace(tanda, f'<meta name="studio-awan" content="{os.environ["GITHUB_REPOSITORY"]}">\n<meta name="studio-versi" content="{versi}">\n{tanda}', 1)
+    s = re.sub(r'(src|href)="((?:app\.js|gaya\.css))"', rf'\1="\2?v={versi}"', s)
+    # Alamat ikon berubah hanya bila gambarnya berubah: begitulah Android dan PC mengesan logo baharu
+    ikon = lambda t: re.sub(r'"(ikon[\w-]*\.(?:svg|png))"', lambda m: f'"{m[1]}?v={cap(dst / m[1])}"', t)  # noqa: E731
+    f.write_text(ikon(s), encoding="utf-8")
+    m = dst / "manifest.webmanifest"
+    m.write_text(ikon(m.read_text(encoding="utf-8")), encoding="utf-8")
+    T.tulis_json(dst / "versi.json", {"versi": versi})
 
 
 if __name__ == "__main__":
     arah, *arg = sys.argv[1:] or ["?"]
     if arah in ("perlu", "jalan", "gagal") and not (arg and ID.fullmatch(arg[0])):
         sys.exit("id kerja tidak sah")
-    {"perlu": perlu, "jalan": jalan, "gagal": gagal, "semak": semak, "laman": laman}.get(arah, lambda *_: sys.exit(__doc__))(*arg)
+    {"perlu": perlu, "jalan": jalan, "gagal": gagal, "drive": drive, "semak": semak, "laman": laman}.get(arah, lambda *_: sys.exit(__doc__))(*arg)

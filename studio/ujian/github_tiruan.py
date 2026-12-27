@@ -125,7 +125,8 @@ class Pengendali(BaseHTTPRequestHandler):
         if p == "/releases" and m == "POST":
             r = {"id": next(S.nombor), **d}
             S.keluaran[r["id"]] = r
-            S.ref[f"tags/{d['tag_name']}"] = ""
+            if not d.get("draft"):  # draf tidak mencipta tag
+                S.ref[f"tags/{d['tag_name']}"] = ""
             return 201, S.lihat(r)
         if p == "/releases":
             return 200, [S.lihat(r) for r in S.keluaran.values()]
