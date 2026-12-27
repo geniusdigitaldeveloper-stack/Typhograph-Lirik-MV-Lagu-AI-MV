@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import logging
+import mimetypes
 import re
 import shutil
 import time
@@ -584,6 +585,9 @@ def sihat():
     return {"ok": True}
 
 
+# Registry Windows kadang-kadang memberi .js sebagai text/plain, dan pelayar menolaknya kerana nosniff
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 app.mount("/", StaticFiles(directory=WEB, html=True))
 
 

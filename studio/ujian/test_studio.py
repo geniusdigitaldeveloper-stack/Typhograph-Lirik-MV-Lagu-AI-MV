@@ -33,6 +33,16 @@ def cipta(c, kepala=AGENT, **u):
     return c.post("/api/kerja", headers=kepala, data=d, files={"lagu": ("a.mp3", b"ID3xxxx")})
 
 
+# ---------- laman ----------
+def test_laman_boleh_dipasang_sebagai_aplikasi(c):
+    assert 'rel="manifest"' in c.get("/").text
+    r = c.get("/manifest.webmanifest")
+    assert r.headers["content-type"].startswith("application/manifest+json")
+    for i in r.json()["icons"]:
+        assert c.get("/" + i["src"]).headers["content-type"] == "image/png"
+    assert "javascript" in c.get("/app.js").headers["content-type"]
+
+
 # ---------- akses ----------
 def test_semua_api_perlu_kunci(c):
     for r in pelayan.app.routes:

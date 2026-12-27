@@ -1,2 +1,3 @@
 studio/mula.bat text eol=crlf
 studio/mula.sh text eol=lf
+studio/pasang-server.sh text eol=lf
