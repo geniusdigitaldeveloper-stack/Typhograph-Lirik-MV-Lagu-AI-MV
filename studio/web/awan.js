@@ -3,11 +3,13 @@
 //   release mv-<id>     badan release = status kerja (JSON); aset = video akhir
 //   repository_dispatch menghidupkan GitHub Actions, yang menjalankan enjin studio (studio/awan.py)
 // Token pengguna disimpan dalam pelayar ini sahaja dan dihantar ke api.github.com sahaja.
-const API = "https://api.github.com", CABANG = "studio-data", SIMPAN = "studio-mv-token";
+const API = "https://api.github.com", CABANG = "studio-data";
+const SIMPAN = "studio-mv-token"; // JANGAN tukar nama ini: pengguna akan terpaksa memasukkan token semula selepas kemas kini
 const AUDIO = ["mp3", "wav", "m4a", "aac", "flac", "ogg"], MAKS = 35e6;
 const AKTIF = ["jalan", "beratur"];
 
 export default function buatAwan(repo) {
+  const kekal = () => navigator.storage?.persist?.().catch(() => {}); // minta pelayar jangan buang simpanan bila ruang sempit
   let token = localStorage.getItem(SIMPAN) || "", INFO;
   const blob = new Map(); // laluan@versi → URL blob preview
 
@@ -204,7 +206,7 @@ export default function buatAwan(repo) {
 
   return {
     api, repo,
-    masuk(t) { token = t.trim(); localStorage.setItem(SIMPAN, token); },
+    masuk(t) { token = t.trim(); localStorage.setItem(SIMPAN, token); kekal(); },
     keluar() { token = ""; localStorage.removeItem(SIMPAN); },
     semak: () => sediaCabang().then(() => gh("POST", "/dispatches", { event_type: "studio-semak" })),
     pautanMasuk: () => `${location.origin}${location.pathname}#kunci=${token}`,
