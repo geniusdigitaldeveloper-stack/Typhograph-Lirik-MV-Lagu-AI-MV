@@ -15,7 +15,15 @@ function h(tag, atr = {}, ...anak) {
   return e;
 }
 
-const papar = (...x) => isi.replaceChildren(...x.flat().filter((e) => e != null && e !== false));
+const senyap = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+const tunggu = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let masukBaru = false, tRangka; // masukBaru: paparan seterusnya ialah halaman baharu, jadi animasikan; kemas kini status tidak dianimasikan
+function papar(...x) {
+  clearTimeout(tRangka);
+  isi.replaceChildren(...x.flat().filter((e) => e != null && e !== false));
+  isi.classList.remove("keluar", "masuk");
+  if (masukBaru) { masukBaru = false; void isi.offsetWidth; isi.classList.add("masuk"); }
+}
 
 let tNotis;
 function notis(s, salah) {
@@ -37,7 +45,7 @@ async function api(m, url, badan) {
   else if (badan) { o.body = JSON.stringify(badan); o.headers["Content-Type"] = "application/json"; }
   let r;
   try { r = await fetch(url, o); } catch { throw new Error("Studio tidak dapat dihubungi. Pastikan ia masih berjalan."); }
-  if (r.status === 401 && url !== "/masuk") { masukSkrin(); throw new Error("Sila masuk semula."); }
+  if (r.status === 401 && url !== "/masuk") { masukSkrin(); throw Object.assign(new Error("Sila masuk semula."), { masuk: true }); }
   const d = (r.headers.get("content-type") || "").includes("json") ? await r.json() : await r.text();
   if (!r.ok) throw new Error(typeof d?.detail === "string" ? d.detail : d?.detail?.map?.((x) => `${x.loc.slice(1).join(".")}: ${x.msg}`).join("; ") || `Ralat ${r.status}`);
   return d;
@@ -58,14 +66,16 @@ const masa = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart
 const salinTeks = async (s) => { await navigator.clipboard.writeText(s); notis("Disalin."); };
 
 const STATUS = { sedia: "Belum dimulakan", beratur: "Menunggu giliran", jalan: "Sedang dibuat", tunggu_semakan: "Preview menunggu kelulusan", siap: "Siap", gagal: "Gagal", batal: "Dibatalkan" };
+const LOGO = $("#sisi .jenama img").getAttribute("src");
 let INFO, SAYA, pemasa;
 
 // ---------- masuk ----------
 function masukSkrin() {
-  $("#nav").hidden = true;
+  document.body.classList.add("tetamu");
   if (awan) return masukAwan();
   const k = h("input", { type: "password", autocomplete: "current-password", required: true });
-  papar(h("h1", {}, "Masuk ke studio"),
+  masukBaru = true;
+  papar(h("img", { src: LOGO, alt: "Studio MV Lirik", width: 168, height: 168, style: "display:block;margin-bottom:22px;border-radius:28px" }), h("h1", {}, "Masuk ke studio"),
     h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); try { await api("POST", "/masuk", { kunci: k.value }); await mula(); } catch (x) { notis(x.message, true); } } },
       medan("Kunci pemilik", k, "Kunci ini dipaparkan di tetingkap terminal semasa studio dimulakan, dan disimpan dalam studio/data/kunci-pemilik.txt."),
       h("button", { class: "btn utama" }, "Masuk")));
@@ -73,7 +83,8 @@ function masukSkrin() {
 
 function masukAwan() {
   const k = h("input", { type: "password", autocomplete: "current-password", required: true, placeholder: "github_pat_..." });
-  papar(h("h1", {}, "Masuk ke studio"),
+  masukBaru = true;
+  papar(h("img", { src: LOGO, alt: "Studio MV Lirik", width: 168, height: 168, style: "display:block;margin-bottom:22px;border-radius:28px" }), h("h1", {}, "Masuk ke studio"),
     h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); awan.masuk(k.value); try { await mula(); } catch (x) { if (x.masuk) awan.keluar(); notis(x.message, true); } } }, // buang token hanya jika GitHub menolaknya
       h("input", { type: "text", name: "username", autocomplete: "username", value: awan.repo, hidden: true }), // supaya pengurus kata laluan boleh menyimpan token
       medan("Token GitHub", k, "Disimpan dalam peranti ini sahaja. Jangan kongsi: sesiapa yang memilikinya boleh mengubah repo studio."),
@@ -88,13 +99,13 @@ function masukAwan() {
 
 // ---------- pilih gaya ----------
 function galeri(aktif, onpilih) {
-  const g = h("div", { class: "grid", role: "radiogroup", "aria-label": "Gaya MV" }, INFO.gaya.map((x) => {
-    const im = x.gambar.map((s, i) => h("img", { src: s, alt: i ? "" : `Contoh gaya ${x.nama} daripada MV ${x.mv}`, class: i ? "" : "on" }));
+  const g = h("div", { class: "grid", role: "radiogroup", "aria-label": "Gaya MV" }, INFO.gaya.map((x, i) => {
+    const im = x.gambar.map((s, k) => h("img", { src: s, alt: k ? "" : `Contoh gaya ${x.nama} daripada MV ${x.mv}`, class: k ? "" : "on" }));
     let t, n = 0;
-    const main = () => { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; clearInterval(t); t = setInterval(() => { im[n].className = ""; n = (n + 1) % im.length; im[n].className = "on"; }, 1100); };
+    const main = () => { if (senyap()) return; clearInterval(t); t = setInterval(() => { im[n].className = ""; n = (n + 1) % im.length; im[n].className = "on"; }, 1100); };
     const henti = () => { clearInterval(t); im[n].className = ""; im[(n = 0)].className = "on"; };
-    return h("button", { type: "button", class: "gaya", role: "radio", "aria-checked": String(aktif === x.id), "data-id": x.id, onmouseenter: main, onmouseleave: henti, onfocus: main, onblur: henti,
-      onclick: () => { g.querySelectorAll(".gaya").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === x.id))); onpilih(x.id); } },
+    return h("button", { type: "button", class: "gaya", role: "radio", "aria-checked": String(aktif === x.id), "data-id": x.id, style: `--i:${i}`, onmouseenter: main, onmouseleave: henti, onfocus: main, onblur: henti,
+      onclick: () => { g.querySelectorAll(".gaya").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === x.id))); onpilih(x.id, g.querySelector(`[data-id="${x.id}"]`)); } },
       h("span", { class: "gambar" }, im), h("span", { class: "ket" }, h("b", {}, x.nama), h("span", { class: "redup kecil" }, `${x.ringkas} Seperti MV ${x.mv}.`)));
   }));
   return g;
@@ -155,26 +166,67 @@ async function hantarImej(id, senarai) {
   for (const [r, f] of senarai) { const d = new FormData(); d.append("peranan", r); d.append("fail", f); await api("POST", `/api/kerja/${id}/imej`, d); }
 }
 
-// ---------- buat MV ----------
+// ---------- buat MV: langkah 1, pilih gaya ----------
 function buat() {
-  let gid = null, mod = "borang", pg = null, senarai = null;
-  const bawah = h("section", { hidden: true });
+  papar(h("h1", {}, "Pilih gaya MV"), h("p", { class: "redup" }, "Rupa setiap gaya diambil terus daripada MV yang sudah siap. Tekan satu untuk mula."),
+    !SAYA.claude && h("div", { class: "kotak" }, h("p", {}, "Claude belum disambungkan. MV masih boleh dijana, tetapi keyword, warna dan deskripsi dipilih secara ringkas. ", SAYA.peranan === "pemilik" && h("a", { href: "#/tetapan" }, "Sambungkan Claude"))),
+    galeri(draf?.gid, lompat));
+}
+
+// Gaya yang ditekan membesar ke tengah skrin, kemudian terbang ke tempatnya dalam halaman lagu
+async function lompat(id, kad) {
+  const ke = `#/gaya/${id}`;
+  if ($(".pop")) return;
+  if (senyap() || !kad.animate) { location.hash = ke; return; }
+  const g = cari(id), asal = $(".gambar", kad), r = asal.getBoundingClientRect();
+  const W = Math.min(720, innerWidth * 0.88, (innerHeight - 190) * 16 / 9), H = W * 9 / 16, X = (innerWidth - W) / 2, Y = (innerHeight - H) / 2 - 44;
+  const di = (k) => `translate3d(${k.left}px,${k.top}px,0) scale(${k.width / W})`, tengah = di({ left: X, top: Y, width: W });
+  const latar = h("div", { class: "pop-latar" }), gmb = h("div", { class: "pop-kad", style: `width:${W}px;height:${H}px` }, h("img", { src: g.gambar[0], alt: "" }));
+  const teks = h("div", { class: "pop-teks", style: `top:${Y + H + 26}px` }, h("b", {}, g.nama), h("span", { class: "redup" }, "Membuka halaman lagu"));
+  let langkau;
+  const tekan = new Promise((ok) => (langkau = ok));
+  const pop = h("div", { class: "pop", role: "status", onclick: () => langkau() }, latar, gmb, teks);
+  const gerak = (e, k, o) => e.animate(k, { fill: "forwards", easing: "cubic-bezier(.22,1,.36,1)", ...o });
+  document.body.append(pop);
+  asal.style.visibility = "hidden";
+  try {
+    gerak(latar, { opacity: [0, 1] }, { duration: 320, easing: "ease-out" });
+    gerak(teks, { opacity: [0, 1], transform: ["translate3d(0,18px,0)", "none"] }, { duration: 480, delay: 170 });
+    await gerak(gmb, [{ transform: di(r) }, { transform: `${tengah} translate3d(${-W * 0.015}px,${-H * 0.015}px,0) scale(1.03)`, offset: 0.62 }, { transform: tengah }], { duration: 620 }).finished;
+    await Promise.race([tunggu(480), tekan]);
+    location.hash = ke;
+    let hero;
+    for (let i = 0; i < 60 && !(hero = $(".hero .gambar")); i++) await tunggu(16);
+    if (!hero) return;
+    hero.style.visibility = "hidden";
+    gerak(latar, { opacity: [1, 0] }, { duration: 420, easing: "ease-in-out" });
+    gerak(teks, { opacity: [1, 0] }, { duration: 160, easing: "ease-out" });
+    try { await gerak(gmb, { transform: [tengah, di(hero.getBoundingClientRect())] }, { duration: 640 }).finished; } finally { hero.style.visibility = ""; }
+  } finally { asal.style.visibility = ""; pop.remove(); }
+}
+
+// ---------- buat MV: langkah 2, lagu dan lirik ----------
+let draf = null; // borang kekal bila pengguna menukar gaya, dan dibuang selepas dihantar
+const drafTerisi = () => !!draf && [draf.tajuk, draf.lirik, draf.url, draf.lagu].some((e) => e.value);
+
+function borangLagu() {
+  const d = { gid: null, pg: null };
+  let mod = "borang", senarai = null, semakPautan;
   const isiSumber = h("div"), isiPilihan = h("div");
   const auto = h("input", { type: "checkbox" });
-  const tajuk = h("input", { type: "text", maxlength: 120, autocomplete: "off" });
-  const lagu = h("input", { type: "file", accept: ".mp3,.wav,.m4a,.aac,.flac,.ogg,audio/*" });
-  const lirik = h("textarea", { maxlength: 20000, placeholder: "[Verse 1]\nBaris pertama\nBaris kedua\n\n[Chorus]\n..." });
+  const tajuk = d.tajuk = h("input", { type: "text", maxlength: 120, autocomplete: "off" });
+  const lagu = d.lagu = h("input", { type: "file", accept: ".mp3,.wav,.m4a,.aac,.flac,.ogg,audio/*" });
+  const lirik = d.lirik = h("textarea", { maxlength: 20000, placeholder: "[Verse 1]\nBaris pertama\nBaris kedua\n\n[Chorus]\n..." });
   const bahasa = pilih({ ms: "Bahasa Melayu", id: "Bahasa Indonesia", en: "Bahasa Inggeris", ar: "Bahasa Arab (ejaan rumi)" }, "ms");
-  const url = h("input", { type: "url", placeholder: "https://drive.google.com/drive/folders/..." });
+  const url = d.url = h("input", { type: "url", placeholder: "https://drive.google.com/drive/folders/..." });
   const urlL = h("input", { type: "url", placeholder: "Pautan Google Doc atau .txt" });
   const hasilDrive = h("div");
-  let semakPautan;
   lagu.onchange = () => { if (!tajuk.value && lagu.files[0]) tajuk.value = lagu.files[0].name.replace(/\.[^.]+$/, "").replace(/_/g, " "); };
 
-  const borang = h("div", {}, h("div", { class: "dua" }, medan("Tajuk lagu", tajuk), medan("Fail lagu (MP3, WAV, M4A)", lagu)),
+  const borang = h("div", { class: "muncul" }, h("div", { class: "dua" }, medan("Tajuk lagu", tajuk), medan("Fail lagu (MP3, WAV, M4A)", lagu)),
     medan("Lirik", lirik, "Satu baris satu ayat, ikut susunan nyanyian. Tulis chorus setiap kali ia dinyanyikan. Letak label [Verse], [Chorus], [Bridge] supaya lampu dan babak kena pada masanya."));
-  const dariDrive = h("div", {}, h("div", { class: "dua" }, medan("Pautan Google Drive", url, "Folder yang ada lagu dan lirik (.txt, Word atau Google Doc), atau satu fail lagu. Perkongsian: Sesiapa yang mempunyai pautan."), medan("Pautan lirik (jika berasingan)", urlL)),
-    semakPautan = butang("Semak pautan", async () => { senarai = null; hasilDrive.replaceChildren(h("p", { class: "redup" }, awan ? "Membaca Google Drive... kira-kira setengah minit." : "Membaca Google Drive...")); try { senarai = (await api("POST", "/api/drive/semak", { url: url.value, ...(urlL.value ? { url_lirik: urlL.value } : {}) })).lagu; } catch (e) { hasilDrive.replaceChildren(); throw e; } lukisDrive(); }), hasilDrive);
+  const dariDrive = h("div", { class: "muncul" }, h("div", { class: "dua" }, medan("Pautan Google Drive", url, "Folder yang ada lagu dan lirik (.txt, Word atau Google Doc), atau satu fail lagu. Perkongsian: Sesiapa yang mempunyai pautan."), medan("Pautan lirik (jika berasingan)", urlL)),
+    semakPautan = butang("Semak pautan", async () => { senarai = null; hasilDrive.replaceChildren(h("p", { class: "redup", style: "margin-top:16px" }, awan ? "Membaca Google Drive... kira-kira setengah minit." : "Membaca Google Drive...")); try { senarai = (await api("POST", "/api/drive/semak", { url: url.value, ...(urlL.value ? { url_lirik: urlL.value } : {}) })).lagu; } catch (e) { hasilDrive.replaceChildren(); throw e; } lukisDrive(); }), hasilDrive);
 
   url.addEventListener("paste", () => setTimeout(() => /\/folders\//.test(url.value) && !semakPautan.disabled && semakPautan.click())); // tampal link folder = terus semak
 
@@ -182,27 +234,29 @@ function buat() {
     hasilDrive.replaceChildren(...senarai.map((s) => {
       s.on = h("input", { type: "checkbox", checked: true });
       s.t = h("input", { type: "text", value: s.tajuk, maxlength: 120 });
-      s.g = pilih(Object.fromEntries(INFO.gaya.map((g) => [g.id, g.nama])), gid);
+      s.g = pilih(Object.fromEntries(INFO.gaya.map((g) => [g.id, g.nama])), d.gid);
       s.l = h("textarea", { style: "min-height:130px", placeholder: s.fail_lirik ? "" : "Tampal lirik di sini" });
-      return h("div", { class: "lagu-drive" }, h("label", { class: "semak medan" }, s.on, h("span", {}, h("b", {}, s.fail_lagu), h("br"), h("span", { class: "redup kecil" }, s.fail_lirik ? `Lirik: ${s.fail_lirik}` : "Lirik tidak dijumpai dalam folder ini"))),
+      return h("div", { class: "lagu-drive muncul" }, h("label", { class: "semak medan" }, s.on, h("span", {}, h("b", {}, s.fail_lagu), h("br"), h("span", { class: "redup kecil" }, s.fail_lirik ? `Lirik: ${s.fail_lirik}` : "Lirik tidak dijumpai dalam folder ini"))),
         h("div", { class: "dua" }, medan("Tajuk", s.t), medan("Gaya untuk lagu ini", s.g)), !s.fail_lirik && medan("Lirik", s.l));
     }));
   }
-  const tab = (id, n) => h("button", { type: "button", "aria-pressed": String(mod === id), onclick: () => { mod = id; lukis(); } }, n);
+  const tab = h("div", { class: "tab" }, [["borang", "Manual: muat naik MP3"], ["drive", "Auto: link Google Drive"]].map(([id, n]) => h("button", { type: "button", "data-mod": id, onclick: () => { mod = id; lukis(); } }, n)));
   function lukis() {
-    isiSumber.replaceChildren(h("div", { class: "tab" }, tab("borang", "Manual: muat naik MP3"), tab("drive", "Auto: link Google Drive")), mod === "borang" ? borang : dariDrive);
+    tab.classList.toggle("kanan", mod === "drive");
+    tab.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mod === mod)));
+    isiSumber.replaceChildren(mod === "borang" ? borang : dariDrive);
   }
   async function hantar(b) {
-    const o = pg.baca(), im = pg.imej();
+    const o = d.pg.baca(), im = d.pg.imej(), gid = d.gid;
     let kerja;
     b.textContent = "Menghantar...";
     try {
       if (mod === "borang") {
         if (!lagu.files[0]) throw new Error("Pilih fail lagu dahulu.");
-        const d = new FormData();
-        for (const [k, v] of Object.entries({ tajuk: tajuk.value, lirik: lirik.value, gaya: gid, format: o.format, kualiti: o.kualiti, auto: auto.checked, bahasa: bahasa.value, pilihan: JSON.stringify(o.pilihan), mula: false })) d.append(k, v);
-        d.append("lagu", lagu.files[0]);
-        kerja = [await api("POST", "/api/kerja", d)];
+        const f = new FormData();
+        for (const [k, v] of Object.entries({ tajuk: tajuk.value, lirik: lirik.value, gaya: gid, format: o.format, kualiti: o.kualiti, auto: auto.checked, bahasa: bahasa.value, pilihan: JSON.stringify(o.pilihan), mula: false })) f.append(k, v);
+        f.append("lagu", lagu.files[0]);
+        kerja = [await api("POST", "/api/kerja", f)];
       } else {
         const p = (senarai || []).filter((s) => s.on.checked);
         if (!p.length) throw new Error("Semak pautan Drive dan pilih sekurang-kurangnya satu lagu.");
@@ -210,15 +264,32 @@ function buat() {
           lagu: p.map((s) => ({ lagu_id: s.lagu_id, tajuk: s.t.value, ...(s.l.value.trim() ? { lirik: s.l.value } : {}), ...(s.g.value === gid ? o : { gaya: s.g.value }) })) })).kerja;
       }
       for (const j of kerja) { if (j.gaya === gid) await hantarImej(j.id, im); await api("POST", `/api/kerja/${j.id}/semula`); }
+      draf = null;
       location.hash = kerja.length === 1 ? `#/kerja/${kerja[0].id}` : "#/kerja";
     } finally { b.textContent = "Jana MV"; }
   }
-  papar(h("h1", {}, "Pilih gaya MV"), h("p", { class: "redup" }, "Rupa setiap gaya diambil terus daripada MV yang sudah siap. Pilih satu, kemudian masukkan lagu."),
-    !SAYA.claude && h("div", { class: "kotak" }, h("p", {}, "Claude belum disambungkan. MV masih boleh dijana, tetapi keyword, warna dan deskripsi dipilih secara ringkas. ", SAYA.peranan === "pemilik" && h("a", { href: "#/tetapan" }, "Sambungkan Claude"))),
-    galeri(null, (id) => { const mula = !gid; const lama = gid; gid = id; pg = pilihanGaya(id); isiPilihan.replaceChildren(pg.el); senarai?.forEach((s) => s.g && s.g.value === lama && (s.g.value = id)); $("#namaGaya", bawah).textContent = cari(id).nama; bawah.hidden = false; if (mula) bawah.scrollIntoView({ behavior: "smooth", block: "start" }); }), bawah);
-  bawah.append(h("h2", {}, "Lagu untuk gaya ", h("span", { id: "namaGaya" })), h("div", { class: "kad" }, isiSumber, h("hr", { style: "border:0;border-top:1px solid var(--garis);margin:22px 0" }), isiPilihan, medan("Bahasa nyanyian", bahasa),
-    h("label", { class: "semak medan" }, auto, h("span", {}, "Terus render video penuh", h("br"), h("span", { class: "redup kecil" }, "Tanpa tanda ini, studio berhenti pada preview 20 saat dan menunggu kelulusan."))), butang("Jana MV", hantar, "utama")));
+  d.tukar = (id) => {
+    if (id === d.gid) return;
+    senarai?.forEach((s) => s.g && s.g.value === d.gid && (s.g.value = id));
+    d.gid = id;
+    d.pg = pilihanGaya(id);
+    isiPilihan.replaceChildren(d.pg.el);
+  };
+  d.el = [
+    h("section", { class: "kad" }, h("h2", {}, "Lagu dan lirik"), tab, isiSumber),
+    h("section", { class: "kad" }, h("h2", {}, "Pilihan video"), isiPilihan, medan("Bahasa nyanyian", bahasa),
+      h("label", { class: "semak medan" }, auto, h("span", {}, "Terus render video penuh", h("br"), h("span", { class: "redup kecil" }, "Tanpa tanda ini, studio berhenti pada preview 20 saat dan menunggu kelulusan."))), butang("Jana MV", hantar, "utama besar")),
+  ];
   lukis();
+  return d;
+}
+function halamanLagu(id) {
+  const g = cari(id);
+  if (!g) { location.hash = "#/"; return; }
+  draf ||= borangLagu();
+  draf.tukar(id);
+  papar(h("div", { class: "hero" }, h("div", { class: "gambar" }, h("img", { src: g.gambar[0], alt: `Contoh gaya ${g.nama}`, class: "on" })),
+    h("div", {}, h("h1", {}, g.nama), h("p", { class: "redup" }, g.ringkas), h("a", { class: "btn", href: "#/" }, "Tukar gaya"))), draf.el);
 }
 
 // ---------- senarai ----------
@@ -226,7 +297,7 @@ const statusTeks = (j) => (j.status === "jalan" ? `${j.langkah_senarai.find((l) 
 async function senaraiKerja() {
   const { kerja } = await api("GET", "/api/kerja");
   if (location.hash !== "#/kerja") return;
-  papar(h("h1", {}, "MV saya"), kerja.length ? h("div", {}, kerja.map((j) => h("a", { class: "kerja", href: `#/kerja/${j.id}` }, h("img", { src: j.pautan.bingkai || `gaya/${j.gaya}-1.jpg`, alt: "", style: j.pautan.bingkai ? "" : "opacity:.35" }),
+  papar(h("h1", {}, "MV saya"), kerja.length ? h("div", { class: "senarai" }, kerja.map((j) => h("a", { class: "kerja", href: `#/kerja/${j.id}` }, h("img", { src: j.pautan.bingkai || `gaya/${j.gaya}-1.jpg`, alt: "", style: j.pautan.bingkai ? "" : "opacity:.35" }),
     h("div", {}, h("b", {}, j.tajuk), h("div", { class: "redup kecil" }, `${j.gaya_nama}${j.format === "tiktok" ? " TikTok" : ""}, oleh ${j.sumber}`)), h("span", { class: `status s-${j.status}` }, statusTeks(j))))) : h("p", { class: "redup" }, "Belum ada MV. ", h("a", { href: "#/" }, "Buat MV pertama")));
   pemasa = setTimeout(() => senaraiKerja().catch(() => {}), awan ? 15000 : 5000);
 }
@@ -239,7 +310,7 @@ async function satu(id, paksa) {
   const aktif = ["jalan", "beratur"].includes(j.status);
   if (paksa || versi !== id + j.status + j.langkah + j.dikemas) { versi = id + j.status + j.langkah + j.dikemas; lukisKerja(j); }
   const m = $("#maju");
-  if (m) { m.hidden = j.kemajuan == null; $("i", m).style.width = (j.kemajuan || 0) + "%"; $("#stat").textContent = statusTeks(j); }
+  if (m) { m.hidden = j.kemajuan == null; $("i", m).style.transform = `translate3d(${(j.kemajuan || 0) - 100}%,0,0)`; $("#stat").textContent = statusTeks(j); }
   if (aktif) pemasa = setTimeout(() => satu(id).catch((e) => notis(e.message, true)), awan ? 8000 : 2500);
 }
 
@@ -374,23 +445,52 @@ async function tetapan() {
 }
 
 // ---------- laluan ----------
-async function laluan() {
+// ---------- menu kiri ----------
+const menu = (buka) => { document.body.classList.toggle("buka", buka); $("#menu").setAttribute("aria-expanded", String(buka)); };
+$("#menu").onclick = () => { menu(true); $("#nav a[aria-current]")?.focus({ preventScroll: true }); };
+$("#tabir").onclick = () => menu(false);
+$("#sisi").addEventListener("click", (e) => { if (e.target.closest("a")) menu(false); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") menu(false); });
+function tandaMenu(bhg) {
+  let a;
+  document.querySelectorAll("#nav a").forEach((x) => (x.getAttribute("href") === "#/" + (bhg === "gaya" ? "" : bhg) ? (a = x).setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
+  const p = $(".penanda");
+  p.style.opacity = a ? 1 : 0;
+  if (a) p.style.transform = `translate3d(0,${a.offsetTop}px,0)`;
+}
+
+async function laluan(pertama) {
   clearTimeout(pemasa);
   versi = "";
-  const p = location.hash.replace(/^#\/?/, "").split("/");
-  document.querySelectorAll("#nav a").forEach((a) => (a.getAttribute("href") === "#/" + (p[0] || "") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  const ini = location.hash, p = ini.replace(/^#\/?/, "").split("/");
+  tandaMenu(p[0]);
+  masukBaru = true;
+  if (!pertama && !$(".pop") && !senyap()) { // halaman lama pudar dahulu; pop-up sudah menutup skrin, jadi tidak perlu
+    isi.classList.add("keluar");
+    await tunggu(130);
+    if (location.hash !== ini) return;
+  }
+  scrollTo(0, 0);
+  clearTimeout(tRangka);
+  tRangka = setTimeout(() => { isi.classList.remove("keluar"); isi.replaceChildren(...[1, 2, 3].map(() => h("div", { class: "rangka" }))); }, 250);
   try {
     if (p[0] === "kerja" && p[1]) await satu(p[1]);
     else if (p[0] === "kerja") await senaraiKerja();
     else if (p[0] === "tetapan") await tetapan();
+    else if (p[0] === "gaya") halamanLagu(p[1]);
     else buat();
-    scrollTo(0, 0);
-  } catch (e) { notis(e.message, true); if (p[1]) papar(h("h1", {}, "MV tidak dapat dibuka"), h("p", {}, e.message), h("a", { href: "#/kerja" }, "Kembali ke MV saya")); }
+  } catch (e) {
+    if (e.masuk || location.hash !== ini) return;
+    notis(e.message, true);
+    papar(h("h1", {}, p[1] ? "MV tidak dapat dibuka" : "Halaman tidak dapat dibuka"), h("p", {}, e.message), h("div", { class: "baris" }, butang("Cuba lagi", () => laluan(), "utama"), p[1] && h("a", { class: "btn", href: "#/kerja" }, "Kembali ke MV saya")));
+  }
 }
 async function mula() {
   [SAYA, INFO] = await Promise.all([api("GET", "/api/saya"), api("GET", "/api/gaya")]);
-  $("#nav").hidden = false;
-  await laluan();
+  document.body.classList.remove("tetamu");
+  $("#hubung").textContent = SAYA.claude ? "Claude disambungkan" : "Claude belum disambungkan";
+  $("#hubung").classList.toggle("ada", !!SAYA.claude);
+  await laluan(true);
 }
 addEventListener("hashchange", () => (SAYA ? laluan() : 0));
 
@@ -400,7 +500,7 @@ addEventListener("hashchange", () => (SAYA ? laluan() : 0));
 const VERSI = $('meta[name="studio-versi"]')?.content;
 if (VERSI) {
   let baharu = "", kotor = false;
-  const boleh = () => !kotor && !document.hidden && !$("button:disabled") && ![...document.querySelectorAll("video")].some((v) => !v.paused);
+  const boleh = () => !kotor && !drafTerisi() && !$(".pop") && !document.hidden && !$("button:disabled") && ![...document.querySelectorAll("video")].some((v) => !v.paused);
   async function semakVersi() {
     if (document.hidden) return;
     try {
@@ -416,7 +516,6 @@ if (VERSI) {
     } catch { /* tiada internet: cuba lagi kemudian */ }
   }
   for (const e of ["input", "change"]) isi.addEventListener(e, () => (kotor = true));
-  isi.addEventListener("click", (e) => { if (e.target.closest(".gaya")) kotor = true; });
   addEventListener("hashchange", () => { kotor = false; if (baharu) semakVersi(); });
   document.addEventListener("visibilitychange", semakVersi);
   setInterval(semakVersi, 120000);

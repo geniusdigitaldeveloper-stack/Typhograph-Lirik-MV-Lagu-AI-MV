@@ -4,21 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio MV Lirik</title>
-<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="icon" href="ikon-tanda.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-apple.png">
-<meta name="theme-color" content="#14130f">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="gaya.css">
 </head>
-<body>
+<body class="tetamu">
 <header class="atas">
-  <a class="jenama" href="#/"><img src="ikon.svg" alt="" width="28" height="28">Studio MV Lirik</a>
-  <nav id="nav" hidden>
-    <a href="#/">Buat MV</a>
-    <a href="#/kerja">MV saya</a>
-    <a href="#/tetapan">Tetapan</a>
-  </nav>
+  <button id="menu" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="sisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
+  <a class="jenama" href="#/"><img src="ikon-tanda.png" alt="" width="38" height="38">Studio MV Lirik</a>
 </header>
+<div id="tabir"></div>
+<aside id="sisi" aria-label="Menu utama">
+  <a class="jenama" href="#/"><img src="ikon-logo.png" alt="Studio MV Lirik" width="200" height="200"></a>
+  <nav id="nav">
+    <span class="penanda" aria-hidden="true"></span>
+    <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Buat MV</a>
+    <a href="#/kerja"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>MV saya</a>
+    <a href="#/tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Tetapan</a>
+  </nav>
+  <a id="hubung" href="#/tetapan"></a>
+</aside>
 <main id="isi" tabindex="-1"></main>
 <div id="notis" role="status" aria-live="polite"></div>
 <script src="app.js" type="module"></script>
