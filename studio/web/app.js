@@ -75,7 +75,7 @@ function masukSkrin() {
   if (awan) return masukAwan();
   const k = h("input", { type: "password", autocomplete: "current-password", required: true });
   masukBaru = true;
-  papar(h("img", { src: LOGO, alt: "", width: 72, height: 72, style: "display:block;margin-bottom:20px" }), h("h1", {}, "Masuk ke studio"),
+  papar(h("img", { src: LOGO, alt: "Studio MV Lirik", width: 168, height: 168, style: "display:block;margin-bottom:22px;border-radius:28px" }), h("h1", {}, "Masuk ke studio"),
     h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); try { await api("POST", "/masuk", { kunci: k.value }); await mula(); } catch (x) { notis(x.message, true); } } },
       medan("Kunci pemilik", k, "Kunci ini dipaparkan di tetingkap terminal semasa studio dimulakan, dan disimpan dalam studio/data/kunci-pemilik.txt."),
       h("button", { class: "btn utama" }, "Masuk")));
@@ -84,7 +84,7 @@ function masukSkrin() {
 function masukAwan() {
   const k = h("input", { type: "password", autocomplete: "current-password", required: true, placeholder: "github_pat_..." });
   masukBaru = true;
-  papar(h("img", { src: LOGO, alt: "", width: 72, height: 72, style: "display:block;margin-bottom:20px" }), h("h1", {}, "Masuk ke studio"),
+  papar(h("img", { src: LOGO, alt: "Studio MV Lirik", width: 168, height: 168, style: "display:block;margin-bottom:22px;border-radius:28px" }), h("h1", {}, "Masuk ke studio"),
     h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); awan.masuk(k.value); try { await mula(); } catch (x) { if (x.masuk) awan.keluar(); notis(x.message, true); } } }, // buang token hanya jika GitHub menolaknya
       h("input", { type: "text", name: "username", autocomplete: "username", value: awan.repo, hidden: true }), // supaya pengurus kata laluan boleh menyimpan token
       medan("Token GitHub", k, "Disimpan dalam peranti ini sahaja. Jangan kongsi: sesiapa yang memilikinya boleh mengubah repo studio."),
