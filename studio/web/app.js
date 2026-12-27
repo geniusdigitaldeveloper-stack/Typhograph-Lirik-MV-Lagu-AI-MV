@@ -205,13 +205,12 @@ async function lompat(id, kad) {
   } finally { asal.style.visibility = ""; pop.remove(); }
 }
 
-// ---------- buat MV: langkah 2, genre dan lagu ----------
-const GENRE = ["Nasyid", "Selawat", "Balada", "Pop", "Rock", "Akustik", "Irama Malaysia", "Dangdut", "Hip hop", "EDM"];
+// ---------- buat MV: langkah 2, lagu dan lirik ----------
 let draf = null; // borang kekal bila pengguna menukar gaya, dan dibuang selepas dihantar
 const drafTerisi = () => !!draf && [draf.tajuk, draf.lirik, draf.url, draf.lagu].some((e) => e.value);
 
 function borangLagu() {
-  const d = { gid: null, pg: null, genre: "" };
+  const d = { gid: null, pg: null };
   let mod = "borang", senarai = null, semakPautan;
   const isiSumber = h("div"), isiPilihan = h("div");
   const auto = h("input", { type: "checkbox" });
@@ -223,11 +222,6 @@ function borangLagu() {
   const urlL = h("input", { type: "url", placeholder: "Pautan Google Doc atau .txt" });
   const hasilDrive = h("div");
   lagu.onchange = () => { if (!tajuk.value && lagu.files[0]) tajuk.value = lagu.files[0].name.replace(/\.[^.]+$/, "").replace(/_/g, " "); };
-
-  const genre = h("div", { class: "genre", role: "group", "aria-label": "Genre lagu" }, GENRE.map((n) => h("button", { type: "button", "aria-pressed": "false", onclick: (e) => {
-    d.genre = d.genre === n ? "" : n;
-    genre.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget && !!d.genre)));
-  } }, n)));
 
   const borang = h("div", { class: "muncul" }, h("div", { class: "dua" }, medan("Tajuk lagu", tajuk), medan("Fail lagu (MP3, WAV, M4A)", lagu)),
     medan("Lirik", lirik, "Satu baris satu ayat, ikut susunan nyanyian. Tulis chorus setiap kali ia dinyanyikan. Letak label [Verse], [Chorus], [Bridge] supaya lampu dan babak kena pada masanya."));
@@ -254,7 +248,6 @@ function borangLagu() {
   }
   async function hantar(b) {
     const o = d.pg.baca(), im = d.pg.imej(), gid = d.gid;
-    if (d.genre && SAYA.claude) o.pilihan.arahan = `Genre lagu: ${d.genre}. ${o.pilihan.arahan || ""}`.trim().slice(0, 1000);
     let kerja;
     b.textContent = "Menghantar...";
     try {
@@ -267,9 +260,8 @@ function borangLagu() {
       } else {
         const p = (senarai || []).filter((s) => s.on.checked);
         if (!p.length) throw new Error("Semak pautan Drive dan pilih sekurang-kurangnya satu lagu.");
-        const lain = o.pilihan.arahan ? { pilihan: { arahan: o.pilihan.arahan } } : {}; // genre dan arahan juga untuk lagu yang guna gaya lain
         kerja = (await api("POST", "/api/kerja/drive", { url: url.value, ...(urlL.value ? { url_lirik: urlL.value } : {}), auto: auto.checked, bahasa: bahasa.value, mula: false,
-          lagu: p.map((s) => ({ lagu_id: s.lagu_id, tajuk: s.t.value, ...(s.l.value.trim() ? { lirik: s.l.value } : {}), ...(s.g.value === gid ? o : { gaya: s.g.value, ...lain }) })) })).kerja;
+          lagu: p.map((s) => ({ lagu_id: s.lagu_id, tajuk: s.t.value, ...(s.l.value.trim() ? { lirik: s.l.value } : {}), ...(s.g.value === gid ? o : { gaya: s.g.value }) })) })).kerja;
       }
       for (const j of kerja) { if (j.gaya === gid) await hantarImej(j.id, im); await api("POST", `/api/kerja/${j.id}/semula`); }
       draf = null;
@@ -284,7 +276,6 @@ function borangLagu() {
     isiPilihan.replaceChildren(d.pg.el);
   };
   d.el = [
-    h("section", { class: "kad" }, h("h2", {}, "Genre lagu"), genre, h("p", { class: "redup kecil", style: "margin:12px 0 0" }, SAYA.claude ? "Pilihan. Claude menggunakannya untuk memilih keyword dan warna." : "Pilihan ini digunakan oleh Claude. Sambungkan Claude dalam Tetapan dahulu.")),
     h("section", { class: "kad" }, h("h2", {}, "Lagu dan lirik"), tab, isiSumber),
     h("section", { class: "kad" }, h("h2", {}, "Pilihan video"), isiPilihan, medan("Bahasa nyanyian", bahasa),
       h("label", { class: "semak medan" }, auto, h("span", {}, "Terus render video penuh", h("br"), h("span", { class: "redup kecil" }, "Tanpa tanda ini, studio berhenti pada preview 20 saat dan menunggu kelulusan."))), butang("Jana MV", hantar, "utama besar")),

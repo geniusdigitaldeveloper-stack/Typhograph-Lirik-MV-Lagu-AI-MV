@@ -78,10 +78,6 @@ section{margin-top:28px}
 .hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:center;margin-bottom:26px}
 .hero h1{margin-bottom:.25em}.hero p{margin-bottom:14px}
 @media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr);gap:16px}}
-.genre{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 4px}
-.genre button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--garis2);background:var(--kad);color:var(--teks);font:inherit;font-weight:600;cursor:pointer;transition:background-color .25s,border-color .25s,color .25s,transform .35s var(--licin)}
-.genre button:active{transform:scale(.95)}
-.genre button[aria-pressed=true]{background:var(--utama);border-color:var(--utama);color:#fff}
 .garis{border:0;border-top:1px solid var(--garis);margin:24px 0}
 
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
