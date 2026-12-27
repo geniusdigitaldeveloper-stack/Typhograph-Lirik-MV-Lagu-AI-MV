@@ -677,7 +677,8 @@ def tetingkap_tiktok(j, T):
 def _render(lari, P, out, *arg):
     tmp = P / "renders" / f"_{out}"
     tmp.unlink(missing_ok=True)
-    lari(hf("render", *arg, "-o", tmp))
+    pekerja = os.environ.get("STUDIO_WORKERS")
+    lari(hf("render", *arg, *(["--workers", pekerja] if pekerja else []), "-o", tmp))
     if not tmp.exists():
         raise RalatLangkah("Render tamat tetapi fail video tiada. Lihat log.")
     return tmp

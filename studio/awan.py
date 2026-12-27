@@ -250,6 +250,7 @@ def jalan(jid):
     tugas, ops = pap.get("tugas"), pap.get("permintaan") or []
     tambah = {"tugas": tugas, "run": f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{gh.repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"}
 
+    os.environ.setdefault("STUDIO_WORKERS", "3")  # 4 CPU / 16 GB, sama seperti resipi render dalam skill
     from app import tetapan as T
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
         os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
