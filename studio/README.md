@@ -30,7 +30,9 @@ yang sama. Percuma untuk repo public.
 - Lagu dan lirik disimpan dalam branch `studio-data`, folder `lagu/`. Video akhir berada dalam **Releases**.
 - Setiap MV mempunyai had 6 jam. Kualiti lalai ialah 1080p; 2K dan 4K boleh dipilih tetapi lebih lama.
 - Token dan link masuk memberi kuasa menulis ke repo. Jangan kongsi. Batalkan di **GitHub → Settings → Developer settings → Personal access tokens**.
-- Google Drive dan API key untuk agent hanya ada dalam studio yang dipasang sendiri (bahagian di bawah).
+- **Google Drive**: pilih gaya, tekan **Auto: link Google Drive** dan tampal link folder (lihat bahagian 5). Lagu yang dipilih disalin ke repo; link folder tidak disimpan.
+- Aplikasi yang sudah dipasang mengemas kini dirinya sendiri selepas setiap perubahan di `main`, dan token kekal. Ikon pada skrin utama iPhone / iPad tidak bertukar sendiri; buang dan tambah semula aplikasi jika logo berubah.
+- API key untuk agent hanya ada dalam studio yang dipasang sendiri (bahagian di bawah).
 
 Fail berkaitan: `studio/awan.py` (enjin dalam Actions), `studio/web/awan.js` (laman), `.github/workflows/studio-*.yml`.
 

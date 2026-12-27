@@ -28,7 +28,7 @@ function notis(s, salah) {
 
 // Di GitHub Pages (tag meta ditambah oleh studio/awan.py) tiada pelayan: awan.js menjawab panggilan yang sama
 const repoAwan = $('meta[name="studio-awan"]')?.content;
-const awan = repoAwan ? (await import("./awan.js")).default(repoAwan) : null;
+const awan = repoAwan ? (await import("./awan.js" + new URL(import.meta.url).search)).default(repoAwan) : null;
 
 async function api(m, url, badan) {
   if (awan) try { return await awan.api(m, url, badan); } catch (e) { if (e.masuk) masukSkrin(); throw e; }
@@ -168,12 +168,15 @@ function buat() {
   const url = h("input", { type: "url", placeholder: "https://drive.google.com/drive/folders/..." });
   const urlL = h("input", { type: "url", placeholder: "Pautan Google Doc atau .txt" });
   const hasilDrive = h("div");
+  let semakPautan;
   lagu.onchange = () => { if (!tajuk.value && lagu.files[0]) tajuk.value = lagu.files[0].name.replace(/\.[^.]+$/, "").replace(/_/g, " "); };
 
   const borang = h("div", {}, h("div", { class: "dua" }, medan("Tajuk lagu", tajuk), medan("Fail lagu (MP3, WAV, M4A)", lagu)),
     medan("Lirik", lirik, "Satu baris satu ayat, ikut susunan nyanyian. Tulis chorus setiap kali ia dinyanyikan. Letak label [Verse], [Chorus], [Bridge] supaya lampu dan babak kena pada masanya."));
   const dariDrive = h("div", {}, h("div", { class: "dua" }, medan("Pautan Google Drive", url, "Folder yang ada lagu dan lirik (.txt, Word atau Google Doc), atau satu fail lagu. Perkongsian: Sesiapa yang mempunyai pautan."), medan("Pautan lirik (jika berasingan)", urlL)),
-    butang("Semak pautan", async () => { hasilDrive.replaceChildren(h("p", { class: "redup" }, "Membaca Google Drive...")); try { senarai = (await api("POST", "/api/drive/semak", { url: url.value, ...(urlL.value ? { url_lirik: urlL.value } : {}) })).lagu; } catch (e) { hasilDrive.replaceChildren(); throw e; } lukisDrive(); }), hasilDrive);
+    semakPautan = butang("Semak pautan", async () => { senarai = null; hasilDrive.replaceChildren(h("p", { class: "redup" }, awan ? "Membaca Google Drive... kira-kira setengah minit." : "Membaca Google Drive...")); try { senarai = (await api("POST", "/api/drive/semak", { url: url.value, ...(urlL.value ? { url_lirik: urlL.value } : {}) })).lagu; } catch (e) { hasilDrive.replaceChildren(); throw e; } lukisDrive(); }), hasilDrive);
+
+  url.addEventListener("paste", () => setTimeout(() => /\/folders\//.test(url.value) && !semakPautan.disabled && semakPautan.click())); // tampal link folder = terus semak
 
   function lukisDrive() {
     hasilDrive.replaceChildren(...senarai.map((s) => {
@@ -187,7 +190,7 @@ function buat() {
   }
   const tab = (id, n) => h("button", { type: "button", "aria-pressed": String(mod === id), onclick: () => { mod = id; lukis(); } }, n);
   function lukis() {
-    isiSumber.replaceChildren(awan ? "" : h("div", { class: "tab" }, tab("borang", "Tajuk, lirik, MP3"), tab("drive", "Google Drive")), mod === "borang" ? borang : dariDrive);
+    isiSumber.replaceChildren(h("div", { class: "tab" }, tab("borang", "Manual: muat naik MP3"), tab("drive", "Auto: link Google Drive")), mod === "borang" ? borang : dariDrive);
   }
   async function hantar(b) {
     const o = pg.baca(), im = pg.imej();
@@ -390,6 +393,35 @@ async function mula() {
   await laluan();
 }
 addEventListener("hashchange", () => (SAYA ? laluan() : 0));
+
+// ---------- kemas kini automatik ----------
+// Aplikasi yang dipasang memuat dirinya semula apabila versi baharu diterbitkan, tetapi tidak ketika borang
+// sedang diisi, kerja sedang dihantar atau video sedang dimainkan. Token dalam localStorage tidak disentuh.
+const VERSI = $('meta[name="studio-versi"]')?.content;
+if (VERSI) {
+  let baharu = "", kotor = false;
+  const boleh = () => !kotor && !document.hidden && !$("button:disabled") && ![...document.querySelectorAll("video")].some((v) => !v.paused);
+  async function semakVersi() {
+    if (document.hidden) return;
+    try {
+      const v = (await fetch(`versi.json?${Date.now()}`, { cache: "no-store" }).then((r) => r.json())).versi;
+      baharu = v && v !== VERSI ? v : "";
+      if (!baharu || !boleh()) return;
+      const [lama, bila] = (sessionStorage.getItem("studio-kemas") || "").split("@");
+      if (lama === baharu && Date.now() - bila < 120000) return; // pelayan masih memberi laman lama: jangan muat semula berulang kali
+      await fetch(location.pathname, { cache: "reload" }); // gantikan salinan laman dalam cache pelayar
+      if (!boleh()) return;
+      sessionStorage.setItem("studio-kemas", `${baharu}@${Date.now()}`);
+      location.reload();
+    } catch { /* tiada internet: cuba lagi kemudian */ }
+  }
+  for (const e of ["input", "change"]) isi.addEventListener(e, () => (kotor = true));
+  isi.addEventListener("click", (e) => { if (e.target.closest(".gaya")) kotor = true; });
+  addEventListener("hashchange", () => { kotor = false; if (baharu) semakVersi(); });
+  document.addEventListener("visibilitychange", semakVersi);
+  setInterval(semakVersi, 120000);
+  semakVersi();
+}
 
 // Pautan masuk: /#kunci=...  (bahagian selepas # tidak dihantar ke pelayan atau log)
 const m = location.hash.match(/^#kunci=([\w-]+)$/);

@@ -146,3 +146,89 @@ def test_laman_statik(tmp_path, monkeypatch):
     assert f'content="{REPO}"' in (tmp_path / "l/index.html").read_text(encoding="utf-8")
     info = json.loads((tmp_path / "l/gaya.json").read_text(encoding="utf-8"))
     assert len(info["gaya"]) == 6 and all((tmp_path / "l" / x).exists() for g in info["gaya"] for x in g["gambar"])
+
+
+def test_versi_laman(tmp_path, monkeypatch):
+    """Versi sama jika isi sama; berubah jika mana-mana fail berubah; alamat ikon berubah hanya bila gambarnya berubah."""
+    from app import pelayan as p
+    monkeypatch.setenv("GITHUB_REPOSITORY", REPO)
+    web = tmp_path / "web"
+    shutil.copytree(p.WEB, web)
+    monkeypatch.setattr(p, "WEB", web)
+
+    def bina(n):
+        d = tmp_path / n
+        awan.laman(d)
+        v = json.loads((d / "versi.json").read_text())["versi"]
+        s = (d / "index.html").read_text(encoding="utf-8")
+        assert f'name="studio-versi" content="{v}"' in s and f'src="app.js?v={v}"' in s and f'href="gaya.css?v={v}"' in s
+        ikon = [x["src"] for x in json.loads((d / "manifest.webmanifest").read_text(encoding="utf-8"))["icons"]]
+        assert all((d / x.split("?")[0]).exists() and "?v=" in x for x in ikon)
+        return v, ikon
+    a = bina("a")
+    assert bina("b") == a
+    (web / "gaya.css").write_text("body{}")
+    c = bina("c")
+    assert c[0] != a[0] and c[1] == a[1]
+    shutil.copy(web / "ikon-512.png", web / "ikon-192.png")
+    d = bina("d")
+    assert d[0] != c[0] and d[1][0] != c[1][0] and d[1][1:] == c[1][1:]
+
+
+# ---------- Google Drive ----------
+LAGU_DRIVE = [{"tajuk": "Lagu Uji", "lagu": {"id": "1AbcdefghijK", "laluan": "F/Lagu Uji.mp3"}, "lirik": {"id": "1ZbcdefghijK", "laluan": "F/Lagu Uji.txt"}}]
+
+
+def test_semak_drive_melalui_draf(g, monkeypatch, capsys):
+    from app import drive as D
+    _, gh = g
+    monkeypatch.setenv("GITHUB_TOKEN", "token-uji")
+    pautan = "https://drive.google.com/drive/folders/1RahsiaRahsia"
+
+    def minta(jawab, **k):
+        monkeypatch.setenv("GITHUB_TOKEN", "token-uji")
+        monkeypatch.setattr(D, "semak", jawab)
+        r = gh.minta("POST", "/releases", {"tag_name": "drive-abc", "name": "x", "draft": True, "body": json.dumps({"url": pautan}), **k})
+        awan.drive(str(r["id"]))
+        return json.loads(gh.minta("GET", f"/releases/{r['id']}")["body"])
+    dapat = []
+    assert minta(lambda u, l: dapat.append((u, l)) or LAGU_DRIVE) == {"lagu": LAGU_DRIVE} and dapat == [(pautan, None)]
+
+    def ralat(e):
+        def f(*_):
+            raise e
+        return f
+    assert minta(ralat(D.RalatDrive("Folder kosong."))) == {"ralat": "Folder kosong."}
+    assert "1Rahsia" not in json.dumps(minta(ralat(ValueError(pautan))))
+    with pytest.raises(SystemExit):  # rekod MV biasa tidak boleh ditulis ganti
+        minta(lambda *_: [], tag_name="mv-abc")
+    assert "1Rahsia" not in capsys.readouterr().out
+
+
+def test_kerja_dari_drive(g, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import drive as D
+    monkeypatch.setattr(pelayan.gudang, "beratur", lambda j: j.update(status="beratur"))
+    _, gh = g
+    c = TestClient(pelayan.app, headers=PEMILIK)
+    muat = []
+    monkeypatch.setattr(D, "muat_lagu", lambda f, ke: (muat.append(f["id"]), Path(ke).write_bytes(b"ID3drive")))
+    data = {"tajuk": "Lagu Uji", "lirik": "", "gaya": "tipografi", "format": "youtube", "kualiti": "1080p", "auto": True, "bahasa": "ms", "pilihan": {},
+            "drive": {k: LAGU_DRIVE[0][k] for k in ("lagu", "lirik")}}
+    jalan = lambda d: awan.laksana(c, pelayan.gudang, T.KERJA, gh, JID, [{"op": "cipta", "data": d}])  # noqa: E731
+
+    def tutup(f):
+        raise D.RalatDrive("Fail lirik tidak dapat dibuka.")
+    monkeypatch.setattr(D, "muat_lirik", tutup)
+    assert jalan(data) == "Fail lirik tidak dapat dibuka." and JID not in pelayan.gudang.semua
+    assert "tidak dikenali" in jalan({**data, "lirik": LIRIK, "drive": {"lagu": {"id": "../../x", "laluan": "a.mp3"}, "lirik": None}})
+    monkeypatch.setattr(D, "muat_lirik", lambda f: LIRIK)
+    assert jalan(data) is None
+    j = pelayan.gudang.semua[JID]
+    assert j["auto"] is True and not j.get("drive") and (T.KERJA / JID / "lagu-asal.mp3").read_bytes() == b"ID3drive"
+    assert gh.fail(f"lagu/{JID}/lagu-asal.mp3") == b"ID3drive" and gh.fail(f"lagu/{JID}/lirik.txt").decode() == LIRIK
+    # larian kedua (sambung semula) tidak memuat turun lagi
+    del pelayan.gudang.semua[JID]
+    shutil.rmtree(T.KERJA / JID)
+    assert jalan(data) is None and muat == ["1AbcdefghijK"]

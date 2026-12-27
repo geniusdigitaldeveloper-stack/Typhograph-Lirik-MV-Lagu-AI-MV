@@ -108,12 +108,45 @@ export default function buatAwan(repo) {
     if (f.size > MAKS) throw new Error("Fail lagu melebihi 35 MB. Guna MP3.");
     if (!tajuk) throw new Error("Tajuk lagu diperlukan.");
     if (d.get("lirik").trim().split("\n").filter((x) => x.trim() && !/^\[.*\]$/.test(x.trim())).length < 2) throw new Error("Lirik terlalu pendek. Tampal lirik penuh, satu baris satu ayat.");
-    const id = idBaru(tajuk), g = d.get("gaya"), data = Object.fromEntries(["lirik", "gaya", "format", "kualiti", "bahasa"].map((k) => [k, d.get(k)]));
+    const id = idBaru(tajuk), data = Object.fromEntries(["lirik", "gaya", "format", "kualiti", "bahasa"].map((k) => [k, d.get(k)]));
     Object.assign(data, { tajuk, auto: d.get("auto") === "true", pilihan: JSON.parse(d.get("pilihan") || "{}") });
     await sediaCabang();
     await komit({ [`lagu/${id}/lagu-asal.${samb}`]: f, [`lagu/${id}/lirik.txt`]: new Blob([data.lirik]) }, `Lagu baharu: ${tajuk}`);
-    return cipta({ id, ...data, gaya_nama: gayaIni(g).nama, status: "sedia", langkah: null, kemajuan: null, ralat: null, durasi: null, preview: null, video: null,
-      dibuat: Date.now() / 1000, sumber: "aplikasi", langkah_senarai: langkah(g), catatan: [], timing: null, reka: null, deskripsi_youtube: null, pautan: {}, belum: true, permintaan: [{ op: "cipta", data }] });
+    return rekodBaru(id, data);
+  }
+  const rekodBaru = (id, data) => cipta({ id, ...data, drive: undefined, gaya_nama: gayaIni(data.gaya).nama, status: "sedia", langkah: null, kemajuan: null, ralat: null, durasi: null, preview: null, video: null,
+    dibuat: Date.now() / 1000, sumber: data.drive ? "Google Drive" : "aplikasi", langkah_senarai: langkah(data.gaya), catatan: [], timing: null, reka: null, deskripsi_youtube: null, pautan: {}, belum: true, permintaan: [{ op: "cipta", data }] });
+
+  // Pelayar tidak boleh membaca Drive, jadi komputer GitHub membacanya. Pautan dihantar melalui release draf
+  // (hanya pemilik repo boleh melihatnya) dan draf itu dipadam sebaik jawapan diterima.
+  let dalamDrive = [];
+  async function semakDrive({ url, url_lirik }) {
+    for (const u of [url, url_lirik]) if (u && !/^https:\/\/(drive|docs)\.google\.com\//.test(u.trim())) throw new Error("Pautan mesti daripada drive.google.com atau docs.google.com.");
+    if (!url) throw new Error("Tampal pautan Google Drive dahulu.");
+    await sediaCabang();
+    const { id } = await gh("POST", "/releases", { tag_name: `drive-${rawak()}${rawak()}`, target_commitish: CABANG, name: "Semakan Drive", draft: true, body: JSON.stringify({ url: url.trim(), url_lirik: url_lirik?.trim() }) });
+    try {
+      await gh("POST", "/dispatches", { event_type: "studio-drive", client_payload: { rel: String(id) } });
+      for (const had = Date.now() + 240000; Date.now() < had; ) {
+        await new Promise((r) => setTimeout(r, 4000));
+        const b = JSON.parse((await gh("GET", `/releases/${id}`)).body);
+        if (b.ralat) throw new Error(b.ralat);
+        if (b.lagu) { dalamDrive = b.lagu; return { lagu: b.lagu.map((x) => ({ lagu_id: x.lagu.id, tajuk: x.tajuk, fail_lagu: x.lagu.laluan, fail_lirik: x.lirik ? x.lirik.laluan || "Google Doc" : null })) }; }
+      }
+      throw new Error("Komputer GitHub lambat menjawab. Cuba Semak pautan sekali lagi.");
+    } finally { await gh("DELETE", `/releases/${id}`).catch(() => {}); }
+  }
+  async function kerjaDrive({ auto, bahasa, lagu }) {
+    const semua = lagu.map((s) => {
+      const x = dalamDrive.find((y) => y.lagu.id === s.lagu_id), tajuk = s.tajuk.replace(/[<>"`\\{}$\x00-\x1f]/g, "").replace(/\s+/g, " ").trim().slice(0, 70);
+      if (!x) throw new Error("Tekan Semak pautan sekali lagi.");
+      if (!tajuk) throw new Error("Setiap lagu perlukan tajuk.");
+      if (!s.lirik && !x.lirik) throw new Error(`Lirik untuk "${tajuk}" tidak dijumpai dalam Drive. Tampal lirik di bawah lagu itu.`);
+      return { tajuk, lirik: s.lirik || "", gaya: s.gaya, format: s.format || "youtube", kualiti: s.kualiti || INFO.kualiti_awal, bahasa, auto, pilihan: s.pilihan || {}, drive: { lagu: x.lagu, lirik: x.lirik } };
+    });
+    const kerja = [];
+    for (const d of semua) kerja.push(await rekodBaru(idBaru(d.tajuk), d));
+    return { kerja };
   }
 
   async function ubah(id, u) {
@@ -177,7 +210,7 @@ export default function buatAwan(repo) {
   }
 
   async function api(m, url, badan) {
-    INFO ||= await fetch("gaya.json").then((r) => r.json());
+    INFO ||= await fetch("gaya.json" + new URL(import.meta.url).search).then((r) => r.json());
     if (url === "/api/gaya") return INFO;
     if (!token) { const e = new Error("Sila masuk dahulu."); e.masuk = true; throw e; }
     if (url === "/api/saya") return saya();
@@ -187,6 +220,8 @@ export default function buatAwan(repo) {
       return { kerja: await Promise.all(semua.filter((r) => r.tag_name.startsWith("mv-")).map(baca).filter(Boolean).sort((a, b) => b.dibuat - a.dibuat).map((j) => paparan(j, false))) };
     }
     if (url === "/api/kerja") return kerjaBaru(badan);
+    if (url === "/api/drive/semak") return semakDrive(badan);
+    if (url === "/api/kerja/drive") return kerjaDrive(badan);
     const [, id, op] = /^\/api\/kerja\/([a-z0-9-]+)(?:\/(\w+))?$/.exec(url) || [];
     if (!id) throw new Error("Tidak disokong dalam aplikasi GitHub.");
     if (!op) return m === "GET" ? paparan(await dapat(id), true) : m === "PATCH" ? ubah(id, badan) : padam(id);
