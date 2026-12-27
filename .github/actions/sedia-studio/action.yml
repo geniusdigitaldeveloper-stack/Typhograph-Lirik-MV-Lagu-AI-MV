@@ -1,0 +1,44 @@
+name: Sedia studio
+description: Pasang enjin studio pada komputer GitHub (disimpan dalam cache antara larian)
+inputs:
+  ai: { description: "true jika model AI (vokal, Whisper, alignment) diperlukan", required: true }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with: { python-version: "3.12" }
+    - uses: actions/setup-node@v7
+      with: { node-version: "22" }
+    - uses: actions/cache@v6
+      id: venv
+      with:
+        path: .venv-studio
+        key: studio-venv-py312-${{ hashFiles('studio/requirements.txt') }}
+    - if: inputs.ai == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cache/huggingface
+          ~/.cache/torch
+        key: studio-model-1
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/hyperframes
+        key: studio-hyperframes-${{ hashFiles('studio/app/tetapan.py') }}
+    - shell: bash
+      env: { HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" }
+      run: |
+        set -euo pipefail
+        # Render 2K/4K menyimpan berpuluh GB bingkai sementara: buang SDK yang tidak digunakan
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+        sudo apt-get update -q
+        sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-liberation
+        if [ "${{ steps.venv.outputs.cache-hit }}" != true ]; then
+          python -m venv .venv-studio
+          .venv-studio/bin/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          .venv-studio/bin/pip install -q -r studio/requirements.txt httpx
+        fi
+        command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        npx --yes "$(sed -n 's/^HYPERFRAMES = "\([^"]*\)".*/\1/p' studio/app/tetapan.py)" browser ensure
+        df -h / | tail -1

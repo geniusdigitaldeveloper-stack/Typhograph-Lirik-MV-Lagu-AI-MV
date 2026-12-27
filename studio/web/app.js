@@ -26,7 +26,12 @@ function notis(s, salah) {
   tNotis = setTimeout(() => (n.className = ""), salah ? 8000 : 3500);
 }
 
+// Di GitHub Pages (tag meta ditambah oleh studio/awan.py) tiada pelayan: awan.js menjawab panggilan yang sama
+const repoAwan = $('meta[name="studio-awan"]')?.content;
+const awan = repoAwan ? (await import("./awan.js")).default(repoAwan) : null;
+
 async function api(m, url, badan) {
+  if (awan) try { return await awan.api(m, url, badan); } catch (e) { if (e.masuk) masukSkrin(); throw e; }
   const o = { method: m, headers: { "X-Studio": "1" } };
   if (badan instanceof FormData) o.body = badan;
   else if (badan) { o.body = JSON.stringify(badan); o.headers["Content-Type"] = "application/json"; }
@@ -58,11 +63,26 @@ let INFO, SAYA, pemasa;
 // ---------- masuk ----------
 function masukSkrin() {
   $("#nav").hidden = true;
+  if (awan) return masukAwan();
   const k = h("input", { type: "password", autocomplete: "current-password", required: true });
   papar(h("h1", {}, "Masuk ke studio"),
     h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); try { await api("POST", "/masuk", { kunci: k.value }); await mula(); } catch (x) { notis(x.message, true); } } },
       medan("Kunci pemilik", k, "Kunci ini dipaparkan di tetingkap terminal semasa studio dimulakan, dan disimpan dalam studio/data/kunci-pemilik.txt."),
       h("button", { class: "btn utama" }, "Masuk")));
+}
+
+function masukAwan() {
+  const k = h("input", { type: "password", autocomplete: "current-password", required: true, placeholder: "github_pat_..." });
+  papar(h("h1", {}, "Masuk ke studio"),
+    h("form", { class: "kad", onsubmit: async (e) => { e.preventDefault(); awan.masuk(k.value); try { await mula(); } catch (x) { awan.keluar(); notis(x.message, true); } } },
+      medan("Token GitHub", k, "Disimpan dalam peranti ini sahaja. Jangan kongsi: sesiapa yang memilikinya boleh mengubah repo studio."),
+      h("button", { class: "btn utama" }, "Masuk")),
+    h("section", { class: "kad" }, h("h2", {}, "Belum ada token?"), h("ol", {},
+      h("li", {}, h("a", { href: awan.urlToken, target: "_blank", rel: "noreferrer" }, "Buka halaman token GitHub"), " dan log masuk."),
+      h("li", {}, "Di bahagian Repository access, pilih Only select repositories, kemudian ", h("b", {}, awan.repo), "."),
+      h("li", {}, "Di bahagian Permissions, pastikan Contents ialah Read and write."),
+      h("li", {}, "Tekan Generate token, salin, dan tampal di atas.")),
+      h("p", { class: "redup kecil" }, "Sekali sahaja. Untuk peranti lain, guna link masuk dalam Tetapan.")));
 }
 
 // ---------- pilih gaya ----------
@@ -83,7 +103,7 @@ const cari = (id) => INFO.gaya.find((g) => g.id === id);
 // Pilihan khusus gaya; pulangkan {el, baca(), imej()}
 function pilihanGaya(gid, lama = {}) {
   const g = cari(gid), el = h("div"), fail = {};
-  const kual = pilih(Object.fromEntries(Object.entries(INFO.kualiti).map(([k, n]) => [k, n + (k === g.kualiti ? " (seperti MV asal)" : "")])), lama.kualiti || g.kualiti);
+  const kual = pilih(Object.fromEntries(Object.entries(INFO.kualiti).map(([k, n]) => [k, n + (k === g.kualiti ? " (seperti MV asal)" : "")])), lama.kualiti || INFO.kualiti_awal || g.kualiti);
   const fmt = pilih({ youtube: "YouTube 16:9, lagu penuh", tiktok: "TikTok 9:16, klip chorus" }, lama.format || "youtube");
   const arah = h("textarea", { style: "min-height:80px", maxlength: 1000, value: lama.pilihan?.arahan || "", placeholder: "Contoh: tekankan perkataan tentang ibu" });
   const dua = h("div", { class: "dua" }, medan("Kualiti video akhir", kual), g.format.includes("tiktok") && medan("Format", fmt));
@@ -96,7 +116,7 @@ function pilihanGaya(gid, lama = {}) {
     const nota = h("p", { class: "redup kecil" }, "Sekurang-kurangnya satu gambar melintang. Bahagian tanpa gambar guna gambar yang paling hampir. Biarkan bahagian atas gambar lapang untuk lirik.");
     const kemas = () => (muat.hidden = nota.hidden = sumber.value !== "muatnaik");
     sumber.onchange = kemas;
-    el.append(medan("Ilustrasi", sumber, SAYA.elevenlabs ? null : "Untuk lukisan baharu yang dijana AI, masukkan API key ElevenLabs dalam Tetapan."), nota, muat);
+    el.append(medan("Ilustrasi", sumber, SAYA.elevenlabs ? null : `Untuk lukisan baharu yang dijana AI, ${awan ? "lihat" : "masukkan API key ElevenLabs dalam"} Tetapan.`), nota, muat);
     kemas();
     if (gid === "akuarel") {
       sub = h("input", { type: "text", maxlength: 80, value: p.subtajuk || "" });
@@ -166,7 +186,7 @@ function buat() {
   }
   const tab = (id, n) => h("button", { type: "button", "aria-pressed": String(mod === id), onclick: () => { mod = id; lukis(); } }, n);
   function lukis() {
-    isiSumber.replaceChildren(h("div", { class: "tab" }, tab("borang", "Tajuk, lirik, MP3"), tab("drive", "Google Drive")), mod === "borang" ? borang : dariDrive);
+    isiSumber.replaceChildren(awan ? "" : h("div", { class: "tab" }, tab("borang", "Tajuk, lirik, MP3"), tab("drive", "Google Drive")), mod === "borang" ? borang : dariDrive);
   }
   async function hantar(b) {
     const o = pg.baca(), im = pg.imej();
@@ -204,7 +224,7 @@ async function senaraiKerja() {
   if (location.hash !== "#/kerja") return;
   papar(h("h1", {}, "MV saya"), kerja.length ? h("div", {}, kerja.map((j) => h("a", { class: "kerja", href: `#/kerja/${j.id}` }, h("img", { src: j.pautan.bingkai || `gaya/${j.gaya}-1.jpg`, alt: "", style: j.pautan.bingkai ? "" : "opacity:.35" }),
     h("div", {}, h("b", {}, j.tajuk), h("div", { class: "redup kecil" }, `${j.gaya_nama}${j.format === "tiktok" ? " TikTok" : ""}, oleh ${j.sumber}`)), h("span", { class: `status s-${j.status}` }, statusTeks(j))))) : h("p", { class: "redup" }, "Belum ada MV. ", h("a", { href: "#/" }, "Buat MV pertama")));
-  pemasa = setTimeout(() => senaraiKerja().catch(() => {}), 5000);
+  pemasa = setTimeout(() => senaraiKerja().catch(() => {}), awan ? 15000 : 5000);
 }
 
 // ---------- satu kerja ----------
@@ -216,7 +236,7 @@ async function satu(id, paksa) {
   if (paksa || versi !== id + j.status + j.langkah + j.dikemas) { versi = id + j.status + j.langkah + j.dikemas; lukisKerja(j); }
   const m = $("#maju");
   if (m) { m.hidden = j.kemajuan == null; $("i", m).style.width = (j.kemajuan || 0) + "%"; $("#stat").textContent = statusTeks(j); }
-  if (aktif) pemasa = setTimeout(() => satu(id).catch((e) => notis(e.message, true)), 2500);
+  if (aktif) pemasa = setTimeout(() => satu(id).catch((e) => notis(e.message, true)), awan ? 8000 : 2500);
 }
 
 function lukisKerja(j) {
@@ -224,14 +244,18 @@ function lukisKerja(j) {
   const tindak = async (f) => { await f(); clearTimeout(pemasa); await semak(); };
   const pos = (p, b) => () => tindak(() => api("POST", `/api/kerja/${id}/${p}`, b));
   const vid = j.pautan.video || j.pautan.preview;
+  // Video dalam release GitHub mungkin tidak boleh dimainkan terus oleh sesetengah pelayar: undur kepada preview
+  const undur = (e) => { if (j.pautan.preview && e.target.src !== j.pautan.preview) e.target.src = j.pautan.preview; };
   const kiri = h("div", {},
-    vid ? h("video", { src: vid, controls: true, playsinline: true, preload: "metadata", poster: j.pautan.bingkai }) : h("img", { src: `gaya/${j.gaya}-1.jpg`, alt: `Contoh gaya ${j.gaya_nama}`, style: "width:100%;border-radius:12px;opacity:.3;display:block" }),
+    vid ? h("video", { src: vid, controls: true, playsinline: true, preload: "metadata", poster: j.pautan.bingkai, onerror: undur }) : h("img", { src: `gaya/${j.gaya}-1.jpg`, alt: `Contoh gaya ${j.gaya_nama}`, style: "width:100%;border-radius:12px;opacity:.3;display:block" }),
     h("p", { class: "redup kecil", style: "margin-top:10px" }, j.video ? `Video penuh ${j.video.saiz}, ${j.video.fps} fps, ${masa(j.video.durasi)}, ${j.video.mb} MB` : j.preview ? `Preview ${masa(j.preview.dari)} hingga ${masa(j.preview.hingga)} dalam lagu, resolusi rendah. Video akhir: ${INFO.kualiti[j.kualiti]}.` : "Contoh gaya. Preview lagu ini akan dipaparkan di sini."),
-    h("div", { class: "baris" }, j.status === "tunggu_semakan" && butang("Lulus, render video penuh", pos("lulus"), "utama"), j.pautan.video && h("a", { class: "btn utama", href: j.pautan.video + "&muat=1" }, "Muat turun video"),
+    h("div", { class: "baris" }, j.status === "tunggu_semakan" && butang("Lulus, render video penuh", pos("lulus"), "utama"), j.pautan.video && h("a", { class: "btn utama", href: j.pautan.muat || j.pautan.video + "&muat=1" }, "Muat turun video"),
       ["gagal", "batal", "sedia"].includes(j.status) && butang(j.status === "sedia" ? "Mula" : "Sambung semula", pos("semula"), "utama"), aktif && butang("Batalkan", pos("batal"), "bahaya")));
   const kanan = h("div", { class: "kad" }, h("div", { id: "stat", class: `status s-${j.status}`, style: "white-space:normal" }, statusTeks(j)), h("div", { id: "maju", class: "maju", hidden: true }, h("i")),
     h("ol", { class: "langkah", style: "margin-top:12px" }, j.langkah_senarai.map((l) => h("li", { class: l.siap ? "siap" : l.id === j.langkah ? (j.status === "jalan" ? "kini" : "ralat") : "" }, l.nama, l.tempoh != null && l.siap && h("span", { class: "redup kecil" }, l.tempoh < 60 ? `${l.tempoh}s` : `${Math.round(l.tempoh / 60)} min`)))));
   papar(h("h1", {}, j.tajuk), h("p", { class: "redup" }, `${j.gaya_nama}${j.format === "tiktok" ? ", TikTok 9:16" : ""}`),
+    j.mesej && h("div", { class: "kotak salah" }, h("p", {}, j.mesej)),
+    awan && aktif && h("div", { class: "kotak" }, h("p", {}, "MV dibuat oleh komputer GitHub. Laman ini boleh ditutup dan dibuka semula dari mana-mana peranti.", j.run && [" ", h("a", { href: j.run, target: "_blank", rel: "noreferrer" }, "Lihat larian")])),
     j.ralat && h("div", { class: "kotak salah" }, h("p", {}, j.ralat)),
     j.catatan.length > 0 && h("div", { class: "kotak" }, h("b", {}, "Catatan"), h("ul", {}, j.catatan.map((c) => h("li", {}, c)))),
     h("div", { class: "susun" }, kiri, kanan), !aktif && suntingan(j, tindak));
@@ -280,7 +304,25 @@ function suntingan(j, tindak) {
 }
 
 // ---------- tetapan ----------
+async function tetapanAwan() {
+  const ada = (x) => h("span", { class: `status s-${x ? "siap" : "batal"}` }, x ? "Disambungkan" : "Belum disambungkan");
+  const secret = (n) => h("code", {}, n);
+  const buka = (t) => h("a", { href: awan.urlSecret, target: "_blank", rel: "noreferrer" }, t);
+  papar(h("h1", {}, "Tetapan"),
+    h("section", { class: "kad" }, h("h2", {}, "Claude ", ada(SAYA.claude)), h("p", { class: "redup" }, "Claude memadankan lirik dengan vokal, memilih keyword dan warna, dan menulis deskripsi YouTube. Tanpa Claude, pilihan ini dibuat secara ringkas."),
+      h("p", {}, "Dengan langganan Pro atau Max:"),
+      h("ol", {}, h("li", {}, "Pada komputer yang ada Claude Code, buka terminal dan jalankan ", secret("claude setup-token"), ". Log masuk, kemudian salin token yang dipaparkan."),
+        h("li", {}, buka("Buka halaman secret GitHub"), ". Name: ", secret("CLAUDE_CODE_OAUTH_TOKEN"), ". Secret: tampal token. Tekan Add secret."),
+        h("li", {}, "Kembali ke sini dan tekan Semak sambungan.")),
+      h("p", { class: "redup kecil" }, "Pilihan lain: API key (bayar ikut guna) sebagai secret ", secret("ANTHROPIC_API_KEY"), ".")),
+    h("section", { class: "kad" }, h("h2", {}, "ElevenLabs (pilihan) ", ada(SAYA.elevenlabs)), h("p", { class: "redup" }, "Untuk lukisan baharu dalam gaya Lukisan dan Akuarel, menggunakan kredit ElevenLabs. ", buka("Tambah secret"), " bernama ", secret("ELEVENLABS_API_KEY"), ".")),
+    h("section", { class: "kad" }, h("h2", {}, "Semak sambungan"), h("p", { class: "redup" }, "Komputer GitHub akan menyemak secret yang sudah dimasukkan. Ambil masa kira-kira seminit."),
+      butang("Semak sambungan", async (b) => { await awan.semak(); b.textContent = "Menyemak..."; await new Promise((r) => setTimeout(r, 60000)); SAYA = await api("GET", "/api/saya"); if (location.hash === "#/tetapan") tetapanAwan(); }, "utama")),
+    h("section", { class: "kad" }, h("h2", {}, "Peranti lain"), h("p", { class: "redup" }, "Buka link masuk ini pada telefon atau komputer lain. Link mengandungi token anda, jadi hantar kepada diri sendiri sahaja."),
+      h("div", { class: "baris" }, butang("Salin link masuk", () => salinTeks(awan.pautanMasuk())), butang("Keluar dari peranti ini", () => { awan.keluar(); SAYA = null; location.hash = "#/"; masukSkrin(); }, "bahaya"))));
+}
 async function tetapan() {
+  if (awan) return tetapanAwan();
   const [t, { kunci }] = await Promise.all([api("GET", "/api/tetapan"), api("GET", "/api/kunci")]);
   const ck = h("input", { type: "password", autocomplete: "off", placeholder: t.anthropic_key || "sk-ant-..." });
   const ek = h("input", { type: "password", autocomplete: "off", placeholder: t.elevenlabs_key || "" });
@@ -350,5 +392,5 @@ addEventListener("hashchange", () => (SAYA ? laluan() : 0));
 
 // Pautan masuk: /#kunci=...  (bahagian selepas # tidak dihantar ke pelayan atau log)
 const m = location.hash.match(/^#kunci=([\w-]+)$/);
-if (m) { history.replaceState(null, "", "/#/"); try { await api("POST", "/masuk", { kunci: m[1] }); } catch (e) { notis(e.message, true); } }
-mula().catch(() => {});
+if (m) { history.replaceState(null, "", location.pathname + "#/"); try { if (awan) awan.masuk(m[1]); else await api("POST", "/masuk", { kunci: m[1] }); } catch (e) { notis(e.message, true); } }
+mula().catch((e) => { if (!e.masuk && awan) notis(e.message, true); });

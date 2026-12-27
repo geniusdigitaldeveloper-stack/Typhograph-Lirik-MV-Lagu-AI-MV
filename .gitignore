@@ -3,7 +3,7 @@ node_modules/
 renders/
 __pycache__/
 venv/
-# lagu asal & stem tidak dikongsi dalam repo public
+# lagu asal & stem tidak masuk ke branch kod (aplikasi studio menyimpan lagu dalam branch studio-data)
 *.mp3
 *.wav
 *.m4a
@@ -14,3 +14,5 @@ projects/*/work/
 studio/data/
 studio/.venv/
 studio/.env
+.venv-studio/
+_laman/

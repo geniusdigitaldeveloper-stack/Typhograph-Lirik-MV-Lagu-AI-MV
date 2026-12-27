@@ -12,7 +12,33 @@ preview, kemudian render video penuh. Setiap gaya dibina dengan skrip skill `typ
 | Lukisan | La Takabbur | 4K 30fps |
 | Akuarel | Permata Camar | 4K 30fps |
 
-## 1. Pasang
+## Cara paling mudah: aplikasi di GitHub
+
+Tiada pemasangan dan tiada komputer yang perlu dibiarkan hidup. Laman dibuka dari telefon, tablet atau PC; GitHub Actions menjana MV dengan enjin dan skrip
+yang sama. Percuma untuk repo public.
+
+**Sediakan sekali sahaja**
+
+1. **Settings → Pages → Source**: pilih **GitHub Actions**. Kemudian **Actions → Studio laman → Run workflow**. Laman: `https://<pemilik>.github.io/<repo>/`
+2. Buka laman dan ikut langkah pada skrin untuk membuat token GitHub (kebenaran **Contents: Read and write**, repo ini sahaja).
+3. Sambungkan Claude melalui **Tetapan** dalam laman: jalankan `claude setup-token`, simpan hasilnya sebagai secret `CLAUDE_CODE_OAUTH_TOKEN`. Pilihan lain ialah secret `ANTHROPIC_API_KEY`.
+4. Pada telefon, pilih **Add to Home Screen** / **Install app** dalam menu pelayar. Untuk peranti lain, guna **Tetapan → Salin link masuk**.
+
+**Perkara penting**
+
+- Repo public: lagu, lirik, preview dan video boleh dilihat dan dimuat turun oleh sesiapa.
+- Lagu dan lirik disimpan dalam branch `studio-data`, folder `lagu/`. Video akhir berada dalam **Releases**.
+- Setiap MV mempunyai had 6 jam. Kualiti lalai ialah 1080p; 2K dan 4K boleh dipilih tetapi lebih lama.
+- Token dan link masuk memberi kuasa menulis ke repo. Jangan kongsi. Batalkan di **GitHub → Settings → Developer settings → Personal access tokens**.
+- Google Drive dan API key untuk agent hanya ada dalam studio yang dipasang sendiri (bahagian di bawah).
+
+Fail berkaitan: `studio/awan.py` (enjin dalam Actions), `studio/web/awan.js` (laman), `.github/workflows/studio-*.yml`.
+
+## Server sewa (VPS)
+
+Satu arahan pada Ubuntu 24.04 memasang studio penuh dengan link HTTPS tetap. Lihat arahan di bahagian atas [pasang-server.sh](pasang-server.sh).
+
+## 1. Pasang pada komputer sendiri
 
 Perlu: komputer atau VPS 64-bit, RAM 16 GB, ruang kosong 20 GB, dan tiga program:
 

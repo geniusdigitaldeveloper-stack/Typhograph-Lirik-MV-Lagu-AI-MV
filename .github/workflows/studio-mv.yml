@@ -1,0 +1,33 @@
+# Dihidupkan oleh aplikasi studio (GitHub Pages) apabila MV diminta. Satu larian = satu kerja MV.
+name: Studio MV
+run-name: MV ${{ github.event.client_payload.id }}
+on:
+  repository_dispatch:
+    types: [studio]
+permissions:
+  contents: write
+concurrency:
+  group: studio-${{ github.event.client_payload.id }}
+jobs:
+  mv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      ID: ${{ github.event.client_payload.id }}
+      GITHUB_TOKEN: ${{ github.token }}
+      STUDIO_DATA: ${{ github.workspace }}/../studio-data
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - id: perlu
+        run: python3 studio/awan.py perlu "$ID"
+      - uses: ./.github/actions/sedia-studio
+        with: { ai: "${{ steps.perlu.outputs.ai }}" }
+      - name: Jana MV
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: .venv-studio/bin/python -X utf8 studio/awan.py jalan "$ID"
+      - if: failure() || cancelled()
+        run: python3 studio/awan.py gagal "$ID"
